@@ -258,9 +258,10 @@
     if (expectedOwner === owner() && generation === resetGeneration) syncAnalyticsNotice();
   }
 
-  function attemptIdFor(questionId, renew) {
+  function attemptIdFor(questionId, renew, runId) {
     if (practiceMode) {
-      if (!memoryAttempts[questionId]) memoryAttempts[questionId] = analytics.newAttemptId();
+      if (runId && memoryAttempts._runId !== runId) memoryAttempts = {_runId:runId};
+      if (renew || !memoryAttempts[questionId]) memoryAttempts[questionId] = analytics.newAttemptId();
       return memoryAttempts[questionId];
     }
     var attempts = memoryAttempts;
@@ -272,12 +273,17 @@
     var contentRevision = question && question.contentRevision || 0;
     var revisions = attempts._contentRevisions;
     if (!revisions || typeof revisions !== 'object' || Array.isArray(revisions)) revisions = {};
+    var runs = attempts._runIds;
+    if (!runs || typeof runs !== 'object' || Array.isArray(runs)) runs = {};
     // Reverification after a wording change is a new historical attempt.
     // Persist its revision alongside the UUID so selection changes, retries
     // and reloads reuse that new attempt instead of the already committed one.
-    if (renew || !attempts[questionId] || (revisions[questionId] || 0) < contentRevision) {
+    // A remote restart clears synchronized answers, but not this device's
+    // auxiliary UUID map. Never reuse an old traversal's committed attempt.
+    if (renew || !attempts[questionId] || (revisions[questionId] || 0) < contentRevision || (runId && runs[questionId] !== runId)) {
       attempts[questionId] = analytics && analytics.newAttemptId ? analytics.newAttemptId() : Date.now() + "-" + Math.random().toString(36).slice(2);
       if (contentRevision) { revisions[questionId] = contentRevision; attempts._contentRevisions = revisions; }
+      if (runId) { runs[questionId] = runId; attempts._runIds = runs; }
       try { if (window.BBUserStorage) window.BBUserStorage.set(attemptKey, attempts); else localStorage.setItem(attemptKey, JSON.stringify(attempts)); } catch (_) { storageAvailable = false; }
     }
     memoryAttempts = attempts;
@@ -723,7 +729,7 @@
         }
         if (practiceMode && (!run || !practiceRun || run.id !== practiceRun.id)) throw new Error('Practice changed');
         if (generation!==resetGeneration || expectedOwner!==owner()) return;
-        var attemptId=attemptIdFor(question.id,false);
+        var attemptId=attemptIdFor(question.id,false,run && run.id);
         var saved={selected:selected,verified:true,correct:sameLetters(selected,question.correct)};
         if (analytics && analytics.recordAttempt) {
           var recorded=await analytics.recordAttempt({storageKey:quiz.storageKey,questionId:question.id,selected:selected,
