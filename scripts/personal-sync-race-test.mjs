@@ -12,7 +12,7 @@ const owner='personal-race-owner';
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};}
 function fixture({remote={},local={},delayRead=false,useLocks=false}={}){
  const disk=new Map(),timers=new Map(),rows=new Map(),requests=[];
- let timerId=0,reads=0,readStarted=false;
+ let timerId=0,reads=0,readStarted=false,now=1000000,interval;
  const gate=deferred();
  for(const [key,payload] of Object.entries(remote))rows.set(key,{user_id:owner,record_key:key,payload:copy(payload),revision:1});
  const document=new EventTarget();document.visibilityState='visible';
@@ -47,7 +47,9 @@ function fixture({remote={},local={},delayRead=false,useLocks=false}={}){
    rows.set(p_key,row);return {data:{accepted:true,record:copy(row)},error:null};
   }
  };
- const context=vm.createContext({window,document,CustomEvent,navigator:{onLine:true,...(useLocks?{locks:{request:(_name,fn)=>fn()}}:{})},
+ const navigator={onLine:true,...(useLocks?{locks:{request:(_name,fn)=>fn()}}:{})};
+ const context=vm.createContext({window,document,CustomEvent,navigator,Date:class extends Date {static now(){return now;}},
+  setInterval:fn=>{interval=fn;},
   setTimeout:fn=>{const id=++timerId;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
  for(const source of sources.slice(0,3))vm.runInContext(source,context);
  window.BBUserStorage.activate(owner);
@@ -57,7 +59,27 @@ function fixture({remote={},local={},delayRead=false,useLocks=false}={}){
  vm.runInContext(sources[3],context);
  async function tick(){const callbacks=[...timers.values()];timers.clear();callbacks.forEach(fn=>fn());await new Promise(done=>setImmediate(done));}
  async function settle(label){for(let i=0;i<30;i++){await tick();if(!timers.size&&['synced','error'].includes(window.BBCloudSync.getState().status))return;}assert.fail(`${label}: did not settle; ${requests.length} RPCs, status=${window.BBCloudSync.getState().status}`);}
- return {window,rows,requests,timers,tick,settle,gate,readStarted:()=>readStarted};
+ return {window,document,navigator,rows,requests,timers,tick,settle,gate,readStarted:()=>readStarted,reads:()=>reads,advance:ms=>{now+=ms;},poll:()=>interval()};
+}
+
+{
+ const f=fixture();await f.settle('Initial hydration');
+ assert.equal(f.reads(),1);
+ for(let i=0;i<9;i++){
+  f.advance(30000);f.poll();f.window.dispatchEvent(new Event('focus'));await f.tick();
+ }
+ assert.equal(f.reads(),1,'Repeated focus and automatic refresh must not download history again within five minutes');
+ const key='bb.highlight.v1:prompt-upload';
+ f.window.BBUserStorage.set(key,{version:1,id:'prompt-upload'});await f.settle('Local upload');
+ assert.equal(f.rows.get(key)?.payload.id,'prompt-upload','Local changes still upload during the read cooldown');
+ await f.window.BBCloudSync.retry();assert.equal(f.reads(),2,'Explicit retry bypasses the cooldown');
+ f.advance(300000);f.document.visibilityState='hidden';f.poll();await f.tick();
+ assert.equal(f.reads(),2,'Hidden tabs do not poll');
+ f.document.visibilityState='visible';f.poll();await f.settle('Due refresh');
+ assert.equal(f.reads(),3,'Visible tabs eventually receive remote changes');
+ f.window.dispatchEvent(new Event('online'));await f.settle('Reconnect');
+ assert.equal(f.reads(),4,'Reconnect refreshes immediately');
+ console.log('PASS cloud read budget: focus throttled, prompt uploads, explicit retry, hidden tabs and reconnect');
 }
 
 for(const useLocks of [false,true]){

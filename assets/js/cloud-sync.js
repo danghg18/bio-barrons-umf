@@ -17,6 +17,8 @@
   let status = 'unconfigured';
   let epoch = 0;
   let loadedOwner = null;
+  const automaticRefreshMs = 5 * 60 * 1000;
+  let lastReadAt = -Infinity;
   let timer;
   let running = false;
   let again = false;
@@ -106,6 +108,7 @@
         // Include the read and hydration in the same cross-tab lock as writes.
         // Otherwise an old SELECT can arrive after another tab's acknowledged upsert.
         if (loadedOwner !== id) {
+          lastReadAt = Date.now();
           const beforeRead = storage.snapshot();
           const remote = await fetchRemote(client, id);
           if (!validIdentity(id, generation)) return;
@@ -130,7 +133,7 @@
         }
         for (const [key, revision] of Object.entries(data.pending)) {
           if (!validIdentity(id, generation) || !navigator.onLine) return;
-          if (storage.snapshot().pending[key] !== revision) { again = true; continue; }
+          if (storage.pending(key) !== revision) { again = true; continue; }
           if (personal?.isKey(key) && data.values[key]?.version !== 1) unsupported.add(key);
           if (unsupported.has(key)) continue;
           if (personal?.isKey(key)) {
@@ -138,7 +141,7 @@
             // cannot silently replace a record read before our offline edit.
             for (let attempt = 0; attempt < 5; attempt++) {
               if (!validIdentity(id,generation)) return;
-              const pending = storage.snapshot().pending[key];
+              const pending = storage.pending(key);
               if (!pending) break;
               const value = storage.get(key);
               const response = await client.rpc('bb_put_personal_record', {p_owner:id, p_key:key, p_payload:value, p_expected:remoteRevisions.get(id + ':' + key) || 0});
@@ -155,7 +158,7 @@
             continue;
           }
           for (let attempt = 0; attempt < 5; attempt++) {
-            const pending = storage.snapshot().pending[key];
+            const pending = storage.pending(key);
             if (!pending || !validIdentity(id,generation)) break;
             const value = storage.get(key);
             const record = rowFor(key,value,id);
@@ -198,8 +201,12 @@
     loadedOwner = null;
     return synchronize();
   }
+  function refreshIfDue() {
+    if (identity() && navigator.onLine && document.visibilityState !== 'hidden' && !running &&
+        Date.now() - lastReadAt >= automaticRefreshMs) return retry();
+  }
   document.addEventListener('bb:cache-owner-change', () => {
-    epoch++; loadedOwner = null; remoteRevisions.clear(); unsupported.clear(); clearTimeout(timer);
+    epoch++; loadedOwner = null; lastReadAt = -Infinity; remoteRevisions.clear(); unsupported.clear(); clearTimeout(timer);
     publish('signedout');
   });
   document.addEventListener('bb:auth-change', () => { setTimeout(synchronize, 0); });
@@ -209,18 +216,18 @@
   });
   window.addEventListener('offline', () => { if (identity()) publish('offline'); });
   window.addEventListener('online', retry);
-  window.addEventListener('focus', () => { if (identity() && !running) retry(); });
+  window.addEventListener('focus', refreshIfDue);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') synchronize(); });
   window.BBCloudSync = {
     getState:state, retry, isHydrated:() => loadedOwner === identity() && !!loadedOwner,
     noteStatus:key => {
       if (!navigator.onLine) return 'Offline · salvat local';
       if (status === 'error') return 'Eroare de sincronizare · textul este păstrat local';
-      return storage.snapshot().pending[key] ? 'Se salvează…' : 'Salvat';
+      return storage.pending(key) ? 'Se salvează…' : 'Salvat';
     }
   };
-  if (typeof setInterval === 'function') setInterval(() => {
-    if (identity() && navigator.onLine && document.visibilityState !== 'hidden' && !running) retry();
-  }, 30000);
+  // Check cheaply; download full cloud state at most once per five minutes.
+  // Writes, reconnect and explicit retry keep their immediate behavior.
+  if (typeof setInterval === 'function') setInterval(refreshIfDue, 30000);
   window.BBAuth.ready.then(synchronize);
 }());

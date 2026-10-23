@@ -61,6 +61,17 @@ try {
     await page.waitForSelector('#grila-61.is-verified');
     report=await page.evaluate(()=>BBQuizAnalytics.getReport({days:'all'}));
     assert.equal(report.history.length,1,'Reload preserves the result without duplicate history');
+    // A hydration/storage burst must not queue hundreds of full history reads
+    // ahead of the next click. Count actual IndexedDB work, not elapsed time.
+    await page.evaluate(async()=>{
+      await BBQuizAnalytics.getReport({days:'all'});
+      window.__historyTransactions=0;
+      const original=IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction=function(...args){window.__historyTransactions++;return original.apply(this,args);};
+      for(let i=0;i<100;i++) document.dispatchEvent(new CustomEvent('bb:cache-change',{detail:{reason:'external'}}));
+      await BBQuizAnalytics.getReport({days:'all'});
+    });
+    assert.ok(await page.evaluate(()=>window.__historyTransactions)<15,'100 invalidations are coalesced before verification');
     // A genuine reset still fences a verification. Only no-op invalidations
     // may be ignored; a committed attempt must not restore cleared answers.
     await page.evaluate(()=>{

@@ -58,6 +58,11 @@
     // Guest data has no cloud outbox. Keep its legacy record stable: adding a
     // per-tab writer/base makes identical writes trigger storage invalidations.
     const sync = id === 'guest' ? {} : {writer, ...(base !== undefined ? {base:clone(base)} : {})};
+    // Hydration is not a new edit. Retain the original writer when payload,
+    // outbox revision and merge base are unchanged, including across tabs.
+    const previous = parse(read(recordName(key,id)),null);
+    if (!unpersisted.has(recordName(key,id)) && previous && equal(previous.value,value) && previous.revision === (pending || null) &&
+        equal(previous.base,sync.base)) return;
     write(recordName(key, id), JSON.stringify({value:clone(value), revision:pending || null, ...sync}));
   }
   function pendingRevision(key, saved, id = owner) {
@@ -213,7 +218,13 @@
     announce('bb:cache-change', {reason:'cloud'});
   }
   function entries(start = '') {
-    return Object.entries(vault().values).filter(([key]) => key.startsWith(start));
+    const result = [];
+    for (const key of recordKeys()) {
+      if (!key.startsWith(start)) continue;
+      const value = record(key).value;
+      if (value !== null) result.push([key,clone(value)]);
+    }
+    return result;
   }
   function canClaimGuestRecords() {
     const claim = metadata('guest').claimedBy;
@@ -242,14 +253,14 @@
     const changedDuringRequest = pending && pendingRevision(key,saved) && pendingRevision(key,saved) !== pending;
     const needsWrite = (!key.startsWith('bb.analytics.v1:attempt:') && changedDuringRequest) || personal.stable(merged) !== personal.stable(value);
     putRecord(key, merged, needsWrite ? (pendingRevision(key,saved) || revision()) : null);
-    announce('bb:cache-change', {reason:'personal-cloud',key});
+    if (!equal(saved.value,merged)) announce('bb:cache-change', {reason:'personal-cloud',key});
     return true;
   }
-  const stable = value => value && typeof value === 'object'
+  function stable(value) { return value && typeof value === 'object'
     ? Array.isArray(value) ? '[' + value.map(stable).join(',') + ']'
       : '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}'
-    : JSON.stringify(value);
-  const equal = (a,b) => stable(a) === stable(b);
+    : JSON.stringify(value); }
+  function equal(a,b) { return stable(a) === stable(b); }
   // Three-way merge only at semantic boundaries. A question's answer/verified
   // fields and a note body are indivisible; never synthesize an unchosen answer.
   function mergeState(key, base, local, remote) {
@@ -320,14 +331,19 @@
       if (read(ownerKey) !== owner) return;
       // Storage events are queued and may carry an obsolete newValue. The
       // canonical current record is always read again by consumers.
-      announce('bb:cache-change', {reason:'external'});
-      announce('bb:cache-write', {owner});
+      let key;
+      if (ownRecord || ownAck) {
+        try { key = decodeURIComponent(event.key.slice(scoped(ownRecord ? recordPrefix : ackPrefix,owner).length)); } catch (_) {}
+      } else if (keys.includes(event.key)) key = event.key;
+      announce('bb:cache-change', {reason:'external',key});
+      announce('bb:cache-write', {owner,key});
     }
   });
   window.BBUserStorage = {
     get, set, activate, hydrate, acknowledge, entries, canClaimGuestRecords, claimGuestRecords, acceptPersonal, acceptState,
     owner: () => owner,
     snapshot: () => clone(vault()),
+    pending: key => pendingRevision(key,record(key)),
     canPersist: () => persistent,
     keys: () => keys.slice(),
     authStorage: {getItem:read, setItem:write, removeItem:key => write(key, null)}

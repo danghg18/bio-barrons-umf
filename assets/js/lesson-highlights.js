@@ -13,7 +13,7 @@
   let status, warning, popup, originalFocus;
   const uid = () => window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const store = () => window.BBUserStorage;
-  const snapshot = () => store().snapshot().values || {};
+  const snapshot = () => Object.fromEntries([...store().entries(PREFIX), ...store().entries(CLEAR)]);
   const annotations = values => Object.entries(values).filter(([key, value]) => key.startsWith(PREFIX) && value?.version === 1 && value.id && key === PREFIX + value.id);
   const barriers = (values, num) => Object.entries(values).filter(([key, value]) => key.startsWith(CLEAR) && value?.version === 1 && value.id && key === CLEAR + value.id && (value.chapterNum === null || Number(value.chapterNum) === Number(num))).map(([, value]) => value.id).sort();
   const active = (record, values) => !record.deleted && barriers(values, record.chapterNum).every(id => Array.isArray(record.clearIds) && record.clearIds.includes(id));
@@ -102,8 +102,10 @@
     lastSignature = signature(values); lastOwner = store().owner();
     updateStatus(unresolved, records.length);
   }
-  function changed() {
+  function changed(event) {
     if (writing || !installed) return;
+    const key = event?.detail?.key;
+    if (key && !key.startsWith(PREFIX) && !key.startsWith(CLEAR)) return;
     if (store().owner() !== lastOwner || signature(snapshot()) !== lastSignature) restore();
   }
   function persist(key, value) {

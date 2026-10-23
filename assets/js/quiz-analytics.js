@@ -867,7 +867,19 @@
     });
   }
 
-  function cacheChanged() { enqueue(async function () { await ready; await access(); notify(false); }).catch(function () {}); }
+  var cacheRefreshQueued = false;
+  function cacheChanged(event) {
+    var key = event && event.detail && event.detail.key;
+    if (key && !byKey.has(key) && key.indexOf(recordPrefix) !== 0 && key.indexOf(clearPrefix) !== 0) return;
+    // Storage/hydration bursts invalidate the same projection. Keep at most
+    // one queued read instead of making verification wait behind every row.
+    if (cacheRefreshQueued) return;
+    cacheRefreshQueued = true;
+    enqueue(async function () {
+      cacheRefreshQueued = false;
+      await ready; await access(); notify(false);
+    }).catch(function () { cacheRefreshQueued = false; });
+  }
   document.addEventListener('bb:cache-change', cacheChanged);
   return {dispose:function () {
     disposed = true;
@@ -897,7 +909,6 @@
     announce();
     active.ready.then(announce);
   });
-  document.addEventListener('bb:cache-change', announce);
   window.BBQuizAnalytics = {
     get ready() { return active.ready; },
     currentAnswers:function (quiz) { return active.currentAnswers(quiz); },
