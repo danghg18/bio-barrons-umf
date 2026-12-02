@@ -38,8 +38,17 @@ try{
   const actual=await option.evaluate(node=>getComputedStyle(node).backgroundColor);
   if(actual!==color)failures.push(`${state} feedback is ${actual}, expected ${color}`);
  }
- for(const width of [1440,390]){
+ const paragraphs = page.locator('#intrebarea-1 .sim-explanation > p');
+ const expected = await page.evaluate(() => BBSimulationStore.list()[0].questions[0].options.map(option => option.why));
+ assert.deepEqual(await paragraphs.allTextContents(),expected);
+ for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:1000});await page.locator('#intrebarea-1').scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'Sources wrap at '+width);
+  assert.equal(await page.locator('#intrebarea-1 .sim-explanation > p > .bb-answer-reference').evaluateAll(nodes =>
+   nodes.filter(node => {
+    const style = getComputedStyle(node);
+    return style.display==='inline' && style.fontSize==='12px' && style.whiteSpace==='normal';
+   }).length),expected.length);
   if(captures)await page.screenshot({path:resolve(captures,`feedback-${width}.png`)});
  }
  assert.deepEqual(failures,[]);

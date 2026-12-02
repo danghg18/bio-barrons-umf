@@ -1,0 +1,6 @@
+.bb-answer-reference {
+  color: var(--ui-muted, #566b61);
+  color: color-mix(in srgb, var(--ui-muted, #566b61) 97%, var(--ui-canvas, #f5f7f5));
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}

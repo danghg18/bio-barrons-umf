@@ -25,6 +25,7 @@ const oldAssets=[
  'assets/js/quiz-index.js?v=20260926-simulation1',
  'assets/js/quiz-player.js?v=20260925-endocrin1',
  'assets/js/quiz-player.js?v=20260926-polish1',
+ 'assets/js/quiz-player.js?v=20261003-quiz-transfer1',
  'assets/js/quiz-index.js?v=20260926-circulator1',
  'assets/js/quiz-analytics.js?v=20260930-personal1',
  'assets/js/legacy/quiz-navigation.js?v=20260911-quiznav1',
@@ -98,6 +99,7 @@ try {
   await first.locator('.quiz-check').click();
   await page.waitForFunction(()=>document.querySelector('.quiz-question')?.classList.contains('is-verified'));
   assert.equal(await first.locator('.quiz-option-explanation:visible').count(),5,file+' current player reveals all five explanations');
+  assert.equal(await first.locator('.quiz-option-explanation p > .bb-answer-reference').count(),5,file+' current player renders sources in place');
   await page.reload();
   assert.ok(await first.locator('input[value="A"]').isChecked(),file+' keeps the verified selection');
   assert.ok(await first.evaluate(card=>card.classList.contains('is-verified')),file+' keeps verification after reload');

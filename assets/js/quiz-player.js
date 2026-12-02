@@ -366,8 +366,8 @@
         '</label>' +
         '<div class="quiz-option-explanation" id="' + inputId + '-explanation" hidden>' +
           '<strong>' + explanationLabel + '</strong>' +
-          '<p>' + escapeHtml(option.why || "") + '</p>' +
-          (option.added ? '<p>' + escapeHtml(option.added) + '</p>' : '') +
+          '<p>' + window.BBRenderAnswerExplanation(option.why || "", escapeHtml) + '</p>' +
+          (option.added ? '<p>' + window.BBRenderAnswerExplanation(option.added, escapeHtml) + '</p>' : '') +
         '</div>' +
       '</div>'
     );

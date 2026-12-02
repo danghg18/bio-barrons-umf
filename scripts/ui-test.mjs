@@ -94,8 +94,15 @@ try {
      const card = document.getElementById('grila-' + question.number);
      return card?.querySelector('legend')?.textContent === question.prompt && question.options.every(option => {
       const wrap = card.querySelector('[data-letter="' + option.letter + '"]');
-      const paragraphs = [...wrap.querySelectorAll('.quiz-option-explanation p')].map(p => p.textContent);
-      return wrap.querySelector('.quiz-option-text').textContent === option.text && paragraphs[0] === (option.why || '') && (!option.added || paragraphs[1] === option.added);
+      const paragraphs = [...wrap.querySelectorAll('.quiz-option-explanation p')];
+      const authored = option.added ? [option.why || '', option.added] : [option.why || ''];
+      return wrap.querySelector('.quiz-option-text').textContent === option.text &&
+       paragraphs.length === authored.length && paragraphs.every((paragraph, index) => {
+        const original = authored[index];
+        const reference = original.match(/\s(\(?Surs[ăa]: [\s\S]+)$/u)?.[1];
+        const inline = paragraph.querySelector(':scope > span.bb-answer-reference');
+        return paragraph.textContent === original && inline?.textContent === reference;
+       });
      });
     });
     return {questions: data.questions, rendered};

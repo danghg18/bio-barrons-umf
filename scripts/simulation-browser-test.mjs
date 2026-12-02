@@ -86,6 +86,8 @@ try{
  await p.evaluate(()=>{const run=BBSimulationStore.list()[0];run.startedAt=Date.now()-120000;run.deadline=Date.now()-1000;BBUserStorage.set('bb.simulation.v1:'+run.id,run);});
  await p.reload();await p.waitForSelector('#sim-result:not([hidden])');
  const ended=await p.evaluate(()=>BBSimulationStore.list()[0]);assert.equal(ended.completedAt,ended.deadline);assert.equal(ended.result.grade,0);
+ const offlineReference=p.locator(".sim-explanation > p > .bb-answer-reference").first();
+ assert.equal(await offlineReference.evaluate(node=>getComputedStyle(node).fontSize),"12px","Source style is available offline");
  await p.reload();await p.waitForSelector('#sim-result:not([hidden])');assert.equal(await p.evaluate(()=>BBSimulationStore.list()[0].revision),ended.revision);
  await p.goto(base+'testare.html#simulation-history');await p.waitForSelector('#simulation-history[open]');assert.equal(await p.locator('.sim-history-row').count(),1);
  assert.match(await p.locator('.sim-history-row').innerText(),/Nota 0,00/);

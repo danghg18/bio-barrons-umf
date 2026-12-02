@@ -43,6 +43,21 @@ try {
  assert.equal(await page.locator('#grila-61 .is-selected-extra').count(),1);
  assert.equal(await page.locator('#grila-61 .is-missed-answer').count(),1);
  assert.equal(await page.locator('#cel-061-a-explanation').isVisible(),true);
+ const reference = page.locator('#cel-061-a-explanation > p > .bb-answer-reference');
+ assert.equal(await reference.isVisible(), true);
+ for (const width of [320, 1440]) {
+  await page.setViewportSize({width,height:950});
+  const style = await reference.evaluate(node => {
+   const source = getComputedStyle(node), paragraph = getComputedStyle(node.parentElement);
+   return {
+    display:source.display, size:source.fontSize, smaller:parseFloat(source.fontSize)<parseFloat(paragraph.fontSize),
+    distinctColor:source.color!==paragraph.color, whiteSpace:source.whiteSpace
+   };
+  });
+  assert.deepEqual(style,{display:'inline',size:'12px',smaller:true,distinctColor:true,whiteSpace:'normal'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'Source does not overflow at '+width);
+ }
+ await page.setViewportSize({width:320,height:950});
  await page.locator('#grila-61').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(output,'quiz-feedback-320.png')});
  assert.deepEqual(errors,[]);await context.close();
  console.log('Quiz surfaces: one summary, shared verbatim help, accessible descriptions, ten-question pages, desktop map, feedback and responsive 320–1440px layout passed.');

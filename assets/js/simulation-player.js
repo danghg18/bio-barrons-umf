@@ -34,7 +34,13 @@
         const state=done?(correct?(checked?'Selectată corect':'Răspuns corect omis'):(checked?'Selectată în plus':'Neselectată corect')):'';
         const className=done?(correct?(checked?'is-correct':'is-missed'):(checked?'is-extra':'')):'';
         const description='sim-option-'+index+'-'+option.letter;
-        return '<div class="sim-option-wrap '+className+'"><label class="sim-option"><input type="checkbox" data-index="'+index+'" value="'+option.letter+'" '+(checked?'checked ':'')+(done||finishing?'disabled ':'')+(done?'aria-describedby="'+description+'" ':'')+'><span class="sim-letter" aria-hidden="true">'+option.letter+'</span><span>'+ui.html(option.text)+'</span></label>'+(done?'<div class="sim-explanation" id="'+description+'"><strong>'+state+'</strong>'+(option.why?'<p>'+ui.html(option.why)+'</p>':'')+(option.added?'<p>'+ui.html(option.added)+'</p>':'')+'</div>':'')+'</div>';
+        const explanation = done
+          ? '<div class="sim-explanation" id="'+description+'"><strong>'+state+'</strong>' +
+            (option.why ? '<p>'+window.BBRenderAnswerExplanation(option.why, ui.html)+'</p>' : '') +
+            (option.added ? '<p>'+window.BBRenderAnswerExplanation(option.added, ui.html)+'</p>' : '') +
+            '</div>'
+          : '';
+        return '<div class="sim-option-wrap '+className+'"><label class="sim-option"><input type="checkbox" data-index="'+index+'" value="'+option.letter+'" '+(checked?'checked ':'')+(done||finishing?'disabled ':'')+(done?'aria-describedby="'+description+'" ':'')+'><span class="sim-letter" aria-hidden="true">'+option.letter+'</span><span>'+ui.html(option.text)+'</span></label>'+explanation+'</div>';
       }).join('');
       return '<article class="sim-question" id="intrebarea-'+(index+1)+'" tabindex="-1"><div class="sim-question-head"><span>Întrebarea '+(index+1)+'</span><span>'+ui.html(question.chapterName)+'</span></div><fieldset><legend>'+ui.html(question.prompt)+'</legend><div class="sim-options">'+options+'</div></fieldset>'+(done?'<p class="sim-question-score">'+ui.number(run.result.scores[index],2)+' / 1 punct · Barem: '+ui.html(question.correct.join(', '))+' · Ai ales: '+ui.html(selected.join(', ')||'niciun răspuns')+'</p><a class="sim-source" href="'+ui.html(question.sourceUrl)+'#grila-'+question.number+'">Grila '+(question.sourceNumber || question.number)+' din capitol</a>':'')+'</article>';
     }).join('');
