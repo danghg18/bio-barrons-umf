@@ -25,13 +25,11 @@ async function openPalette(page) {
   if(await page.locator('#bb-sidebar-settings-panel').evaluate(panel=>panel.hidden)) await toggleReadingSettings(page);
   await page.locator('#nav-hl-btn').click();
   await page.locator('#bb-highlighter-palette').waitFor({state:'visible'});
-  await page.locator('#bb-highlighter-palette').evaluate(async palette=>{
-    await Promise.allSettled(palette.getAnimations({subtree:true}).filter(animation=>animation.effect?.getTiming().iterations!==Infinity).map(animation=>animation.finished));
-  });
 }
 
 async function checkLayout(page,label) {
-  const geometry=await page.locator('#bb-highlighter-palette').evaluate(palette=>{
+  const geometry=await page.locator('#bb-highlighter-palette').evaluate(async palette=>{
+    await Promise.allSettled(palette.getAnimations({subtree:true}).filter(animation=>animation.effect?.getTiming().iterations!==Infinity).map(animation=>animation.finished));
     const panel=document.getElementById('bb-sidebar-settings-panel');
     const rect=palette.getBoundingClientRect(), panelRect=panel.getBoundingClientRect();
     const colors=[...palette.querySelectorAll('.bb-highlighter-color')].map(button=>{
@@ -45,7 +43,7 @@ async function checkLayout(page,label) {
     return {left:rect.left,right:rect.right,width:innerWidth,panelLeft:panelRect.left,panelRight:panelRect.right,overflow:palette.scrollWidth-palette.clientWidth,panelOverflow:panel.scrollWidth-panel.clientWidth,pageOverflow:document.documentElement.scrollWidth-innerWidth,colors,text};
   });
   assert.ok(geometry.left>=-1&&geometry.right<=geometry.width+1&&geometry.panelLeft>=-1&&geometry.panelRight<=geometry.width+1,label+': panel stays in viewport');
-  assert.ok(geometry.overflow<=1&&geometry.panelOverflow<=1&&geometry.pageOverflow<=1,label+': no horizontal overflow');
+  assert.ok(geometry.overflow<=1&&geometry.panelOverflow<=1&&geometry.pageOverflow<=1,label+': no horizontal overflow '+JSON.stringify({palette:geometry.overflow,panel:geometry.panelOverflow,page:geometry.pageOverflow}));
   assert.equal(geometry.colors.length,6,label+': six colors');
   assert.ok(geometry.colors.every(color=>color.width>=43.9&&color.height>=43.9&&color.name),label+': six named touch targets at least 44px: '+JSON.stringify(geometry.colors));
   assert.ok(geometry.text.length>0,label+': readable palette labels');

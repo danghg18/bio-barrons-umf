@@ -62,6 +62,9 @@ try {
   await context.setOffline(true);
   await page.goto(base+'testare.html');
   await page.waitForFunction(()=>document.body.dataset.analyticsReady==='true');
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('body.softly-study').count(),1,'The main catalog keeps Softly after a worker upgrade');
+  assert.ok(await page.evaluate(() => document.fonts.check('16px Outfit')),'The local Outfit font loads offline');
   assert.ok(await page.locator('[name="simulation-chapter"]').count()>0,'Offline Testare initializes the simulation builder');
   await page.goto(base+'glosar.html?letter=Z');
   await page.waitForSelector('.glossary-entry');

@@ -28,7 +28,7 @@ try {
   assert.equal(await page.locator('.quiz-question fieldset').evaluateAll(nodes=>nodes.every(node=>node.getAttribute('aria-describedby')==='quiz-instruction quiz-feedback-guide')),true);
   assert.equal(await page.locator('#quiz-instruction').textContent(),'Bifează toate variantele care răspund cerinței.');
   assert.equal(await page.locator('#quiz-feedback-guide').textContent(),'După verificare: verde — corect bifat; galben — corect omis; roșu — bifat în plus.');
-  assert.equal(await page.locator('.quiz-question').first().evaluate(node=>getComputedStyle(node).borderRadius),'24px');
+  assert.equal(await page.locator('.quiz-question').first().evaluate(node=>getComputedStyle(node).borderRadius),width <= 760 ? '28px' : '32px');
   assert.equal(await page.locator('.quiz-option-wrap').first().evaluate(node=>getComputedStyle(node).borderLeftWidth),'0px');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);
   if(width===1440)assert.equal(await page.locator('#sidenav').isVisible(),true,'Desktop keeps the numbered map visible');

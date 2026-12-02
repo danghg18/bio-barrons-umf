@@ -14,7 +14,10 @@ for (const file of files) {
   assert.match(html, /href="study\.css\?v=/);
   assert.match(html, /src="study\.js\?v=/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);
-  assert.doesNotMatch(canonical, /softly-study|study\.css/);
+  assert.match(canonical, /class="[^"]*softly-study/);
+  assert.match(canonical, /href="nou\/study\.css\?v=/);
+  assert.match(canonical, /src="nou\/study\.js\?v=/);
+  assert.doesNotMatch(canonical, /data-softly-source|fonts\.googleapis\.com|(?:src|href)="nou\/(?:index\.html|homepage\.)/);
   // All authored lesson sections remain byte-identical except relative asset references.
   const normalize = source => source.replace(/(?:src|href)="\.\.\/assets\//g, match => match.replace('../', '')).replace(/href="lectii\.html/g, 'href="index.html');
   const originalIds = [...canonical.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -31,4 +34,4 @@ for (const file of files) {
     assert.ok((await stat(asset)).isFile(), `${file}: ${reference}`);
   }
 }
-console.log(`PASS Softly generation: ${files.length} pages, authored text/IDs/figures preserved, local assets and classic isolation.`);
+console.log(`PASS Softly generation: ${files.length} pages, authored text/IDs/figures preserved, local assets and preview isolation.`);

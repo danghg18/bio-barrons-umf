@@ -379,7 +379,11 @@ try {
   // Direct range URLs and legacy search parameters remain available for both quizzes.
   for (const resource of resources) {
     await sense.goto(base+resource.url);
-    const routes=await sense.locator('.page-section').evaluateAll(nodes=>nodes.map(node=>node.id.slice(5)));
+    const routes=await sense.locator('.page-section').evaluateAll(nodes => {
+      // Redirects have their own destination checks below.
+      const quiz = window.BB_QUIZ || window.BB_NERVOUS_QUIZ;
+      return nodes.map(node => node.id.slice(5)).filter(route => !Object.hasOwn(quiz?.redirectRoutes || {}, route));
+    });
     for (const route of routes) {
       await sense.goto(base+resource.url+'#'+route);
       if (await sense.locator('.page-section.active').getAttribute('id') !== 'page-'+route) errors.push(resource.url+': direct range failed '+route);

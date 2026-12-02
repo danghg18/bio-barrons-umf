@@ -10,11 +10,11 @@
     header.id = 'bb-site-header';
     document.body.classList.add('bb-site-shell');
     const landing = document.body.classList.contains('softly-home');
-    const softly = landing || document.body.classList.contains('softly-study');
+    const preview = landing || document.body.hasAttribute('data-softly-source');
     const file = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
-    const homepage = landing || (!softly && file === 'index.html');
+    const homepage = landing;
     header.classList.toggle('bb-header-study', !homepage);
-    const catalog = softly ? 'lectii.html#lab-bento' : 'index.html#lab-bento';
+    const catalog = preview ? 'lectii.html#lab-bento' : 'index.html#lab-bento';
     let inner = header.querySelector('.lab-topbar-inner');
     if (!inner) {
       inner = document.createElement('div'); inner.className = 'lab-topbar-inner';

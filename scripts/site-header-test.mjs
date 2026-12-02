@@ -26,7 +26,7 @@ try{
   assert.equal(await page.locator('#bb-site-header').count(),1,file+' has one shared header');
   assert.equal(await page.locator('#bb-site-header .bb-header-account').count(),1,file+' has one account entry after all controllers mount');
   if(await page.evaluate(()=>!!window.BBAccountUI))assert.equal(await page.locator('#pilot-account-toggle.bb-header-account').count(),1,file+' reuses the real account button');
-  const homepage = file === 'index.html' || file === 'nou/index.html';
+  const homepage = file === 'nou/index.html';
   assert.equal(await page.locator('#bb-site-header .bb-header-cta').count(), homepage ? 1 : 0, file+' homepage-only CTA');
   if(homepage) assert.equal(await page.locator('#bb-site-header .bb-header-cta').evaluate(n=>getComputedStyle(n).color),'rgb(255, 255, 255)',file+' CTA contrast');
   else assert.equal(await page.locator('#bb-site-header .bb-header-account span').isVisible(),false,file+' icon-only account');

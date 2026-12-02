@@ -1,5 +1,7 @@
 # BioMed × Softly: the study platform
 
+The root study pages now use the same presentation as the preview. The rollout below records the original two-edition release. See [current generation and offline notes](../nou/README.md).
+
 The user approved extending the shipped `/nou/` identity across the complete study platform while keeping the classic site available at its existing URLs. This is an extension of the approved visual direction, not a new design proposal.
 
 ## Direction contract

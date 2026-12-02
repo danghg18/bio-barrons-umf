@@ -21,30 +21,16 @@ await mkdir(new URL('nou/', root), {recursive:true});
 
 for (const file of files) {
   let html = await readFile(new URL(file, root), 'utf8');
-  html = html.replace(/<link\b[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
   html = html.replace(/\b(src|href|poster)=(['"])(assets\/[^'"]+|(?:icon-[^'"]+|apple-touch-icon\.png))\2/g, '$1=$2../$3$2');
+  html = html.replace(/\b(src|href)=(['"])nou\//g, '$1=$2');
   // A previously installed classic worker may still own the first nested navigation.
   // Give the two nesting-aware adapters fresh URLs before the Softly worker takes over.
   html = html.replace(/(src="\.\.\/assets\/js\/(?:chapter-redesign|simulation-ui)\.js)\?[^\"]+/g, `$1?v=${version}`);
   html = html.replace(/<a\b[^>]*>/g, tag => /class="[^"]*lab-brand\b/.test(tag) ? tag : tag.replace(/href="index\.html/g, 'href="lectii.html'));
   html = html.replace(/<meta name="robots" content="[^"]+">/, '<meta name="robots" content="noindex,follow">');
-  html = html.replace(/<meta name="theme-color" content="[^"]+">/, '<meta name="theme-color" content="#FDFCF8">');
-  html = html.replace(/<link rel="stylesheet" href="\.\.\/assets\/css\/site-header\.css[^\"]*">\n?/g, '');
-  html = html.replace(/<body class="([^"]*)"/, `<body class="$1 softly-study" data-asset-base="../" data-softly-source="${file}"`);
-  html = html.replace('</head>', [
-    `<link rel="preload" href="assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>`,
-    `<link rel="stylesheet" href="transitions.css?v=${version}">`,
-    `<link rel="stylesheet" href="study.css?v=20261002-catalog1">`,
-    `<link rel="stylesheet" href="../assets/css/site-header.css?v=20261002-header2">`,
-    '</head>'
-  ].filter(Boolean).join('\n'));
-  html = html.replace('</body>', [
-    `<footer class="softly-edition-footer"><a href="index.html">BioMed</a><a data-classic-edition href="../${file}">Deschide varianta clasică</a></footer>`,
-    `<script src="assets/vendor/gsap.min.js"></script>`,
-    `<script src="assets/vendor/ScrollTrigger.min.js"></script>`,
-    `<script src="study.js?v=${version}"></script>`,
-    '</body>'
-  ].join('\n'));
+  html = html.replace(/(<body class="[^"]*")/, '$1 data-asset-base="../" data-softly-source="' + file + '"');
+  html = html.replace(/<script src="assets\/vendor\/gsap\.min\.js"/,
+    '<footer class="softly-edition-footer"><a href="index.html">BioMed</a><a data-main-site href="../' + file + '">Deschide site-ul principal</a></footer>\n$&');
   await emit(variant(file), html);
 }
 
@@ -61,7 +47,7 @@ await emit('sw.js', worker);
 
 const context = {self:{}};
 vm.runInNewContext(await readFile(new URL('assets/js/precache-manifest.js', root), 'utf8'), context);
-const assets = new Set(context.self.BIO_PRECACHE.assets.filter(path => !/\.html(?:[?#]|$)/.test(path) && path !== 'manifest.json').map(path => '../' + path));
+const assets = new Set(context.self.BIO_PRECACHE.assets.filter(path => !/\.html(?:[?#]|$)/.test(path) && path !== 'manifest.json' && !path.startsWith('nou/')).map(path => '../' + path));
 const queue = ['index.html', ...files.map(variant), 'manifest.json'];
 while (queue.length) {
   const path = queue.shift();

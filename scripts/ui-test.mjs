@@ -105,8 +105,12 @@ try {
    const actual = sections.map(s=>({...s,text:hash(s.text),tables:s.tables.map(hash)}));
    if(JSON.stringify(actual)!==JSON.stringify(protectedContent[file])) errors.push(file+': protected content changed');
   }
-  const font = await page.evaluate(async()=>{const glyphs='ăâîșțĂÂÎȘȚ';const sans=await document.fonts.load('400 16px Figtree',glyphs);const serif=await document.fonts.load('italic 400 48px Fraunces',glyphs);return {body:getComputedStyle(document.body).fontFamily,figtree:sans.length>0&&document.fonts.check('400 16px Figtree',glyphs),fraunces:serif.length>0&&document.fonts.check('italic 400 48px Fraunces',glyphs)};});
-  report.fonts[file]=font;if(!font.figtree||!font.fraunces||!font.body.includes('Figtree'))errors.push(file+': fonts did not load');
+  const font = await page.evaluate(async () => {
+    const glyphs = 'ăâîșțĂÂÎȘȚ';
+    const outfit = await document.fonts.load('400 16px Outfit', glyphs);
+    return {body:getComputedStyle(document.body).fontFamily, outfit:outfit.length > 0 && document.fonts.check('400 16px Outfit', glyphs)};
+  });
+  report.fonts[file]=font;if(!font.outfit||!font.body.includes('Outfit'))errors.push(file+': Softly font did not load');
   for (const [width,height] of viewports) {
    await resize(page, {width,height});
    for (const section of localSections.length?localSections:[{id:null}]) {
@@ -128,7 +132,7 @@ try {
   const isolated=await browser.newContext({serviceWorkers:'block'});
   await isolated.addInitScript(value=>{if(value==='blocked'){Object.defineProperty(window,'localStorage',{get(){throw new DOMException('blocked','SecurityError');}});}else if(value!==null)localStorage.setItem('darkMode',value);},value);
   const p=await newPage(isolated);
-  for(const file of report.pages){await p.goto(base+file);if(await p.locator('body.bm-reader').count())await p.waitForFunction(()=>document.body.dataset.bbSharedReady==='true');const state=await p.evaluate(()=>({dark:document.body.classList.contains('dark'),controls:document.querySelectorAll('#dm-btn,#nav-dm-btn,#sfab-dm').length,bg:getComputedStyle(document.body).backgroundColor}));if(state.dark||state.controls||state.bg!=='rgb(245, 247, 245)')errors.push(file+' preference '+value+': '+JSON.stringify(state));}
+  for(const file of report.pages){await p.goto(base+file);if(await p.locator('body.bm-reader').count())await p.waitForFunction(()=>document.body.dataset.bbSharedReady==='true');const state=await p.evaluate(()=>({dark:document.body.classList.contains('dark'),controls:document.querySelectorAll('#dm-btn,#nav-dm-btn,#sfab-dm').length,bg:getComputedStyle(document.body).backgroundColor}));if(state.dark||state.controls||state.bg!=='rgb(253, 252, 248)')errors.push(file+' preference '+value+': '+JSON.stringify(state));}
   await isolated.close();
  }
  await resize(page, {width:390,height:844});
@@ -151,7 +155,7 @@ try {
  // 200% zoom equivalent CSS viewport: a 1280px browser exposes 640 CSS pixels.
  await resize(page, {width:640,height:400});for(const file of report.pages){await page.goto(base+file);if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))errors.push(file+': 200% reflow overflow');}
  await page.goto(base+'index.html');await resize(page,{width:1000,height:500});
- await page.evaluate(()=>{const sample=document.createElement('div');sample.id='font-proof';sample.style.cssText='position:fixed;inset:0;background:#F4F6FA;padding:48px;z-index:9999';sample.innerHTML='<p style="font:400 48px Figtree">ă â î ș ț Ă Â Î Ș Ț</p><p style="font:italic 400 48px Fraunces;color:#2563eb">ă â î ș ț Ă Â Î Ș Ț</p>';document.body.appendChild(sample);});await page.evaluate(()=>document.fonts.ready);await capture(page,'romanian-fonts');
+ await page.evaluate(()=>{const sample=document.createElement('div');sample.id='font-proof';sample.style.cssText='position:fixed;inset:0;background:#F4F6FA;padding:48px;z-index:9999';sample.innerHTML='<p style="font:400 48px Outfit">ă â î ș ț Ă Â Î Ș Ț</p><p style="font:500 48px Outfit;color:#2563eb">ă â î ș ț Ă Â Î Ș Ț</p>';document.body.appendChild(sample);});await page.evaluate(()=>document.fonts.ready);await capture(page,'romanian-fonts');
  await context.close();
  if(output)await writeFile(join(output,'report.json'),JSON.stringify({...report,errors},null,2));
  if(errors.length)throw new Error(errors.join('\n'));

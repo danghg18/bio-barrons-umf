@@ -30,17 +30,25 @@ try {
   const errors=[],missing=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()===404)missing.push(r.url());});
-  for(const file of files){
-    await page.goto(base+'nou/'+file);
-    await page.evaluate(()=>document.fonts.ready);
-    assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('softly-study')),true,file);
-    assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily),/Outfit/,file+' uses local Outfit');
-    for(const width of [1440,775,390,320]){
-      await page.setViewportSize({width,height:900});
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${file}: no page overflow at ${width}`);
+  for (const edition of ['', 'nou/']) {
+    for (const file of files) {
+      const url = edition + (file === 'lectii.html' && !edition ? '' : file);
+      await page.goto(base + url);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('body.softly-study').count(), 1, url);
+      assert.match(await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily), /Outfit/, url + ' uses local Outfit');
+      for (const width of [1440, 775, 390, 320]) {
+        await page.setViewportSize({width,height:900});
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url + ': no page overflow at ' + width);
+      }
+      const links = await page.locator('.bm-primary-nav a').evaluateAll(nodes => nodes.map(link => link.href));
+      assert.ok(links.every(link => link.startsWith(base + edition) && (edition || !link.startsWith(base + 'nou/'))), url + ' stays in the same site');
+      const catalog = edition ? 'lectii.html#lab-bento' : 'index.html#lab-bento';
+      assert.equal(await page.locator('.bm-primary-nav a').first().getAttribute('href'), catalog, url + ' links to the correct catalog');
+      if (!edition) {
+        assert.equal(await page.locator('[href^="nou/index.html"], [href="nou/"], #pricing').count(), 0, url + ' keeps the pricing preview separate');
+      }
     }
-    const links=await page.locator('.bm-primary-nav a').evaluateAll(links=>links.map(l=>l.href));
-    assert.ok(links.every(link=>link.startsWith(base+'nou/')),file+' stays in the Softly edition');
   }
   assert.deepEqual(missing,[],'No missing assets across the complete platform');
   await page.goto(base+'nou/glosar.html');
@@ -67,7 +75,7 @@ try {
   await page.goto(base+'grile_sistemul_nervos.html#grila-58');
   await page.waitForSelector('#grila-58.is-verified');
   assert.equal(await page.evaluate(()=>JSON.stringify(BBUserStorage.get('bb.quiz.sistem-nervos.v1'))),state,'Both editions share genuine progress');
-  assert.equal(await page.locator('body.softly-study').count(),0,'Classic appearance remains separate');
+  assert.equal(await page.locator('body.softly-study').count(),1,'The main quiz uses Softly with existing progress');
   await page.goto(base+'nou/notite.html?capitol=3');
   await page.locator('#pilot-account-toggle').click();
   await page.getByLabel('Email',{exact:true}).fill('ana@example.test');
@@ -102,6 +110,10 @@ try {
   const classicBridge=classicLesson.match(/src="(assets\/js\/chapter-redesign\.js[^\"]*)"/)[1];
   const oldBridge=(await readFile(resolve(root,'assets/js/chapter-redesign.js'),'utf8')).replace("(document.body.dataset.assetBase || '') + ",'');
   await p.evaluate(async({classicCache,url,source})=>{const cache=await caches.open(classicCache);await cache.put(url,new Response(source,{headers:{'Content-Type':'text/javascript'}}));},{classicCache,url:base+classicBridge,source:oldBridge});
+  await p.goto(base+'index.html');
+  await p.evaluate(() => document.fonts.ready);
+  assert.equal(await p.locator('body.softly-study').count(), 1);
+  assert.match(await p.locator('body').evaluate(body => getComputedStyle(body).fontFamily), /Outfit/);
   await p.goto(base+'nou/sistemul_nervos.html');
   assert.equal(await p.locator('.brand-logo-mark').getAttribute('src'),'../assets/logo-mark.svg','First Softly lesson bypasses the old classic bridge before its own worker activates');
   await p.goto(base+'nou/testare.html');
@@ -116,8 +128,8 @@ try {
   for(const url of ['nou/sistemul_nervos.html#sistem-nervos-periferic','nou/grile_sistemul_nervos.html?mod=greseli','nou/notite.html?capitol=3','nou/glosar.html','testare.html']){
     await p.goto(base+url);
     assert.ok(await p.locator('main').count(),url+' is available offline');
-    assert.equal(await p.locator('body.softly-study').count(),url.startsWith('nou/')?1:0,url+' keeps its edition');
+    assert.equal(await p.locator('body.softly-study').count(),1,url+' retains Softly offline');
   }
   await offline.close();
-  console.log('PASS Softly platform: 41 pages × 4 widths, shared progress, legacy routes, search, canonical feedback, notes/auth mock, simulation, reduced motion, print and both offline editions.');
+  console.log('PASS Softly platform: main and preview pages × 4 widths, shared progress, legacy routes, search, canonical feedback, notes/auth mock, simulation, reduced motion, print and offline.');
 }finally{await browser.close();await new Promise(done=>server.close(done));}

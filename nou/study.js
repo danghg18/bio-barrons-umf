@@ -6,13 +6,14 @@
   const q = selector => document.querySelector(selector);
   const qa = selector => [...document.querySelectorAll(selector)];
 
-  function editionLinks(root = document) {
-    for (const link of root.querySelectorAll('a[href]')) {
+  function previewLinks() {
+    if (!body.hasAttribute('data-softly-source')) return;
+    for (const link of document.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href');
       if (href.startsWith('index.html#lab-bento')) link.setAttribute('href', href.replace('index.html', 'lectii.html'));
     }
-    const classic = q('[data-classic-edition]');
-    if (classic) classic.href = '../' + body.dataset.softlySource + location.search + location.hash;
+    const mainSite = q('[data-main-site]');
+    if (mainSite) mainSite.href = '../' + body.dataset.softlySource + location.search + location.hash;
   }
 
   function navigationPill() {
@@ -81,10 +82,10 @@
   }
 
   function init() {
-    editionLinks(); navigationPill(); accountMotion(); motion();
-    addEventListener('pageshow',() => editionLinks());
-    addEventListener('hashchange',() => editionLinks());
-    document.addEventListener('bb:quiz-ready',() => editionLinks());
+    previewLinks(); navigationPill(); accountMotion(); motion();
+    addEventListener('pageshow', previewLinks);
+    addEventListener('hashchange', previewLinks);
+    document.addEventListener('bb:quiz-ready', previewLinks);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();

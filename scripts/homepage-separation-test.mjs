@@ -12,7 +12,7 @@ assert.doesNotMatch(original, /nou\/homepage\.(?:css|js)|nou\/index\.html/);
 assert.match(html, /href="lectii\.html#lab-bento"/);
 assert.match(html, /href="testare\.html"/);
 assert.match(html, /href="notite\.html"/);
-assert.match(html, /href="\.\.\/index\.html">Varianta clasică/);
+assert.match(html, /href="\.\.\/index\.html">Site-ul de studiu/);
 assert.doesNotMatch(html, /<style\b|<script(?![^>]*\bsrc=)[^>]*>/);
 for (const shared of ['user-storage', 'auth-state', 'cloud-sync', 'account-ui']) {
   assert.match(html, new RegExp('src="\\.\\./assets/js/' + shared + '\\.js\\?'));

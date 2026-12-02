@@ -135,10 +135,31 @@ if (process.argv.includes('--validate-quiz-topics')) {
   console.log(`Validated quiz topics: ${quizIndex.length} quizzes, ${quizIndex.reduce((total, quiz) => total + quiz.questions.length, 0)} questions`);
   process.exit(0);
 }
-// Reconcile public catalog availability and metadata before hashing HTML.
+function renderStudyShell(html) {
+  const localStyles = [
+    '<link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>',
+    '<link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">',
+    '<link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">'
+  ];
+  const localScripts = [
+    '<script src="nou/assets/vendor/gsap.min.js" defer></script>',
+    '<script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>',
+    '<script src="nou/study.js?v=softly-main1" defer></script>'
+  ];
+  return html
+    .replace(/<link\b[^>]*(?:fonts\.(?:googleapis|gstatic)\.com|href="nou\/(?:assets\/Outfit-Regular\.ttf|(?:study|transitions)\.css)[^"]*")[^>]*>\n?/g, '')
+    .replace(/<script src="nou\/(?:assets\/vendor\/(?:gsap|ScrollTrigger)\.min|study)\.js[^"]*" defer><\/script>\n?/g, '')
+    .replace(/(<link rel="stylesheet" href="assets\/css\/site-header\.css[^"]*">)/, [...localStyles, '$1'].join('\n'))
+    .replace(/<meta name="theme-color" content="[^"]+">/, '<meta name="theme-color" content="#FDFCF8">')
+    .replace(/<body class="([^"]*)"/, (_, classes) => '<body class="' + classes.replace(/ softly-study\b/g, '') + ' softly-study"')
+    .replace(/(src="assets\/js\/site-header\.js)\?[^"]+"/, '$1?v=softly-main1"')
+    .replace('</body>', [...localScripts, '</body>'].join('\n'));
+}
+
+// Reconcile public metadata and the study shell before hashing HTML.
 for (const file of ['index.html', ...(registry.BIO_SITE.pages || []).map(p => p.url), ...chapters.map(c => c.url), ...resources.map(r => r.url)]) {
   const html = await readFile(new URL(file, root), 'utf8');
-  let generated = renderPublicMetadata(html, file, registry, quizIndex);
+  let generated = renderStudyShell(renderPublicMetadata(html, file, registry, quizIndex));
   // Every lesson receives the same generated inventory before progress UI starts.
   if (lessonFiles.has(file) && !generated.includes('src="assets/js/study-sections.js"')) {
     generated = generated.replace(/(<script src="assets\/js\/chapter-redesign\.js[^"\n]*"><\/script>)/,

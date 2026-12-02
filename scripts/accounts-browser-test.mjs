@@ -597,7 +597,7 @@ try{
     assert.equal(await page.locator('#nota-membrana .bb-note-body b').innerText(),'Membrana plasmatică','Existing formatted notes remain intact');
     await page.goto(base+'notite.html?capitol=999');await page.waitForSelector('.nb-cover');
     await page.evaluate(()=>localStorage.setItem('darkMode','true'));await page.reload();await page.waitForSelector('.nb-cover');
-    assert.equal(await page.locator('body').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(245, 247, 245)');
+    assert.equal(await page.locator('body').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(253, 252, 248)');
     assert.equal(await page.locator('.nb-cover').first().evaluate(n=>getComputedStyle(n).transitionDuration),'0s');
     await page.goto(base+'notite.html?capitol=3');await page.waitForSelector('.nb-paper');
     await page.emulateMedia({media:'print'});assert.equal(await page.locator('.nb-toc').isVisible(),false);assert.equal(await page.locator('.nb-paper').isVisible(),true);
