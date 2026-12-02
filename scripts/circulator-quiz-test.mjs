@@ -49,7 +49,8 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   await page.goto(base+spec.lesson);
   await page.locator(`.bb-lesson-completion a[href="${spec.file}"]`).click();
-  await page.waitForFunction(()=>document.body.dataset.bbSharedReady==='true');
+  await page.waitForURL(base+spec.file,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.body?.dataset.bbSharedReady==='true');
   assert.equal(await page.locator('.quiz-fatal').count(),0);
   assert.equal(await page.locator('.quiz-question').count(),spec.count);
   assert.equal(await page.locator('.quiz-question-map a').count(),spec.count);
