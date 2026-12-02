@@ -25,7 +25,8 @@ for (const file of files) {
   html = html.replace(/\b(src|href)=(['"])nou\//g, '$1=$2');
   // A previously installed classic worker may still own the first nested navigation.
   // Give the two nesting-aware adapters fresh URLs before the Softly worker takes over.
-  html = html.replace(/(src="\.\.\/assets\/js\/(?:chapter-redesign|simulation-ui)\.js)\?[^\"]+/g, `$1?v=${version}`);
+  html = html.replace(/(src="\.\.\/assets\/js\/chapter-redesign\.js\?v=[^\"]+)/g, '$1-preview');
+  html = html.replace(/(src="\.\.\/assets\/js\/simulation-ui\.js)\?[^\"]+/g, `$1?v=${version}`);
   html = html.replace(/<a\b[^>]*>/g, tag => /class="[^"]*lab-brand\b/.test(tag) ? tag : tag.replace(/href="index\.html/g, 'href="lectii.html'));
   html = html.replace(/<meta name="robots" content="[^"]+">/, '<meta name="robots" content="noindex,follow">');
   html = html.replace(/(<body class="[^"]*")/, '$1 data-asset-base="../" data-softly-source="' + file + '"');

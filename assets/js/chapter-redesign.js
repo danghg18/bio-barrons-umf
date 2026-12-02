@@ -13,6 +13,8 @@
     highlighterEnabled: false,
     highlighterColor: "yellow",
     highlighterPaletteOpen: false,
+    syncFloatingHighlighter: null,
+    closeFloatingHighlighter: null,
     settingsOpen: false,
     setSettingsOpen: null,
     pageCloseNav: null,
@@ -869,6 +871,7 @@
   function openSearch(shouldFocus, returnFocus) {
     var root = state.searchRoot;
     if (!root) return;
+    if (state.closeFloatingHighlighter) state.closeFloatingHighlighter(false);
     if (document.body.classList.contains("bm-reader") && state.setSettingsOpen) {
       state.setSettingsOpen(false, false);
     }
@@ -1033,7 +1036,10 @@
     }
 
     function setSettingsOpen(open, restoreFocus) {
-      if (open && document.body.classList.contains("bm-reader")) closeSearch(false);
+      if (open && document.body.classList.contains("bm-reader")) {
+        closeSearch(false);
+        if (state.closeFloatingHighlighter) state.closeFloatingHighlighter(false);
+      }
       state.settingsOpen = !!open;
       panel.hidden = !state.settingsOpen;
       group.classList.toggle("is-open", state.settingsOpen);
@@ -1097,6 +1103,18 @@
     });
   }
 
+  function createHighlighterSwatch(color, floating) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = floating ? "bb-floating-highlighter-color" : "bb-highlighter-color";
+    button.dataset.highlightColor = color.id;
+    button.setAttribute("aria-label", color.label);
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML = floating ? '<span class="bb-highlighter-swatch" aria-hidden="true"></span>'
+      : '<span class="bb-highlighter-swatch"><svg class="bb-highlighter-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg></span>';
+    return button;
+  }
+
   function ensureHighlighterPalette() {
     var navButton = document.getElementById("nav-hl-btn");
     if (!navButton) return null;
@@ -1114,14 +1132,8 @@
 
     var colorsRoot = palette.querySelector(".bb-highlighter-colors");
     HIGHLIGHTER_COLORS.forEach(function (color) {
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "bb-highlighter-color";
-      button.dataset.highlightColor = color.id;
-      button.setAttribute("aria-label", color.label);
-      button.setAttribute("aria-pressed", "false");
+      var button = createHighlighterSwatch(color);
       button.title = color.label;
-      button.innerHTML = '<span class="bb-highlighter-swatch"><svg class="bb-highlighter-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg></span>';
       button.addEventListener("click", function () {
         setHighlighterColor(color.id);
         setHighlighterEnabled(true);
@@ -1163,6 +1175,7 @@
     var navButton = document.getElementById("nav-hl-btn");
     state.highlighterColor = color;
     document.body.dataset.highlightColor = color;
+    if (state.syncFloatingHighlighter) state.syncFloatingHighlighter(color, enabled);
 
     if (navButton) {
       navButton.dataset.highlightColor = color;
@@ -1321,6 +1334,11 @@
         if (trapDrawerFocus(event)) return;
 
         if (event.key === "Escape") {
+          if (state.closeFloatingHighlighter && state.closeFloatingHighlighter(true)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+          }
           var drawerOpen = !!document.querySelector("#sidenav.open");
           var searchOpen = !!(state.searchRoot && state.searchRoot.classList.contains("open"));
           if (state.highlighterPaletteOpen) {
@@ -1355,12 +1373,89 @@
     );
   }
 
-  function normalizeMinorControls() {
+  function setupFloatingStudyTools() {
     var top = document.getElementById("top");
-    if (top) {
-      top.setAttribute("aria-label", "Înapoi sus");
-      document.querySelector("main").appendChild(top);
+    if (!top) return;
+    top.setAttribute("aria-label", "Înapoi sus");
+    var main = document.querySelector("main");
+    if (!document.body.classList.contains("bm-reader") || !document.getElementById("nav-hl-btn")) {
+      main.appendChild(top);
+      return;
     }
+
+    var tools = document.createElement("div");
+    tools.className = "bb-floating-study-tools";
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "bb-floating-highlighter";
+    button.setAttribute("aria-label", "Evidențiator");
+    button.setAttribute("aria-controls", "bb-floating-highlighter-colors");
+    button.setAttribute("aria-expanded", "false");
+    button.innerHTML = highlighterIcon();
+
+    var palette = document.createElement("div");
+    palette.id = "bb-floating-highlighter-colors";
+    palette.className = "bb-floating-highlighter-colors";
+    palette.setAttribute("role", "group");
+    palette.setAttribute("aria-label", "Culoare evidențiator");
+    palette.hidden = true;
+
+    function closePalette(restoreFocus) {
+      if (palette.hidden) return false;
+      palette.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (restoreFocus) button.focus({ preventScroll: true });
+      return true;
+    }
+
+    var swatches = HIGHLIGHTER_COLORS.map(function (color) {
+      var swatch = createHighlighterSwatch(color, true);
+      swatch.addEventListener("click", function () {
+        var deactivate = state.highlighterEnabled && state.highlighterColor === color.id;
+        setHighlighterColor(color.id);
+        setHighlighterEnabled(!deactivate);
+        closePalette(true);
+      });
+      return swatch;
+    });
+
+    swatches.forEach(function (swatch) { palette.appendChild(swatch); });
+    top.innerHTML = searchArrowIcon("previous");
+    tools.append(button, palette, top);
+    main.appendChild(tools);
+
+    state.closeFloatingHighlighter = closePalette;
+    state.syncFloatingHighlighter = function (color, enabled) {
+      button.classList.toggle("is-active", enabled);
+      button.dataset.highlightColor = color;
+      swatches.forEach(function (swatch) {
+        swatch.setAttribute("aria-pressed", String(enabled && swatch.dataset.highlightColor === color));
+      });
+    };
+    state.syncFloatingHighlighter(state.highlighterColor, state.highlighterEnabled);
+
+    button.addEventListener("click", function () {
+      if (closePalette(false)) return;
+      if (state.setSettingsOpen) state.setSettingsOpen(false, false);
+      if (state.searchRoot && state.searchRoot.classList.contains("open")) closeSearch(false);
+      palette.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+    });
+    // Lesson routes already bind their scroll action. Replace the legacy inline
+    // action so quiz buttons scroll the window rather than themselves.
+    var hasInlineReturn = top.hasAttribute("onclick");
+    top.removeAttribute("onclick");
+    top.addEventListener("click", function () {
+      closePalette(false);
+      if (hasInlineReturn) window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (!tools.contains(event.target)) closePalette(false);
+    });
+    tools.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !tools.contains(event.relatedTarget)) closePalette(false);
+    });
+    document.addEventListener("bb:lesson-section-change", function () { closePalette(false); });
   }
 
   function registerOfflineSupport() {
@@ -1647,7 +1742,7 @@
     setupDrawer();
     setupStudyProgress();
     setupGlobalKeyboard();
-    normalizeMinorControls();
+    setupFloatingStudyTools();
     registerOfflineSupport();
     syncNavigationState();
     window.setTimeout(restoreOwnedSearchFromUrl, 0);

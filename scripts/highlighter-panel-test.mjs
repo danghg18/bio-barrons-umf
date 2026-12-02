@@ -109,6 +109,85 @@ try {
       await context.close();
     }
   }
+  for (const [file, width] of [
+    ['sistemul_nervos.html#sistem-nervos-central', 1440],
+    ['sistemul_renal_complet.html#nefron', 390],
+    ['nou/sistemul_reproducator_masculin.html', 320],
+    ['grile_sistemul_urinar.html', 390]
+  ]) {
+    const mobile = width < 600;
+    const context = await browser.newContext({viewport:{width, height:680}, hasTouch:mobile, reducedMotion:'reduce', serviceWorkers:'block'});
+    const page = await context.newPage();
+    await page.goto(base + file);
+    await page.waitForFunction(() => document.body.dataset.bbSharedReady === 'true');
+    const trigger = page.getByRole('button', {name:'Evidențiator', exact:true});
+    const palette = page.locator('#bb-floating-highlighter-colors');
+    const top = page.getByRole('button', {name:'Înapoi sus', exact:true});
+    const blue = palette.getByRole('button', {name:'Albastru', exact:true});
+    assert.equal(await trigger.isVisible(), true);
+    assert.equal(await palette.isVisible(), false);
+    await page.evaluate(() => scrollTo({top:900, behavior:'instant'}));
+    await top.waitFor();
+    await trigger.click();
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+    assert.equal(await palette.textContent(), '');
+    assert.equal(await palette.getByRole('button').count(), 6);
+    const [colorsBox, triggerBox, topBox] = await Promise.all([palette.boundingBox(), trigger.boundingBox(), top.boundingBox()]);
+    assert.ok(colorsBox.y + colorsBox.height < triggerBox.y && triggerBox.y + triggerBox.height < topBox.y, file + ': vertically stacked');
+    assert.ok(colorsBox.x >= 0 && colorsBox.x + colorsBox.width <= width + 1);
+    assert.ok(colorsBox.y >= 0 && topBox.y + topBox.height <= 680);
+    assert.ok(await palette.getByRole('button').evaluateAll(nodes => nodes.every(node => {
+      const box = node.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44;
+    })), file + ': six 44px touch targets');
+
+    await page.keyboard.press('Tab');
+    assert.equal(await palette.getByRole('button').first().evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await palette.isVisible(), false);
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
+    await trigger.click();
+    if (mobile) await blue.tap();
+    else await blue.click();
+    assert.equal(await palette.isVisible(), false);
+    assert.deepEqual(await page.evaluate(() => [
+      document.body.classList.contains('hl-mode'),
+      document.body.dataset.highlightColor,
+      localStorage.getItem('highlighterColor')
+    ]), [true, 'blue', 'blue']);
+
+    if (!mobile) {
+      await page.evaluate(() => {
+        const paragraph = document.querySelector('.page-section.active .card p');
+        const text = [...paragraph.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 8);
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, 8);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        paragraph.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
+      });
+      await page.locator('mark.hl[data-highlight-color="blue"]').first().waitFor({state:'attached'});
+    }
+    await page.reload();
+    await page.waitForFunction(() => document.body.classList.contains('hl-mode'));
+    if (!mobile) await page.locator('mark.hl[data-highlight-color="blue"]').first().waitFor({state:'attached'});
+    await trigger.click();
+    assert.equal(await blue.getAttribute('aria-pressed'), 'true');
+    await blue.click();
+    assert.equal(await page.evaluate(() => document.body.classList.contains('hl-mode')), false);
+    await trigger.click();
+    await page.mouse.click(5, 85);
+    assert.equal(await palette.isVisible(), false, 'Outside interaction dismisses without changing reading mode');
+
+    await page.evaluate(() => scrollTo({top:900, behavior:'instant'}));
+    await top.click();
+    await page.waitForFunction(() => scrollY === 0);
+    await page.emulateMedia({media:'print'});
+    assert.equal(await trigger.isVisible(), false);
+    await context.close();
+    console.log('PASS floating highlighter: ' + file + ' @' + width);
+  }
   const context=await browser.newContext({viewport:{width:390,height:568},reducedMotion:'reduce',serviceWorkers:'block'});
   const page=await context.newPage();page.setDefaultTimeout(5000);
   await page.goto(base+'organele_de_simt.html');
