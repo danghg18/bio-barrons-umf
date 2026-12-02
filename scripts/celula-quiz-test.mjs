@@ -44,7 +44,8 @@ try {
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'testare.html');
   await page.locator('#lab-testing-catalog a[href="grile_celula.html"]').click();
-  await page.waitForFunction(()=>document.body.dataset.bbSharedReady==='true');
+  await page.waitForURL(base+'grile_celula.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.body?.dataset.bbSharedReady==='true');
   assert.equal(await page.locator('.quiz-question').count(),50);
   assert.equal(await page.locator('.quiz-fatal').count(),0);
   assert.equal(await page.locator('.page-section.active').getAttribute('id'),'page-grile-61-70');
