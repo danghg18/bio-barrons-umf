@@ -169,10 +169,11 @@ try {
         await page.locator('#menu-toggle').click();
         await page.locator('#mobile-menu').getByRole('button',{name:'Setări de lectură',exact:true}).click();
       } else await page.locator('.bb-settings-toggle').click();
-      assert.ok(await page.locator('#bb-sidebar-settings-panel').isVisible(),file+' settings');
-      await page.locator('[data-reading-size="large"]').click();
+      const settings = page.locator('#bb-sidebar-settings-panel');
+      assert.ok(await settings.isVisible(),file+' settings');
+      await settings.locator('[data-reading-size="large"]:visible').click();
       await capture(file.replace('.html','')+'-settings-'+width);
-      await page.locator('[data-reading-size="normal"]').click();
+      await settings.locator('[data-reading-size="normal"]:visible').click();
       await page.keyboard.press('/');
       assert.equal(await page.locator('#bb-sidebar-settings-panel').evaluate(n=>n.hidden),true,file+' search/settings exclusion');
       assert.ok(await page.locator('#lesson-search-input').isVisible(),file+' search');

@@ -391,6 +391,7 @@
   }
 
   function isMobileLayout() {
+    if (document.body.classList.contains("bb-study-parallel")) return true;
     return window.matchMedia ? window.matchMedia("(max-width: 1024px)").matches : window.innerWidth <= 1024;
   }
 
@@ -434,6 +435,8 @@
       }
     }
     if (main) main.inert = false;
+    var lessonPane = document.getElementById("bb-study-lesson-pane");
+    if (lessonPane) lessonPane.inert = false;
     if (isMobileLayout() && state.setSettingsOpen) state.setSettingsOpen(false, false);
 
     if (restoreFocus && state.drawerReturnFocus && typeof state.drawerReturnFocus.focus === "function") {
@@ -466,6 +469,8 @@
       trigger.innerHTML = drawerIcon(true);
     }
     if (main) main.inert = true;
+    var lessonPane = document.getElementById("bb-study-lesson-pane");
+    if (lessonPane) lessonPane.inert = true;
 
     var first = Array.from(nav.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'))
       .find(function (node) { return node.getClientRects().length > 0; });

@@ -72,23 +72,7 @@
     toggle.addEventListener('click', () => {
       if (nav.classList.contains('open')) window.closeNav?.();
     }, true);
-    const control = document.createElement('div');
-    control.className = 'pilot-reading-control';
-    control.innerHTML = '<span id="pilot-reading-label">Mărimea textului</span><div class="pilot-size-options" role="group" aria-labelledby="pilot-reading-label"><button type="button" data-reading-size="small" aria-label="Text mic">A−</button><button type="button" data-reading-size="normal" aria-label="Text normal">A</button><button type="button" data-reading-size="large" aria-label="Text mare">A+</button></div>';
-    panel.prepend(control);
-    function setSize(value) {
-      if (!['small', 'normal', 'large'].includes(value)) value = 'normal';
-      document.body.dataset.readingSize = value;
-      control.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.readingSize === value)));
-      try { localStorage.setItem('bb.reading.size.v1', value); } catch { /* Reading remains usable without storage. */ }
-    }
-    let savedSize = 'normal';
-    try { savedSize = localStorage.getItem('bb.reading.size.v1'); } catch { /* Private browsing. */ }
-    setSize(savedSize);
-    control.addEventListener('click', event => {
-      const button = event.target.closest('[data-reading-size]');
-      if (button) setSize(button.dataset.readingSize);
-    });
+    document.dispatchEvent(new CustomEvent('bb:reader-settings-ready', {detail: {panel, toggle}}));
     document.addEventListener('click', event => {
       if (!panel.hidden && !settings.contains(event.target)) toggle.click();
     });

@@ -135,8 +135,6 @@ body.bb-chapter-redesign.bm-reader h2.section {font-size:20px !important;font-we
 body.bb-chapter-redesign.bm-reader .sec-num {font-size:11px !important;font-weight:550 !important;width:24px !important;height:24px !important;min-width:24px !important;border-radius:5px !important;background:#ebe7f0 !important;color:#806e93 !important;}
 body.bb-chapter-redesign.bm-reader .card {border:1px solid #e5e8ed !important;border-radius:9px !important;box-shadow:none !important;}
 body.bb-chapter-redesign.bm-reader .box {border-radius:6px !important;}
-body.bb-chapter-redesign.bm-reader[data-reading-size="large"] main :is(p,li,td) {font-size:18px !important;}
-body.bb-chapter-redesign.bm-reader[data-reading-size="small"] main :is(p,li,td) {font-size:15px !important;}
 body.bb-chapter-redesign.bm-reader .lesson-search {width:38px !important;min-width:38px !important;position:relative;}
 body.bb-chapter-redesign.bm-reader .lesson-search-trigger::after {display:none;}
 body.bb-chapter-redesign.bm-reader .lesson-search .lesson-search-panel {position:absolute !important;inset:auto 0 auto auto !important;top:48px !important;width:360px !important;max-width:calc(100vw - 24px) !important;padding:6px !important;border:1px solid #dce2df !important;border-radius:9px !important;background:#fff !important;box-shadow:0 10px 36px #1e30251a !important;transform-origin:top right;}
@@ -284,8 +282,6 @@ body.bb-quiz-page.bm-reader .quiz-check:hover {background:#183e32;border-color:#
 body.bb-quiz-page.bm-reader .quiz-reset-start {padding-left:0;background:none;border-color:transparent;color:#727a82;}
 body.bb-quiz-page.bm-reader .quiz-sidebar-summary {border-radius:6px;background:transparent;padding:16px 10px;}
 body.bb-quiz-page.bm-reader .quiz-sidebar-track {height:4px;}
-body.bb-chapter-redesign.bm-reader[data-reading-size="large"] main .quiz-option-text {font-size:18px;}
-body.bb-chapter-redesign.bm-reader[data-reading-size="small"] main .quiz-option-text {font-size:14px;}
 @media(max-width:1279px) {
  body.bm-catalog .lab-testing-hero {margin:0 32px;}
 }
