@@ -1,86 +1,75 @@
 ---
-name: "BioMed — Barron's Biologie"
-description: "A calm, compact Romanian study workspace for UMF Cluj admission."
+name: BioMed × Softly
+description: Warm, calm surfaces for precise biology study.
 colors:
-  ink: "#23473d"
-  muted: "#566b61"
-  canvas: "#f5f7f5"
-  frame: "#e8ede9"
-  surface: "#ffffff"
-  soft: "#edf3ee"
-  notebook-paper: "#fffef9"
-typography:
-  ui: "Figtree, system-ui, sans-serif"
-  title: "600; clamp(28px, 4vw, 46px); line-height 1.1"
-  body: "400; 16px; line-height 1.7"
-  notebook-title: "Caveat, cursive; 600"
+  green: "#295343"
+  sage: "#E8EFE8"
+  lavender: "#EFEDF4"
+  coral: "#FFB7B2"
+  paper: "#FDFCF8"
+  reading-paper: "#FFFEFB"
+  ink: "#292524"
+  muted: "#6C645E"
+  line: "#E6E1D9"
 rounded:
-  surface: "24px"
-  frame: "30px"
-  control: "14px"
+  control: "16px"
+  study-panel: "32px"
+  study-frame: "38px"
   pill: "999px"
-spacing:
-  control: "44px minimum touch target"
-  panel: "20–30px"
-  frame: "4–6px"
 ---
 
-# BioMed visual system
+# Design System: BioMed × Softly
 
-## Direction and ownership
+## Overview
 
-All 30 public pages follow the approved statistics workspace: a very pale sage canvas, white primary surfaces, deep green ink, Figtree and restrained rounded framing. Keep the study task near the top of the page. Moderate spacing and short introductions take precedence over decorative oversized heroes. Educational prose, images, tables, captions and explanations remain complete.
+BioMed × Softly is the official design system for the main BioMed study site, including the lesson catalog at the site root. Its cream canvas, pastel surfaces, green BioMed identity, generous curves and restrained motion extend across the study pages. [The separate presentation page](nou/index.html) lives under `/nou/` and shares this visual identity. [Softly platform design notes](docs/softly-platform.md) record the original rollout.
 
-`assets/css/tokens.css` owns the shared `--ui-*` palette, radii, spacing and motion values. `site-redesign.css` owns the shared header, primary frames, buttons, reading shell and responsive navigation. `statistics.css`, `testing-analytics.css`, `home.css`, `notebooks.css`, `glossary.css`, `accounts.css` and `quiz.css` retain page-specific arrangements. Existing chapter CSS preserves authored semantic distinctions and legacy compatibility. Do not copy another shell into a lesson.
+The landing page introduces the product; study pages prioritize reading, choosing an answer, writing and reviewing progress. Warmth comes from material and color. Authored content, figures, semantic feedback and familiar study layouts retain their meaning.
 
-## Surfaces, type and motion
+## Colors
 
-Use one white main surface with a 4–6px sage frame, rounded 24–30px corners and 20–30px interior spacing. Inside it, prefer headings, whitespace and fine separators to repeated cards. Shadows are subtle on the detached header and functional overlays. Colorful callouts remain when they convey an educational distinction or answer state.
+Green identifies BioMed, active navigation and progress. Sage structures contents and supporting surfaces; lavender frames previews, tools and dialogs. Coral marks primary study actions. Cream and reading paper provide steady backgrounds, with stone ink and darker muted text for contrast.
 
-Figtree serves headings, prose and controls. Page titles are normally 28–46px, weight 600; lesson titles stay around 27–38px. Compact labels use 12–14px with sufficient contrast. Keep lesson prose near 70ch where possible; figures and tables can use more width. Caveat belongs only to the handwritten notebook title. No new body fonts or decorative text treatments are needed.
+**The Feedback Rule.** Quiz correctness keeps the shared green, yellow and red semantics: selected correct, omitted correct and extra answers remain distinguishable. User-selected highlighter colors and educational callouts keep their existing owners.
 
-Primary actions are compact dark-green pills; search and frequent tools are directly available through labelled icon controls. Keep visible focus, native keyboard behavior and at least 44px frequent touch targets. State changes use short opacity/transform transitions with `--ui-ease`; reduced-motion preference disables animation. Do not add perpetual motion or animate reading content.
+## Typography
 
-## Header and reading layout
+Local Outfit (400/500/600, with `system-ui, sans-serif` fallback) carries navigation, controls, headings and study text. Headings generally use medium weight with slightly tightened spacing (−.025em). Lesson paragraphs and lists use an open line height (1.75); answer options use 16px text with a 1.65 line height. Preserve the canonical hierarchy instead of forcing every page family into one type scale.
 
-The shared Efferd header-2 adaptation spans up to 1280px at the top and contracts to a 1120px white surface, offset 8px, after scrolling. It keeps BioMed, “Lecții”, “Testare”, study tools, the existing account dialog and a contextual quiz action. Below 1000px it becomes a 64px single row with a separate accessible site menu. Lesson contents and search retain their own controls; reading settings and notes remain reachable through the menu at 320px. The classic palette and 14px scrolled header radius remain distinct from Softly. See `docs/efferd-header.md`.
+Reenie Beanie remains a brief handwritten accent on the landing page. Notebook paper retains its existing Caveat heading and writing geometry. Font licenses are kept with the local assets; see the [project README](README.md).
 
-Desktop lessons use a maximum 1328px shell with a compact 240px contents column and a single reading surface. Contents and the quiz number map start visible; retain the existing hide control and preference behavior. At 1024px and below, contents use the existing accessible drawer with Escape, focus containment and focus return. Sticky tools and anchor offsets consume the shared header offset. Tables retain their responsive scrolling or authored labelled stacking. Print excludes tools and framing while keeping educational content.
+## Layout
 
-## Page arrangements
+The landing and study pages share the static Efferd header-2 adaptation. It starts at a maximum 1280px width and contracts to 1120px after scrolling, with a cream surface, 24px corners and an 8px top offset. Below 1000px a 64px single row opens a native modal menu for the complete study navigation and tools. Buttons have 44px touch targets. The landing header still gives way to the pinned method sequence. See the [shared header documentation](docs/efferd-header.md). Content keeps the canonical page structures: complete ordered catalog, contents beside the lesson sheet, quiz map and ranges, notebook library/editor, and statistics summary/mistakes/history.
 
-- **Homepage:** retain “Biologie, pe înțelesul tău.” and the original introduction on the left, with the working lesson image and quiz preview visible on the right. Stack these on tablet/phone. Follow with “Continuă studiul” when progress exists and the complete compact chapter catalog in its established order. The main hero action jumps directly to chapters. Glossary, notebooks and the platform description have discreet access.
-- **Testare:** retain “Ce ai învățat, pus în practică.” and the original introduction on the left. The right panel shows lifetime distinct-question progress and real recent activity, linking to statistics. Keep this panel compact and stack it below the introduction on phones. Rows show chapter, question count, current traversal progress and the main action; initial/corrected scores stay together in statistics. The available/all filter preserves registry order and saved progress.
-- **Lessons:** the chosen section stays open, with all its authored text and media. Remove decorative inner frames without collapsing the subject matter. Search, highlighter, section URLs and legacy navigation keep their existing behavior.
-- **Quizzes:** retain ten questions per range and the visible desktop number map. One main summary describes the current traversal. Common instructions and the feedback legend live in compact accessible help; checked answers and explanations remain visible. “Reîncearcă tot” is secondary and retains confirmation. Initial score is immutable; later mistake-only correction rounds belong to the same traversal.
-- **Glossary:** short title, search, filters and complete definitions. Progressive reveal and source references remain intact.
-- **Account:** `cont.html` shows the existing controller's form inline. Other pages keep the account dialog. Secondary data tools use a disclosure; failures and synchronization messages stay visible. Failed persistence exposes export immediately.
-- **Statistics:** keep the approved Rezumat, Greșeli and Istoric arrangement, paired “Inițial”/“După corectare” scores and five history traversals per page. Detailed activity remains secondary. Do not rebuild this reference page as a different visual design.
+Reading sheets use comfortable padding (30px 34px), reduced to 22px 20px on phones and 16px horizontal padding at 390px and below. Tables retain the shared responsive layouts and figures retain their captions. Study controls, writing surfaces and long reading passages stay still while in use.
 
-### Personal notebooks — scoped exception
+The landing method sequence retains its continuous ScrollTrigger story (5.4 viewport heights). Three phone frames sit side by side from 980 × 680px; at 641–979px and at least 680px tall, the active phone moves to the front of the stack. Shorter desktop windows use a single panel. Below 641px, all three phones form a selectable, unpinned stack; windows under 560px tall also use unpinned steps.
 
-**The Notebook Boundary Rule.** The notebook material applies only to the page opened from the homepage’s “Notițe” link. The library uses compact rows with a cover thumbnail, chapter title and note state. Keep all chapters and the shared site navigation. Opening a chapter reveals one continuous cream sheet with 32px outer desktop margins and 12px phone margins. The contents list is a disclosure above the sheet, closed by default on every viewport; it never consumes a permanent side column.
+## Elevation & Depth
 
-Use the common canvas `#f5f7f5`, paper `#fffef9`, ink `#303c34` and the restrained green writing accent `#345742`. Thin horizontal rules repeat at 32px inside each editor; a pale vertical margin belongs to the sheet. Paper-edge depth is local to notebooks. Preserve the existing muted chapter cover colors; sticky-note colors describe personal content rather than additional interface accents.
+Sage frames and paper surfaces provide most study-page separation. A restrained shadow (0 4px 20px −2px at approximately 5% stone ink) lifts headers and previews; dialogs use stronger depth and a blurred backdrop. The landing page retains its atmospheric blur and soft shadows.
 
-**The Written Title Rule.** The chapter title sits inside the top of the paper, in locally bundled Caveat 600 (`clamp(38px, 4.5vw, 68px)`, 1.08 leading; 40px on phones). The included font and OFL license come from Google Fonts. Figtree remains the body/control family; note text is 16px with 32px ruled leading. The library uses the shared Figtree labels. Do not apply the handwriting face to the controls or the lesson prose.
+**The Quiet Paper Rule.** Reuse the static grain SVG, with no pointer events. The landing uses .35 opacity with overlay blending; study pages use .045 opacity with multiply blending so texture recedes behind dense reading. Print removes grain, shadows and rounded sheet framing.
 
-Every authored main lesson section appears in order, including empty sections. Each fixed heading labels a directly editable, borderless area with at least four writing lines. Section height grows with its content. Remove edit/finish/add-note modes. A single compact toolbar sticks below the site header and follows the focused section without moving its caret. Show the save status and counter for the active section only; keep global offline or storage failures visible. Section links and `#nota-…` bookmarks remain available.
+## Shapes
 
-The notebook stays still while writing: no perpetual animations, automatic selection scrolling, card hover motion inside the sheet, or floating canvas layers. Preserve visible keyboard focus and reduced motion. Print removes tools, links, status, paper depth and ruling while retaining the title, headings, text and attached objects.
+Pills identify navigation and action buttons. Study sheets and cards use the study-panel radius, with larger study frames and smaller controls. Phone sheets generally reduce to 28px. Marketing containers retain their broader 32–64px curves. Large radii, texture and blur are intentional features of this approved world.
 
-### Shared personal-note editor
+## Components
 
-**The Note Materials Rule.** The lesson panel and notebook share the editor, sanitization and storage. Keep compact accessible icon controls for text color, highlighting, images and sticky notes. The highlighter remains active for subsequent text selections until cleared.
+- **Navigation:** a sage pill follows the selected link and is remeasured after resize and font loading. The generated study pages under `/nou/` link to the corresponding page on the main site, preserving the current query and fragment.
+- **Actions:** coral primary buttons use dark text, a warmer hover and brief press feedback. Sage secondary buttons retain green text. Keyboard focus uses a visible green outline (3px, offset 4px on study pages).
+- **Inputs and dialogs:** paper dialogs use curved edges and the shared account controller's native focus and keyboard behavior. Account inputs have an explicit 1px boundary, green focus and red invalid state; placeholder text remains readable.
+- **Reading and practice:** sage contents and sheet framing unify lessons and quizzes. Table headings retain their authored hierarchy and readable contrast. Answer feedback, highlights and notebook ruling are functional content, not decorative palette targets.
+- **Study motion:** GSAP reveals catalog/tool rows by 18px over .65s, quiz results by 8px over .3s, and a newly selected section heading by 8px over .28s. These movements explain entry or state changes; they do not animate the reading body or editable text.
+- **Landing motion:** in-view ambient shapes move ±10px over a six-second cycle; reveals use 30px over .8s. The method story keeps its progress bar and withdraws the header while pinned. The FAQ retains its 500ms transition.
+- **Reduced motion and print:** reduced motion disables study transitions and GSAP entrances. On the landing it also removes floating and pinning and exposes all three panels. Print exposes the landing panels, removes study navigation and texture, and uses plain paper surfaces.
 
-Adding a sticky opens four unlabeled visual swatches (yellow, sage, rose, blue) with accessible names. Choosing a swatch inserts the sticky at the cursor, closes the palette and focuses its text. Reopen its palette through the small color button; never leave the swatches permanently on the paper.
+## Do's and Don'ts
 
-Images retain their proportions, editable captions and saved placement. Their controls provide removal and a 44px corner resize target; images have no drag handle or movement menu, and swiping over an image scrolls the page. Sticky notes retain their 44px drag handle, color and removal controls, visible on hover, focus, selection and touch. Sticky dragging previews a semantic position between paragraphs and a left/right/block alignment. Floats reserve space for surrounding text; each editor contains its own floats. Never persist absolute coordinates. Missing alignment on older notes means a separate row. Phone layouts and the narrow lesson panel display blocks while retaining the desktop alignment in storage.
-
-The move handle also opens keyboard-operable controls for alignment, moving earlier/later and transferring to another subtitle in the same notebook. Color/move menus dismiss on Escape. Transfers validate the target note and preserve the original image reference. The destination must be accepted before the source object is removed; failed transfers leave the source intact. UI controls and drag previews never enter serialized note content.
-
-## Verification and constraints
-
-Preserve public URLs, anchors, search parameters, owner-scoped data, authentication and offline behavior. This remains a static GitHub Pages site. Publication is a separate action from local implementation.
-
-Check every public page at desktop, tablet, 390px and 320px; inspect representative screenshots and both legacy lesson families. Verify keyboard focus, drawer/search behavior, no horizontal overflow, all 17 notebooks, complete educational fingerprints and the 70% initial → 100% after three correction rounds scenario. Generate offline assets and run the complete existing regression suite alongside the new compact-surface checks.
+- **Do** apply study presentation through the scoped [Softly study stylesheet](nou/study.css) and reuse the canonical layouts and behavior.
+- **Do** reuse the existing BioMed logo, textbook figures and locally licensed fonts. No new raster imagery was introduced for the study extension.
+- **Do** preserve real progress and all educational text, figures, answer keys and explanation relationships.
+- **Don't** carry the landing's stronger texture, decorative motion or oversized composition into the reading and writing surfaces.
+- **Don't** turn demonstrative landing prices, diary examples or the unsaved quiz into real purchases, testimonials or study history.
