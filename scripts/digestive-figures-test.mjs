@@ -26,6 +26,12 @@ const server = http.createServer(async (req, res) => {
 });
 
 async function checkWidth(app, step) {
+  const view = app.locator('.fs-viewport');
+  assert.equal(await view.evaluate(node => getComputedStyle(node).overflow), 'clip', step + ' should not scroll internally');
+  assert.deepEqual(await view.evaluate(node => {
+    node.scrollTo(10, 10);
+    return [node.scrollLeft, node.scrollTop];
+  }), [0, 0], step + ' moved at 100%');
   const overflow = await app.evaluate(el => {
     const containers = [document.documentElement, el.closest('dialog'), el].filter(Boolean);
     return containers.map(node => node.scrollWidth - node.clientWidth);
@@ -77,6 +83,15 @@ async function exercise(browser, url, viewport) {
       await img.evaluate(node => node.decode());
       assert.match(await img.evaluate(node => node.currentSrc), /atlas\/.*webp(?:\?.*)?$/);
       await checkWidth(app, name + ' image');
+      if (index === 0 && !mobile) {
+        const view = app.locator('.fs-viewport');
+        await view.evaluate(node => node.scrollIntoView({block:'center', behavior:'instant'}));
+        await view.hover();
+        const before = await page.evaluate(() => window.scrollY);
+        await page.mouse.wheel(0, 100);
+        await page.waitForFunction(y => window.scrollY > y, before);
+        assert.equal(await view.evaluate(node => node.scrollTop), 0);
+      }
 
       if (process.env.FIGURE_PREVIEWS) {
         await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-plain.png'});
@@ -97,7 +112,12 @@ async function exercise(browser, url, viewport) {
       await checkWidth(enlarged, name + ' full');
       await enlarged.locator('.fs-plus').click();
       assert.equal(await enlarged.locator('.fs-fit').innerText(), '150%');
+      assert.ok(await enlarged.locator('.fs-viewport').evaluate(node => {
+        node.scrollTo(10, 10);
+        return node.scrollLeft > 0 && node.scrollTop > 0;
+      }), name + ' should pan when enlarged');
       await enlarged.locator('.fs-fit').click();
+      await checkWidth(enlarged, name + ' reset');
       await page.keyboard.press('Escape');
       await enlarged.waitFor({ state: 'hidden' });
       await app.waitFor({ state: 'visible' });

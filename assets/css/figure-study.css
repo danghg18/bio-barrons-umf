@@ -48,8 +48,8 @@ body.bb-chapter-redesign .fig[data-atlas] figcaption {
 .fs-app[data-mode=image] .fs-bar .fs-test {order:2;margin-right:0}
 .fs-app [data-caption]::after {content:attr(data-caption)}
 .fs-title {color:#31443e;margin-right:auto;font-size:14px;font-weight:600;white-space:nowrap;letter-spacing:-.01em}
-.fs-viewport {overflow:auto;scrollbar-width:none;position:relative;width:100%;aspect-ratio:var(--ratio);flex:none}
-.fs-viewport.fs-zoomed {cursor:grab}
+.fs-viewport {overflow:clip;scrollbar-width:none;position:relative;width:100%;aspect-ratio:var(--ratio);flex:none}
+.fs-viewport.fs-zoomed {overflow:auto;cursor:grab}
 .fs-viewport.fs-zoomed:active {cursor:grabbing}
 .fs-viewport::-webkit-scrollbar,.fs-bank::-webkit-scrollbar,.fs-keys::-webkit-scrollbar {display:none}
 .fs-app:not([data-mode=image],.fs-columns) .fs-viewport {max-width:min(100%,calc(68dvh * var(--ratio)))}
