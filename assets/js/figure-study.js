@@ -46,6 +46,7 @@
     }
     const art = el('div', 'art');
     const columns = Boolean(fig.dataset.studySrc);
+    const testSrc = fig.dataset.testSrc;
     const keys = el('div', 'keys');
     const links = [];
     let compact, markers, pins, active = null;
@@ -130,7 +131,7 @@
       }
     }
     function maskText(x, y, w, h, masks) {
-      if (columns) return;
+      if (columns || testSrc) return;
       for (const rect of masks || [[x, y, w, h]]) {
         const mask = el('span', 'mask');
         position(mask, ...rect);
@@ -162,6 +163,16 @@
       if (mode === 'image' || !viewport.clientWidth) return;
       compact = app.clientWidth < 700;
       app.classList.toggle('fs-compact', compact);
+      // Raster labels must be absent before scaling, including at fractional zoom.
+      if (testSrc) {
+        const blank = mode === 'test' || compact;
+        img.hidden = blank;
+        art.hidden = !blank;
+        if (blank) {
+          art.style.backgroundImage = 'url("' + testSrc + '")';
+          art.style.backgroundSize = '100% 100%';
+        }
+      }
       const W = board.clientWidth, H = board.clientHeight;
       if (dialog.open) {
         const reserved = bar.offsetHeight + (mode === 'test' ? 56 : 0) + (compact ? 36 : 0);
