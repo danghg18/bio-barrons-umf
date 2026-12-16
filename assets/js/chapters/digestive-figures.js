@@ -126,7 +126,7 @@ const BBDigestiveFigures = {
     ["Cripte gastrice", 373, 1611, 626, 98, 1095, 2405],
     ["Celulă mucoasă", 1140, 1692, 679, 78, 2055, 1960],
     ["Celulă parietală", 1418, 1822, 361, 205, 2070, 2260],
-    ["Celulă principală", 1476, 2027, 403, 205, 2090, 2585, [[1612, 2027, 267, 78], [1476, 2139, 403, 72], [1478, 2207, 11, 25], [1704, 2207, 15, 25]]],
+    ["Celulă principală", 1476, 2027, 403, 205, 2090, 2585, [[1612, 2027, 267, 78], [1476, 2139, 403, 66], [1704, 2207, 15, 25]]],
   ]},
   6: {width: 4312, height: 3344, labels: [
     ["Maltoză", 212, 720, 480, 108, 452, 408],
@@ -145,7 +145,7 @@ const BBDigestiveFigures = {
     ["Monozaharide", 3088, 856, 640, 116, 3408, 692],
     ["Enzime cu rol în digestia glucidelor", 1956, 132, 576, 300, 2240, 492],
     ["Enzime cu rol în digestia proteinelor", 1980, 1064, 572, 292, 2240, 1396],
-    ["Enzime cu rol în digestia lipidelor", 1992, 2272, 580, 272, 2240, 2600],
+    ["Enzime cu rol în digestia lipidelor", 1992, 2272, 580, 286, 2240, 2600],
   ]},
   7: {width: 3740, height: 2700, labels: [
     ["Seroasa", 1380, 44, 231, 51, 1140, 326],

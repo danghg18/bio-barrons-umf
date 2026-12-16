@@ -79,9 +79,6 @@ body .fs-app .fs-board img,body.bb-chapter-redesign .fig[data-atlas] .fs-board i
 .fs-ring,.fs-point,.fs-slot,.fs-compact .fs-label {transform:translate(-50%,-50%)}
 .fs-point,.fs-ring {width:clamp(12px,2.7cqw,30px);aspect-ratio:1;border-radius:50%;cursor:pointer}
 .fs-ring {z-index:2;pointer-events:none;border:2px solid #126452;box-shadow:0 0 0 2px white}
-.fs-mask {background:white;box-shadow:0 0 0 .45px #fff}
-.fs-app[data-chemistry] .fs-mask {box-shadow:none}
-.fs-app[data-mode=learn]:not(.fs-compact) .fs-mask {display:none}
 .fs-overlay .fs-slot,.fs-compact .fs-label {
   width:clamp(16px,3cqw,30px);aspect-ratio:1;font-size:clamp(10px,1.9cqw,14px);
   border-radius:50%;box-shadow:inset 0 0 0 1px #cbd9d1;color:#23483f;background:#f3f6f4;font-weight:600

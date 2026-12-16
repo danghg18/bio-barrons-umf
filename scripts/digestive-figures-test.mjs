@@ -78,7 +78,7 @@ async function exercise(browser, url, viewport) {
       assert.match(await img.evaluate(node => node.currentSrc), /atlas\/.*webp$/);
       await checkWidth(app, name + ' image');
 
-      if (process.env.FIGURE_PREVIEWS && [1,6,9].includes(index)) {
+      if (process.env.FIGURE_PREVIEWS) {
         await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-plain.png'});
       }
       await action('learn').click();
@@ -86,7 +86,7 @@ async function exercise(browser, url, viewport) {
       await app.locator('.fs-label[data-i="0"]').click();
       await app.locator('.fs-ring').first().waitFor({ state: 'visible' });
       await checkWidth(app, name + ' learn');
-      if (process.env.FIGURE_PREVIEWS && [1,6,9].includes(index)) {
+      if (process.env.FIGURE_PREVIEWS) {
         await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-learn.png'});
       }
       const count = await labels.count();
@@ -107,10 +107,11 @@ async function exercise(browser, url, viewport) {
       assert.equal(await app.locator('.fs-slot[data-i]').count(), count, name + ' slots');
       assert.equal(await app.locator('.fs-chip[data-i]').count(), count, name + ' choices');
       await checkWidth(app, name + ' test');
-      const cleanDrawing = index === 1 || index === 6;
+      const cleanDrawing = [1,3,4,5,6].includes(index);
+      assert.equal(await img.isVisible(), false, name + ' original must be hidden in test');
+      assert.equal(await app.locator('.fs-mask').count(), 0);
+      assert.equal(await app.locator('.fs-art').isVisible(), true);
       if (cleanDrawing) {
-        assert.equal(await img.isVisible(), false);
-        assert.equal(await app.locator('.fs-mask').count(), 0);
         await app.locator('.fs-art').evaluate(async (art, id) => {
           const image = new Image();
           image.src = art.style.backgroundImage.split('"')[1];
@@ -121,28 +122,30 @@ async function exercise(browser, url, viewport) {
           canvas.height = image.naturalHeight;
           const ctx = canvas.getContext('2d', {willReadFrequently:true});
           ctx.drawImage(image, 0, 0);
-          for (const [label,x,y,w,h] of BBDigestiveFigures[id].labels) {
-            if (!ctx.getImageData(x,y,w,h).data.every(v => v === 255)) throw Error('Text remaining: ' + label);
+          for (const [label,x,y,w,h,,,regions] of BBDigestiveFigures[id].labels) {
+            const color = id !== 6 ? [255,255,255,255] : y < 1000 ? [255,238,209,255] :
+              y < 1840 ? [255,225,220,255] : [222,243,233,255];
+            // The descender of the first p in principală crossed the tissue contour.
+            // Check the two lines and the free descender, excluding that restored edge.
+            for (const [u,v,r,t] of regions || [[x,y,w,h]]) {
+              const pixels = ctx.getImageData(u,v,r,t).data;
+              if (!pixels.every((value,k) => value === color[k % 4])) throw Error('Text remaining: ' + label);
+            }
           }
         }, index + 1);
       }
       await action('full').click();
       await checkWidth(enlarged, name + ' full test');
-      if (cleanDrawing) {
-        await enlarged.locator('.fs-plus').click();
-        assert.equal(await enlarged.locator('img').isVisible(), false);
-        assert.equal(await enlarged.locator('.fs-art').isVisible(), true);
-        await enlarged.locator('.fs-fit').click();
-      }
-      if (cleanDrawing || await enlarged.evaluate(el => el.classList.contains('fs-columns'))) {
-        assert.equal(await enlarged.locator('img').isVisible(), false, name + ' static layer hidden');
-        await enlarged.locator('.fs-art').evaluate(async el => {
-          const image = new Image();
-          image.src = el.style.backgroundImage.split('"')[1];
-          await image.decode();
-        });
-      }
-      if (process.env.FIGURE_PREVIEWS && [1,6,9].includes(index)) {
+      await enlarged.locator('.fs-plus').click();
+      assert.equal(await enlarged.locator('img').isVisible(), false, name + ' original must be hidden in fullscreen');
+      assert.equal(await enlarged.locator('.fs-art').isVisible(), true);
+      await enlarged.locator('.fs-art').evaluate(async el => {
+        const image = new Image();
+        image.src = el.style.backgroundImage.split('"')[1];
+        await image.decode();
+      });
+      await enlarged.locator('.fs-fit').click();
+      if (process.env.FIGURE_PREVIEWS) {
         await page.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-full.png'});
       }
       await enlarged.locator('.fs-full').click();
@@ -221,8 +224,8 @@ async function offline(browser, url) {
       }));
       return urls.size;
     });
-    assert.equal(decoded, 18);
-    console.log('PASS offline: 11 figures and 7 separate study drawings.');
+    assert.equal(decoded, 21);
+    console.log('PASS offline: 11 figures and 10 separate study drawings.');
   } finally {
     await context.close();
   }

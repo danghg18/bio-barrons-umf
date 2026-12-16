@@ -37,7 +37,6 @@
     const overlay = el('div', 'overlay');
     const panel = el('div', 'panel');
     const dialog = el('dialog', 'dialog');
-    app.toggleAttribute('data-chemistry', id === 6);
     const title = id ? 'Figura 18.' + id + '.' : 'Recapitulare';
     const caption = fig.querySelector('figcaption');
     if (id && caption.firstChild.textContent.startsWith(title)) {
@@ -130,18 +129,8 @@
         art.style.setProperty('--pin-y', y + 'px');
       }
     }
-    function maskText(x, y, w, h, masks) {
-      if (columns || testSrc) return;
-      for (const rect of masks || [[x, y, w, h]]) {
-        const mask = el('span', 'mask');
-        position(mask, ...rect);
-        if (id === 6) mask.style.background = y < 1000 ? '#ffeed1' : y < 1840 ? '#ffe1dc' : '#def3e9';
-        overlay.append(mask);
-      }
-    }
     function learn() {
-      markers = labels.map(([text, x, y, w, h, tx, ty, masks], i) => {
-        maskText(x, y, w, h, masks);
+      markers = labels.map(([text], i) => {
         const b = button('label', text, null, true);
         b.dataset.i = i;
         b.title = text;
@@ -350,8 +339,7 @@
         chips[j] = chip;
         bank.append(chip);
       }
-      slots = labels.map(([, x, y, w, h, , , masks], i) => {
-        maskText(x, y, w, h, masks);
+      slots = labels.map(([, x, y, w, h], i) => {
         keys.append(el('span', 'result'));
         const b = button('slot', number(i));
         b.dataset.number = number(i);
