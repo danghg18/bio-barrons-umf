@@ -5958,17 +5958,6 @@
           "printedPages": "441",
           "label": "O serie de enzime din sucul pancreatic au rol în digestie. De exemplu, amilaza pancreatică digeră glucidele, proteazele ",
           "textSha256": "7fcb33f8ec338f75022b9697f62f23efe9a49ccd12764276a3a83ef11ff2632a"
-        },
-        {
-          "block": 75,
-          "route": "organele-anexe",
-          "type": "figure",
-          "printedPages": null,
-          "label": "Schemă de recapitulare a sistemului digestiv — repere a–w.",
-          "image": "assets/images/chapters/digestive-system/schema-recapitulare-color.jpg",
-          "sourceArchive": "18 - Sistemul digestiv/11.jpg",
-          "textSha256": "ecb00ef2e3de571b750f6adde4895316f315de53aacb025fdd38400377d6f4e6",
-          "imageSha256": "90c4956953de6c6c036c76ffa9886667a2c14719e746b859d9d45affd2c3930e"
         }
       ]
     },

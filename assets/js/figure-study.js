@@ -37,9 +37,9 @@
     const overlay = el('div', 'overlay');
     const panel = el('div', 'panel');
     const dialog = el('dialog', 'dialog');
-    const title = id ? 'Figura 18.' + id + '.' : 'Recapitulare';
+    const title = 'Figura 18.' + id + '.';
     const caption = fig.querySelector('figcaption');
-    if (id && caption.firstChild.textContent.startsWith(title)) {
+    if (caption.firstChild.textContent.startsWith(title)) {
       caption.firstChild.splitText(title.length);
       caption.replaceChild(el('strong', 'prefix', title), caption.firstChild);
     }
@@ -52,7 +52,7 @@
     dialog.setAttribute('aria-label', title);
     const count = labels.length;
     const indices = labels.map((_, i) => i);
-    const number = i => id ? String(i + 1) : String.fromCharCode(97 + i);
+    const number = i => String(i + 1);
     const name = i => labels[i][0];
     const px = x => 100 * x / width + '%';
     const py = y => 100 * y / height + '%';
@@ -167,8 +167,8 @@
         const reserved = bar.offsetHeight + (mode === 'test' ? 56 : 0) + (compact ? 36 : 0);
         app.style.setProperty('--list-height', Math.max(112, dialog.clientHeight - viewport.offsetHeight - reserved) + 'px');
       }
-      const frame = BBDigestiveFigures[id || 1];
-      const drawing = BBDigestiveFigures[id || 1].bounds;
+      const frame = BBDigestiveFigures[id];
+      const drawing = BBDigestiveFigures[id].bounds;
       const left = indices.filter(i => frame.labels[i][1] < frame.width / 2);
       const right = indices.filter(i => !left.includes(i));
       const rows = Math.max(left.length, right.length);
@@ -287,9 +287,12 @@
         const [, x, y, w, h] = labels[i];
         const cx = (x + w / 2) * scale;
         const cy = (y + h / 2) * scale;
+        // Keep the marker above the tissue contour even on narrow screens.
+        const limit = BBDigestiveFigures[id].slotBottom?.[i];
+        const bottom = limit ? limit * scale : availableHeight;
         let best = Infinity, location;
         for (let dy = -distance; dy <= distance + 1; dy++) {
-          const top = Math.max(radius, Math.min(availableHeight - radius, cy + Math.round(dy)));
+          const top = Math.max(radius, Math.min(bottom - radius, cy + Math.round(dy)));
           const penalty = 5 * (top - cy) ** 2;
           if (penalty >= best) continue;
           const options = [Math.max(radius, Math.min(board.clientWidth - radius, cx))];

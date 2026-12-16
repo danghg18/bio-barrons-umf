@@ -64,7 +64,7 @@ async function exercise(browser, url, viewport) {
     const figures = page.locator('figure[data-atlas]');
     const routes = await figures.evaluateAll(nodes => nodes.map(node =>
       node.closest('.page-section[id^="page-"]').id.slice(5)));
-    assert.equal(routes.length, 11, 'Expected 11 interactive digestive figures');
+    assert.equal(routes.length, 10, 'Expected 10 interactive digestive figures');
 
     let total = 0;
     for (const [index, route] of routes.entries()) {
@@ -75,7 +75,7 @@ async function exercise(browser, url, viewport) {
       const img = app.locator('img').first();
       await img.scrollIntoViewIfNeeded();
       await img.evaluate(node => node.decode());
-      assert.match(await img.evaluate(node => node.currentSrc), /atlas\/.*webp$/);
+      assert.match(await img.evaluate(node => node.currentSrc), /atlas\/.*webp(?:\?.*)?$/);
       await checkWidth(app, name + ' image');
 
       if (process.env.FIGURE_PREVIEWS) {
@@ -107,6 +107,13 @@ async function exercise(browser, url, viewport) {
       assert.equal(await app.locator('.fs-slot[data-i]').count(), count, name + ' slots');
       assert.equal(await app.locator('.fs-chip[data-i]').count(), count, name + ' choices');
       await checkWidth(app, name + ' test');
+      if (index === 4) {
+        const clearance = await app.evaluate(el => {
+          const board = el.querySelector('.fs-board').getBoundingClientRect();
+          return board.top + board.height * 2208 / 3450 - el.querySelector('.fs-slot[data-i="25"]').getBoundingClientRect().bottom;
+        });
+        assert.ok(clearance > 0, 'Marker 26 covers the mucosa');
+      }
       const cleanDrawing = [1,3,4,5,6].includes(index);
       assert.equal(await img.isVisible(), false, name + ' original must be hidden in test');
       assert.equal(await app.locator('.fs-mask').count(), 0);
@@ -115,22 +122,18 @@ async function exercise(browser, url, viewport) {
         await app.locator('.fs-art').evaluate(async (art, id) => {
           const image = new Image();
           image.src = art.style.backgroundImage.split('"')[1];
-          if (!image.src.endsWith('/test-18-' + id + '.webp')) throw Error('Wrong drawing');
+          if (!new URL(image.src).pathname.endsWith('/test-18-' + id + '.webp')) throw Error('Wrong drawing');
           await image.decode();
           const canvas = document.createElement('canvas');
           canvas.width = image.naturalWidth;
           canvas.height = image.naturalHeight;
           const ctx = canvas.getContext('2d', {willReadFrequently:true});
           ctx.drawImage(image, 0, 0);
-          for (const [label,x,y,w,h,,,regions] of BBDigestiveFigures[id].labels) {
+          for (const [label,x,y,w,h] of BBDigestiveFigures[id].labels) {
             const color = id !== 6 ? [255,255,255,255] : y < 1000 ? [255,238,209,255] :
               y < 1840 ? [255,225,220,255] : [222,243,233,255];
-            // The descender of the first p in principală crossed the tissue contour.
-            // Check the two lines and the free descender, excluding that restored edge.
-            for (const [u,v,r,t] of regions || [[x,y,w,h]]) {
-              const pixels = ctx.getImageData(u,v,r,t).data;
-              if (!pixels.every((value,k) => value === color[k % 4])) throw Error('Text remaining: ' + label);
-            }
+            const pixels = ctx.getImageData(x,y,w,h).data;
+            if (!pixels.every((value,k) => value === color[k % 4])) throw Error('Text remaining: ' + label);
           }
         }, index + 1);
       }
@@ -196,7 +199,7 @@ async function exercise(browser, url, viewport) {
       total += count;
     }
     assert.deepEqual(errors, [], 'Browser runtime errors');
-    console.log('PASS ' + viewport.width + 'px: 11 figures, ' + total + ' labels, learn, fullscreen, grading and image.');
+    console.log('PASS ' + viewport.width + 'px: 10 figures, ' + total + ' labels, learn, fullscreen, grading and image.');
   } finally {
     await context.close();
   }
@@ -224,8 +227,8 @@ async function offline(browser, url) {
       }));
       return urls.size;
     });
-    assert.equal(decoded, 21);
-    console.log('PASS offline: 11 figures and 10 separate study drawings.');
+    assert.equal(decoded, 20);
+    console.log('PASS offline: 10 figures and 10 separate study drawings.');
   } finally {
     await context.close();
   }
