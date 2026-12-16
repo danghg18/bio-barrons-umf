@@ -1,0 +1,217 @@
+// Run with node scripts/digestive-figures-test.mjs against the static Pages tree.
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import http from 'node:http';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(import.meta.dirname, '..');
+const prefix = '/bio-barrons-umf/';
+const mime = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2'
+};
+const server = http.createServer(async (req, res) => {
+  try {
+    const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = resolve(root, path.slice(prefix.length));
+    if (!path.startsWith(prefix) || !file.startsWith(root + sep)) throw Error();
+    res.setHeader('Content-Type', mime[extname(file)] || 'application/octet-stream');
+    res.end(await readFile(file));
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+
+async function checkWidth(app, step) {
+  const overflow = await app.evaluate(el => {
+    const containers = [document.documentElement, el.closest('dialog'), el].filter(Boolean);
+    return containers.map(node => node.scrollWidth - node.clientWidth);
+  });
+  assert.ok(overflow.every(px => px <= 1), step + ' horizontal overflow (px): ' + overflow);
+}
+
+async function exercise(browser, url, viewport) {
+  const mobile = viewport.width === 390;
+  const context = await browser.newContext({
+    viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', serviceWorkers: 'block'
+  });
+  try {
+    await context.route('**/*', route => {
+      const target = new URL(route.request().url());
+      if (target.origin !== new URL(url).origin) return route.abort();
+      if (target.pathname.endsWith('/supabase-config.js')) {
+        return route.fulfill({ contentType: 'text/javascript', body: "window.BB_SUPABASE_CONFIG={url:'',publishableKey:''};" });
+      }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.setDefaultTimeout(10000);
+    await page.goto(url);
+    const expected = JSON.parse(await readFile(resolve(root, 'tests/educational-content.json'), 'utf8'))['sistemul_digestiv.html'];
+    const sections = await page.locator('.page-section').evaluateAll(nodes => nodes.map(n => ({
+      text: n.textContent.replace(/\s+/g,' ').trim(),
+      images: [...n.querySelectorAll('img')].map(img => img.getAttribute('src'))
+    })));
+    sections.forEach((section, i) => {
+      assert.equal(createHash('sha256').update(section.text).digest('hex'), expected[i].text);
+      assert.deepEqual(section.images, expected[i].images);
+    });
+    const figures = page.locator('figure[data-atlas]');
+    const routes = await figures.evaluateAll(nodes => nodes.map(node =>
+      node.closest('.page-section[id^="page-"]').id.slice(5)));
+    assert.equal(routes.length, 11, 'Expected 11 interactive digestive figures');
+
+    let total = 0;
+    for (const [index, route] of routes.entries()) {
+      const name = viewport.width + 'px, figure ' + (index + 1);
+      await page.goto(url + '#' + route);
+      const app = figures.nth(index).locator('.fs-app');
+      const action = id => app.locator('[data-action="' + id + '"]');
+      const img = app.locator('img').first();
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(node => node.decode());
+      assert.match(await img.evaluate(node => node.currentSrc), /atlas\/.*webp$/);
+      await checkWidth(app, name + ' image');
+
+      if (process.env.FIGURE_PREVIEWS && [6,9].includes(index)) {
+        await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-plain.png'});
+      }
+      await action('learn').click();
+      const labels = app.locator('.fs-label[data-i]');
+      await app.locator('.fs-label[data-i="0"]').click();
+      await app.locator('.fs-ring').first().waitFor({ state: 'visible' });
+      await checkWidth(app, name + ' learn');
+      if (process.env.FIGURE_PREVIEWS && [6,9].includes(index)) {
+        await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-learn.png'});
+      }
+      const count = await labels.count();
+
+      await action('full').click();
+      const enlarged = page.locator('dialog[open] .fs-app');
+      await enlarged.waitFor({ state: 'visible' });
+      await checkWidth(enlarged, name + ' full');
+      await enlarged.locator('.fs-plus').click();
+      assert.equal(await enlarged.locator('.fs-fit').innerText(), '150%');
+      await enlarged.locator('.fs-fit').click();
+      await page.keyboard.press('Escape');
+      await enlarged.waitFor({ state: 'hidden' });
+      await app.waitFor({ state: 'visible' });
+
+      await action('test').click();
+      await app.locator('.fs-slot[data-i="0"]').waitFor({ state: 'visible' });
+      assert.equal(await app.locator('.fs-slot[data-i]').count(), count, name + ' slots');
+      assert.equal(await app.locator('.fs-chip[data-i]').count(), count, name + ' choices');
+      await checkWidth(app, name + ' test');
+      await action('full').click();
+      await checkWidth(enlarged, name + ' full test');
+      if (await enlarged.evaluate(el => el.classList.contains('fs-columns'))) {
+        assert.equal(await enlarged.locator('img').isVisible(), false, name + ' static layer hidden');
+        await enlarged.locator('.fs-art').evaluate(async el => {
+          const image = new Image();
+          image.src = el.style.backgroundImage.split('"')[1];
+          await image.decode();
+        });
+      }
+      if (process.env.FIGURE_PREVIEWS && [6,9].includes(index)) {
+        await page.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '-full.png'});
+      }
+      await enlarged.locator('.fs-full').click();
+      await app.waitFor({state:'visible'});
+      if (process.env.FIGURE_PREVIEWS) {
+        await app.screenshot({path: process.env.FIGURE_PREVIEWS + '/' + viewport.width + '-' + index + '.png'});
+      }
+      const overlap = await app.evaluate(el => {
+        if (el.classList.contains('fs-columns')) return false;
+        const slots = [...el.querySelectorAll('.fs-slot')].map(b => b.getBoundingClientRect());
+        return slots.some((a,i) => slots.slice(i+1).some(b => Math.hypot(a.x-b.x,a.y-b.y) < a.width-1));
+      });
+      assert.equal(overlap, false, name + ' overlapping buttons');
+      if (index === 2) {
+        const slot = i => app.locator('.fs-slot[data-i="' + i + '"]');
+        const chip = i => app.locator('.fs-chip[data-i="' + i + '"]');
+        if (mobile) {
+          await slot(0).tap();
+          await chip(1).tap();
+        } else {
+          await chip(1).dragTo(slot(0));
+        }
+        assert.equal(await slot(0).getAttribute('data-state'), 'filled');
+        for (let j = 1; j < count; j++) {
+          await chip(j === 1 ? 0 : j).click();
+          await slot(j).click();
+        }
+        await action('grade').click();
+        await action('solve').click();
+        assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
+        await action('retry').click();
+        assert.equal(await app.locator('.fs-slot:enabled').count(), 2);
+        await action('reset').click();
+      }
+      // Chips shuffle and the app can rerender both controls after each selection.
+      for (let i = 0; i < count; i++) {
+        await app.locator('.fs-chip[data-i="' + i + '"]').dispatchEvent('click');
+        await app.locator('.fs-slot[data-i="' + i + '"]').dispatchEvent('click');
+      }
+      await action('grade').click();
+      const score = app.locator('.fs-score');
+      await score.waitFor({ state: 'visible' });
+      const points = (await score.innerText()).match(/(\d+)\s*\/\s*(\d+)/);
+      assert.deepEqual(points?.slice(1).map(Number), [count, count], name + ' score');
+      await action('image').click();
+      await img.waitFor({ state: 'visible' });
+      assert.equal(await app.locator('.fs-slot:visible').count(), 0, name + ' image restored');
+      total += count;
+    }
+    assert.deepEqual(errors, [], 'Browser runtime errors');
+    console.log('PASS ' + viewport.width + 'px: 11 figures, ' + total + ' labels, learn, fullscreen, grading and image.');
+  } finally {
+    await context.close();
+  }
+}
+
+async function offline(browser, url) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+    await page.goto(url);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+    });
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('.fs-app');
+    const decoded = await page.evaluate(async () => {
+      const urls = new Set([...document.querySelectorAll('figure[data-atlas]')].flatMap(f => [f.dataset.src, f.dataset.studySrc]).filter(Boolean));
+      await Promise.all([...urls].map(async src => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+      }));
+      return urls.size;
+    });
+    assert.equal(decoded, 16);
+    console.log('PASS offline: 11 figures and 5 separate study drawings.');
+  } finally {
+    await context.close();
+  }
+}
+
+const browser = await chromium.launch();
+try {
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  const url = 'http://127.0.0.1:' + server.address().port + prefix + 'sistemul_digestiv.html';
+  await offline(browser, url);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+    await exercise(browser, url, viewport);
+  }
+} finally {
+  await browser.close();
+  await new Promise(done => server.close(done));
+}
