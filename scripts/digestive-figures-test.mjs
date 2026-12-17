@@ -40,7 +40,7 @@ async function checkWidth(app, step) {
 }
 
 async function exercise(browser, url, viewport) {
-  const mobile = viewport.width === 390;
+  const mobile = viewport.width <= 1024;
   const context = await browser.newContext({
     viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', serviceWorkers: 'block'
   });
@@ -126,6 +126,12 @@ async function exercise(browser, url, viewport) {
       await app.locator('.fs-slot[data-i="0"]').waitFor({ state: 'visible' });
       assert.equal(await app.locator('.fs-slot[data-i]').count(), count, name + ' slots');
       assert.equal(await app.locator('.fs-chip[data-i]').count(), count, name + ' choices');
+      assert.equal(await action('grade').count(), 0, name + ' should grade automatically');
+      assert.equal(await app.evaluate(el => el.classList.contains('fs-sequential')), mobile);
+      const slot = i => app.locator('.fs-slot[data-i="' + i + '"]');
+      const chip = i => app.locator('.fs-chip[data-i="' + i + '"]');
+      const active = async i => assert.equal(await slot(i).getAttribute('aria-pressed'), 'true', name + ' active ' + i);
+      if (mobile) await active(0);
       await checkWidth(app, name + ' test');
       if (index === 4) {
         const clearance = await app.evaluate(el => {
@@ -159,6 +165,11 @@ async function exercise(browser, url, viewport) {
       }
       await action('full').click();
       await checkWidth(enlarged, name + ' full test');
+      if (mobile) {
+        await enlarged.locator('.fs-chip[data-i="0"]').tap();
+        assert.equal(await enlarged.locator('.fs-slot[data-i="1"]').getAttribute('aria-pressed'), 'true');
+        await enlarged.locator('.fs-undo').tap();
+      }
       await enlarged.locator('.fs-plus').click();
       assert.equal(await enlarged.locator('img').isVisible(), false, name + ' original must be hidden in fullscreen');
       assert.equal(await enlarged.locator('.fs-art').isVisible(), true);
@@ -183,9 +194,16 @@ async function exercise(browser, url, viewport) {
       });
       assert.equal(overlap, false, name + ' overlapping buttons');
       if (index === 2) {
-        const slot = i => app.locator('.fs-slot[data-i="' + i + '"]');
-        const chip = i => app.locator('.fs-chip[data-i="' + i + '"]');
         if (mobile) {
+          await slot(2).tap();
+          await active(2);
+          await chip(2).tap();
+          await active(3);
+          await action('review').tap();
+          await page.locator('.fs-sheet .fs-edit[data-i="2"]').tap();
+          await active(2);
+          await action('withdraw').tap();
+          assert.equal(await slot(2).getAttribute('data-state'), '');
           await slot(0).tap();
           await chip(1).tap();
         } else {
@@ -194,25 +212,37 @@ async function exercise(browser, url, viewport) {
         assert.equal(await slot(0).getAttribute('data-state'), 'filled');
         for (let j = 1; j < count; j++) {
           await chip(j === 1 ? 0 : j).click();
-          await slot(j).click();
+          if (!mobile) await slot(j).click();
         }
-        await action('grade').click();
+        assert.equal(await app.locator('.fs-slot[data-state="wrong"]').count(), 2);
         await action('solve').click();
         assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
         await action('retry').click();
         assert.equal(await app.locator('.fs-slot:enabled').count(), 2);
+        if (mobile) {
+          await active(0);
+          await chip(0).tap();
+          await active(1);
+          await chip(1).tap();
+          assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
+        }
         await action('reset').click();
+        if (mobile) await page.locator('.fs-sheet .fs-restart').tap();
       }
       // Chips shuffle and the app can rerender both controls after each selection.
       for (let i = 0; i < count; i++) {
-        await app.locator('.fs-chip[data-i="' + i + '"]').dispatchEvent('click');
-        await app.locator('.fs-slot[data-i="' + i + '"]').dispatchEvent('click');
+        if (mobile) await active(i);
+        await chip(i).dispatchEvent('click');
+        if (!mobile) await slot(i).dispatchEvent('click');
       }
-      await action('grade').click();
+      assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
       const score = app.locator('.fs-score');
       await score.waitFor({ state: 'visible' });
-      const points = (await score.innerText()).match(/(\d+)\s*\/\s*(\d+)/);
-      assert.deepEqual(points?.slice(1).map(Number), [count, count], name + ' score');
+      if (mobile) assert.equal(await score.innerText(), 'Toate corecte!');
+      else {
+        const points = (await score.innerText()).match(/(\d+)\s*\/\s*(\d+)/);
+        assert.deepEqual(points?.slice(1).map(Number), [count, count], name + ' score');
+      }
       await action('image').click();
       await img.waitFor({ state: 'visible' });
       assert.equal(await app.locator('.fs-slot:visible').count(), 0, name + ' image restored');
@@ -259,7 +289,11 @@ try {
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   const url = 'http://127.0.0.1:' + server.address().port + prefix + 'sistemul_digestiv.html';
   await offline(browser, url);
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+  for (const viewport of [
+    { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 768, height: 1024 },
+    { width: 1024, height: 768 }, { width: 430, height: 932 },
+    { width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }
+  ]) {
     await exercise(browser, url, viewport);
   }
 } finally {

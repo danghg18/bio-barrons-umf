@@ -1,7 +1,10 @@
 /* global BBDigestiveFigures */
 (() => {
   'use strict';
+  const touchLayout = matchMedia('(pointer: coarse), (any-pointer: coarse) and (max-width: 1024px)');
   const paths = {
+    undo: 'M9 5l-6 6 6 6M4 11h10q7 0 7 7v1',
+    list: 'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
     learn: 'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
     test: 'M4 20l4.5-1 12-12a2.1 2.1 0 0 0 0-3l-.5-.5a2.1 2.1 0 0 0-3 0l-12 12L4 20Zm10.7-14.2 3.5 3.5M13 20h8',
     full: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
@@ -57,7 +60,9 @@
     const px = x => 100 * x / width + '%';
     const py = y => 100 * y / height + '%';
     let previous, mode, zoom, picked, target, order, answers, locked, graded, solved;
-    let slots, chips, score, grade, reading;
+    let slots, chips, score, reading, bank, progress, prompt, undo, review;
+    let sequential = false;
+    const history = [];
 
     function position(node, x, y, w, h) {
       node.style.left = px(x);
@@ -150,7 +155,7 @@
     // Single drawings use the two margins of the demo. Multi-panel figures retain their printed leaders.
     function layout() {
       if (mode === 'image' || !viewport.clientWidth) return;
-      compact = app.clientWidth < 700;
+      compact = sequential || app.clientWidth < 700;
       app.classList.toggle('fs-compact', compact);
       // Raster labels must be absent before scaling, including at fractional zoom.
       if (testSrc) {
@@ -163,7 +168,7 @@
         }
       }
       const W = board.clientWidth, H = board.clientHeight;
-      if (dialog.open) {
+      if (dialog.open && !sequential) {
         const reserved = bar.offsetHeight + (mode === 'test' ? 56 : 0) + (compact ? 36 : 0);
         app.style.setProperty('--list-height', Math.max(112, dialog.clientHeight - viewport.offsetHeight - reserved) + 'px');
       }
@@ -172,7 +177,7 @@
       const left = indices.filter(i => frame.labels[i][1] < frame.width / 2);
       const right = indices.filter(i => !left.includes(i));
       const rows = Math.max(left.length, right.length);
-      const col = compact ? Math.min(42, viewport.clientHeight / rows - 3) : Math.min(300, .232 * viewport.clientWidth);
+      const col = compact ? Math.min(42, viewport.clientHeight / rows - (sequential ? 5 : 3)) : Math.min(300, .232 * viewport.clientWidth);
       let dx = 0, dy = 0, scale = W / width;
       if (columns) {
         const [x,y,w,h] = drawing;
@@ -210,7 +215,7 @@
         const group = onLeft ? left : right;
         const rank = group.indexOf(i);
         const originalY = frame.positions?.[i];
-        const top = H * (!compact && originalY ? originalY : (rank + .5) / group.length);
+        const top = H * ((!compact || (sequential && viewport.clientHeight >= 565)) && originalY ? originalY : (rank + .5) / group.length);
         const pad = (compact ? 3 : 6) + (zoom / 100 - 1) * (col + 6);
         const start = onLeft ? pad + col + 3 : W - pad - col - 3;
         Object.assign(b.style, {left:(onLeft ? pad : W-pad-col)+'px',top:top+'px',width:col+'px',height:(compact ? col : Math.min(50,H/group.length-2))+'px'});
@@ -234,6 +239,35 @@
     }
 
     const correct = i => answers[i] != null && name(i) === name(answers[i]);
+    function nextEmpty(after) {
+      for (let step = 1; step <= count; step++) {
+        const i = (after + step) % count;
+        if (answers[i] == null) return i;
+      }
+      return null;
+    }
+    function focusSlot(i) {
+      target = i;
+      if (zoom !== 100) magnify(100);
+      refresh();
+      bank.scrollTop = 0;
+      if (answers[i] != null) {
+        const selected = chips[answers[i]];
+        bank.scrollTop = selected.offsetTop;
+      }
+    }
+    function updatePrompt(filled, points) {
+      const editing = target != null && answers[target] != null;
+      review.hidden = undo.hidden = graded;
+      undo.disabled = !history.length;
+      progress.value = graded ? points : filled;
+      prompt.hidden = graded;
+      prompt.firstChild.textContent = target == null ? '' : number(target);
+      prompt.lastChild.hidden = !editing;
+      for (const [i, line] of links.entries()) {
+        line.dataset.lit = graded ? '' : target === i ? 'yes' : 'no';
+      }
+    }
     function refresh() {
       const filled = answers.filter(v => v != null).length;
       const points = indices.filter(correct).length;
@@ -248,32 +282,54 @@
         slot.setAttribute('aria-label', slot.title);
         slot.textContent = assigned && columns && !compact ? name(j) : number(i);
         slot.disabled = graded || locked.has(i);
-        chips[i].hidden = answers.includes(i);
-        chips[i].setAttribute('aria-pressed', picked === i);
-        chips[i].draggable = true;
+        const selected = sequential && target != null && answers[target] === i;
+        chips[i].hidden = answers.includes(i) && !selected;
+        chips[i].setAttribute('aria-pressed', selected || picked === i);
+        chips[i].draggable = !sequential;
         const key = keys.children[i];
         key.textContent = slot.title;
         key.dataset.state = state;
         key.hidden = !assigned;
+        key.style.order = sequential && state === 'wrong' ? '-1' : '';
       }
       keys.hidden = (columns && !compact) || (!graded && filled < count);
       reading.textContent = picked != null ? name(picked) : target != null ? number(target) + ' · …' : '';
-      score.textContent = solved ? 'Rezolvare' : graded ? points + ' / ' + count + ' · ' + Math.round(100 * points / count) + '%' : filled + ' / ' + count;
-      grade.disabled = filled !== count;
-      grade.hidden = graded;
-      panel.querySelector('.fs-bank').hidden = graded || filled === count;
+      if (solved) score.textContent = 'Rezolvare';
+      else if (!graded) score.textContent = filled + ' / ' + count;
+      else if (sequential) score.textContent = points === count ? 'Toate corecte!' : points + ' din ' + count + ' corecte';
+      else score.textContent = points + ' / ' + count + ' · ' + Math.round(100 * points / count) + '%';
+      bank.hidden = graded;
       panel.querySelector('.fs-retry').hidden = !graded || (!solved && points === count);
       panel.querySelector('.fs-solve').hidden = !graded || solved || points === count;
-      panel.querySelector('.fs-reset').hidden = !filled;
+      panel.querySelector('.fs-reset').hidden = !sequential && !filled;
+      panel.querySelector('.fs-reset').disabled = !filled && !history.length;
       panel.querySelector('.fs-remove').hidden = picked == null || !answers.includes(picked);
+      if (sequential) updatePrompt(filled, points);
     }
     function place(i, j) {
       if (graded || locked.has(i) || locked.has(answers.indexOf(j))) return;
-      const old = answers.indexOf(j);
-      if (old >= 0) answers[old] = answers[i];
-      answers[i] = old === i ? null : j;
+      if (sequential) {
+        if (j != null && answers[i] === j) return focusSlot(nextEmpty(i));
+        if (j != null && answers.includes(j)) return;
+        history.push({i, before: answers[i]});
+        answers[i] = j;
+        if (j == null) return focusSlot(i);
+        const next = nextEmpty(i);
+        if (next != null) return focusSlot(next);
+      } else {
+        const old = answers.indexOf(j);
+        if (old >= 0) answers[old] = answers[i];
+        answers[i] = old === i ? null : j;
+      }
       target = picked = null;
+      graded = !answers.includes(null);
+      if (graded && zoom !== 100 && sequential) magnify(100);
       refresh();
+      if (graded) {
+        keys.scrollTop = 0;
+        const bounds = score.getBoundingClientRect();
+        if (bounds.top < 80 || bounds.bottom > innerHeight) score.scrollIntoView({block:'center'});
+      }
     }
     // Keep numbers separated, preferring horizontal movement along the original label.
     function spaceSlots() {
@@ -315,8 +371,39 @@
     }
     new ResizeObserver(layout).observe(viewport);
 
+    function openSheet(reset) {
+      const sheet = el('dialog', 'sheet');
+      const heading = reset ? 'Reiei testul?' : 'Răspunsuri';
+      sheet.setAttribute('aria-label', heading);
+      const head = el('div', 'sheet-head');
+      head.append(el('strong', 'sheet-title', heading), button('close', 'Închide', 'close', true));
+      sheet.append(head);
+      if (reset) {
+        sheet.append(button('restart', 'Reia testul'), button('close', 'Anulează'));
+      } else {
+        indices.forEach(i => {
+          const row = button('edit', answers[i] == null ? 'Alege denumirea' : name(answers[i]));
+          row.prepend(el('span', 'num', number(i)));
+          row.dataset.i = i;
+          row.disabled = locked.has(i);
+          sheet.append(row);
+        });
+      }
+      sheet.addEventListener('close', () => sheet.remove(), {once:true});
+      sheet.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b && e.target !== sheet) return;
+        sheet.close();
+        if (b?.dataset.action === 'edit') focusSlot(Number(b.dataset.i));
+        if (b?.dataset.action === 'restart') show('test', true);
+      });
+      document.body.append(sheet);
+      sheet.showModal();
+    }
+
     function test(reset) {
       if (reset || !answers) {
+        history.length = 0;
         order = [...indices];
         for (let i = count - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -327,7 +414,8 @@
         locked = new Set();
         answers = Array(count).fill(null);
       }
-      const bank = el('div', 'bank');
+      if (sequential && !graded && target == null) target = nextEmpty(-1);
+      bank = el('div', 'bank');
       chips = [];
       for (const j of order) {
         const chip = button('chip', name(j));
@@ -358,14 +446,29 @@
       overlay.append(...slots);
       markers = slots;
       score = el('output', 'score');
-      grade = button('grade', 'Verifică');
       const actions = el('div', 'actions');
-      actions.append(score, button('remove', 'Retrage'), button('solve', 'Rezolvare'), button('retry', 'Refă greșelile'), button('reset', 'Reia testul', 'reset', true), grade);
-      panel.append(reading, actions, bank, keys);
+      actions.append(score, button('remove', 'Retrage'), button('solve', 'Rezolvare'), button('retry', 'Refă greșelile'), button('reset', 'Reia testul', 'reset', true));
+      panel.append(reading, actions);
+      if (sequential) {
+        review = button('review', 'Răspunsuri', 'list', true);
+        progress = el('progress', 'progress');
+        progress.max = count;
+        progress.setAttribute('aria-label', 'Progres');
+        undo = button('undo', 'Anulează ultima alegere', 'undo', true);
+        actions.prepend(review);
+        score.after(progress, undo);
+        prompt = el('div', 'prompt');
+        prompt.setAttribute('aria-live', 'polite');
+        prompt.append(el('span', 'num'), el('strong', 'question', id === 6 ? 'Alege denumirea' : 'Ce structură este?'), button('withdraw', 'Retrage'));
+        panel.append(prompt);
+      }
+      panel.append(bank, keys);
       refresh();
     }
     function show(next, reset = false) {
       mode = next;
+      sequential = mode === 'test' && touchLayout.matches;
+      app.classList.toggle('fs-sequential', sequential);
       app.dataset.mode = mode;
       panel.replaceChildren();
       keys.replaceChildren();
@@ -385,6 +488,11 @@
       if (mode === 'test') test(reset);
       magnify(100);
     }
+    touchLayout.addEventListener('change', () => {
+      picked = target = null;
+      history.length = 0;
+      if (mode === 'test') show('test');
+    });
     function restore() {
       fig.prepend(app);
       dialog.remove();
@@ -422,7 +530,7 @@
           if (b.dataset.action === 'image' && dialog.open) dialog.close();
           if (mode !== b.dataset.action) {
             show(b.dataset.action);
-            if (!dialog.open && app.getBoundingClientRect().top < 80) app.scrollIntoView({block: 'start'});
+            if (!dialog.open && (sequential || app.getBoundingClientRect().top < 80)) app.scrollIntoView({block: 'start'});
           }
           break;
         case 'plus': magnify(zoom + 50); break;
@@ -434,6 +542,7 @@
           highlight(active);
           break;
         case 'slot':
+          if (sequential) return focusSlot(i);
           if (picked != null && answers[i] === picked) { picked = null; refresh(); return; }
           if (picked != null) return place(i, picked);
           if (answers[i] != null) { picked = answers[i]; target = null; }
@@ -450,15 +559,20 @@
           picked = target = null;
           refresh();
           break;
-        case 'grade':
-          graded = true;
-          picked = target = null;
-          refresh();
+        case 'review': openSheet(false); break;
+        case 'withdraw': place(target, null); break;
+        case 'undo': {
+          const last = history.pop();
+          answers[last.i] = last.before;
+          focusSlot(last.i);
           break;
+        }
         case 'retry':
           if (solved) answers = previous;
           indices.forEach(j => { if (correct(j)) locked.add(j); else answers[j] = null; });
           graded = solved = false;
+          history.length = 0;
+          if (sequential) return focusSlot(nextEmpty(-1));
           refresh();
           break;
         case 'solve':
@@ -467,8 +581,12 @@
           answers = [...indices];
           solved = graded = true;
           refresh();
+          keys.scrollTop = 0;
           break;
-        case 'reset': show('test', true); break;
+        case 'reset':
+          if (sequential) openSheet(true);
+          else show('test', true);
+          break;
       }
     });
     fig.prepend(app);
