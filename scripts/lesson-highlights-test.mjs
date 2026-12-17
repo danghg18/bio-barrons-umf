@@ -38,6 +38,14 @@ try{
   await page.evaluate(()=>{const mark=document.querySelector('mark[data-highlight-id]');mark.textContent='[text changed by lesson update]';BBLessonHighlights.restore();});
   assert.equal(await page.locator('mark[data-highlight-id]').count(),0);
   assert.match(await page.locator('.bb-highlight-warning').textContent(),/1.*nu mai poate/);
+  const warning=page.locator('#bb-highlighter-palette .bb-highlight-warning');
+  assert.equal(await warning.count(),1);
+  assert.equal(await warning.isVisible(),false);
+  if(mobile) await page.locator('.lab-menu-trigger').click();
+  await toggleReadingSettings(page);
+  await page.locator('#nav-hl-btn').click();
+  await warning.waitFor({state:'visible', timeout:3000});
+  assert.ok(await warning.evaluate(el=>el.scrollWidth<=el.clientWidth));
   assert.equal(await page.evaluate(id=>BBUserStorage.get('bb.highlight.v1:'+id).deleted||false,saved.id),false);
   await page.reload();
   await page.evaluate(()=>{const mark=document.querySelector('mark[data-highlight-id]'),section=mark.closest('.page-section');if(window.BBLessonNavigation)BBLessonNavigation.navigate(section.id.slice(5),{focus:false});else goto(section.id.slice(5));});
@@ -98,6 +106,26 @@ try{
  // Shift the quote without changing its context: a strict unique match reanchors.
  await restoredPage.evaluate(()=>{const p=document.querySelector('mark[data-highlight-id]').closest('p');p.before(document.createTextNode('Unrelated new paragraph. '));BBLessonHighlights.restore();});
  assert.equal(await restoredPage.locator('mark[data-highlight-id]').first().textContent(),offlineSaved.anchor.quote);
+ // Whitespace within a selection and punctuation nearby can change together.
+ const recovered=await restoredPage.evaluate(()=>{
+   const mark=document.querySelector('mark[data-highlight-id]');
+   const updated=mark.textContent.trim().replace(/\s+/, '\n   ');
+   mark.textContent=updated;
+   mark.before(document.createTextNode(', '));
+   BBLessonHighlights.restore();
+   return {updated,painted:document.querySelector('mark[data-highlight-id]')?.textContent};
+ });
+ assert.ok(recovered.updated.includes('\n'));
+ assert.equal(recovered.painted,recovered.updated);
+ assert.equal(await restoredPage.locator('.bb-highlight-warning').textContent(),'');
+ assert.deepEqual(await restoredPage.evaluate(id=>BBUserStorage.get('bb.highlight.v1:'+id).anchor,offlineSaved.id),offlineSaved.anchor);
+ // Ambiguous normalized matches must also remain unpainted.
+ await restoredPage.evaluate(()=>{
+   const p=document.querySelector('mark[data-highlight-id]').closest('p');
+   p.after(p.cloneNode(true));BBLessonHighlights.restore();
+ });
+ assert.equal(await restoredPage.locator('mark[data-highlight-id]').count(),0);
+ await restoredPage.reload();
  // Two identical textual/contextual matches after an update must stay unresolved.
  await restoredPage.evaluate(()=>{const p=document.querySelector('mark[data-highlight-id]').closest('p'),copy=p.cloneNode(true);copy.querySelectorAll('mark').forEach(mark=>mark.replaceWith(...mark.childNodes));p.after(copy);BBLessonHighlights.restore();});
  assert.equal(await restoredPage.locator('mark[data-highlight-id]').count(),0,'ambiguous duplicate does not silently attach');

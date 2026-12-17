@@ -42,6 +42,36 @@
     }
     return path.join('/');
   }
+  // Keep original DOM offsets even when several spaces become one.
+  function recover(anchor, text) {
+    if (typeof anchor.prefix !== 'string' || typeof anchor.suffix !== 'string') return null;
+    const offsets = [];
+    const compact = text.replace(/\s+|[^\s]/g, (part, offset) => {
+      offsets.push(offset);
+      return part.length > 1 || /\s/.test(part) ? ' ' : part;
+    });
+    offsets.push(text.length);
+    const quote = anchor.quote.trim().replace(/\s+/g, ' ');
+    const context = value => value.replace(/[\s.,;:!?„“”"()…]+/g, ' ').trim();
+    const before = context(anchor.prefix), after = context(anchor.suffix);
+    let match = null, occurrences = 0, strongBoth = false;
+    for (let i = compact.indexOf(quote); i !== -1; i = compact.indexOf(quote, i + 1)) {
+      occurrences++;
+      const start = offsets[i], end = offsets[i + quote.length];
+      const left = context(text.slice(Math.max(0, start - 96), start));
+      const right = context(text.slice(end, end + 96));
+      const both = before.length >= 12 && after.length >= 12 &&
+        left.endsWith(before.slice(-12)) && right.startsWith(after.slice(0, 12));
+      const one = (before.length >= 32 && left.endsWith(before.slice(-32))) ||
+        (after.length >= 32 && right.startsWith(after.slice(0, 32)));
+      if (!both && !one) continue;
+      if (match) return null;
+      match = {start, end};
+      strongBoth = both;
+    }
+    // A single matching side is insufficient for short or repeated selections.
+    return strongBoth || (occurrences === 1 && quote.length >= 12) ? match : null;
+  }
   function locate(anchor, index) {
     if (!anchor || typeof anchor.quote !== 'string' || !anchor.quote.trim()) return null;
     const {text} = index, quote = anchor.quote;
@@ -56,7 +86,7 @@
       if (candidates.length > 1) return null;
       offset = text.indexOf(quote, offset + 1);
     }
-    return candidates.length === 1 ? candidates[0] : null;
+    return candidates.length === 1 ? candidates[0] : recover(anchor, text);
   }
   function paint(record, section, position) {
     const pieces = textIndex(section).nodes.filter(piece => piece.end > position.start && piece.start < position.end);
@@ -84,7 +114,7 @@
     if (status) status.textContent = count + (count === 1 ? ' evidențiere în lecție' : ' evidențieri în lecție');
     if (warning) {
       warning.hidden = !unresolved && !persistence;
-      warning.textContent = (unresolved ? unresolved + (unresolved === 1 ? ' evidențiere nu mai poate fi localizată' : ' evidențieri nu mai pot fi localizate') + ' în textul actual. Înregistrările sunt păstrate; nu au fost mutate la alt pasaj.' : '') + persistence;
+      warning.textContent = (unresolved ? unresolved + (unresolved === 1 ? ' evidențiere nu mai poate fi localizată' : ' evidențieri nu mai pot fi localizate') + ' în textul actual. ' + (unresolved === 1 ? 'Selecția rămâne salvată.' : 'Selecțiile rămân salvate.') : '') + persistence;
     }
   }
   function restore() {
@@ -188,7 +218,7 @@
     controls.append(manage);
     palette.append(controls);
     warning = document.createElement('p'); warning.className = 'bb-highlight-warning'; warning.setAttribute('role', 'status'); warning.hidden = true;
-    document.querySelector('main')?.prepend(warning);
+    status.after(warning);
     popup = document.createElement('div'); popup.className = 'bb-highlight-popover bb-highlight-tools'; popup.hidden = true;
     popup.setAttribute('role', 'dialog'); popup.setAttribute('aria-label', 'Evidențiere selectată');
     const heading = document.createElement('div'); heading.className = 'bb-highlight-popover-head';
