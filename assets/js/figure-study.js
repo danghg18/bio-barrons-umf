@@ -31,6 +31,7 @@
 
   function setup(fig, {width, height, labels}) {
     const id = Number(fig.dataset.atlas);
+    const frame = BBDigestiveFigures[id];
     const img = fig.querySelector('img');
     const original = img.cloneNode();
     const app = el('div', 'app');
@@ -49,7 +50,10 @@
     const art = el('div', 'art');
     const columns = Boolean(fig.dataset.studySrc);
     const testSrc = fig.dataset.testSrc;
-    const keys = el('div', 'keys');
+    const note = el('div', 'note');
+    note.hidden = true;
+    note.setAttribute('role','status');
+    let noteIndex = null, lastPlaced = null, stepper, stepCount, noteTimer;
     const links = [];
     let compact, markers, pins, active = null;
     dialog.setAttribute('aria-label', title);
@@ -59,9 +63,9 @@
     const name = i => labels[i][0];
     const px = x => 100 * x / width + '%';
     const py = y => 100 * y / height + '%';
-    let previous, mode, zoom, picked, target, order, answers, locked, graded, solved;
+    let mode, zoom, picked, target, order, answers, locked, graded, solved;
     let slots, chips, score, reading, bank, progress, prompt, undo, review;
-    let sequential = false;
+    let sequential = false, fittedWidth = 0;
     const history = [];
 
     function position(node, x, y, w, h) {
@@ -93,16 +97,27 @@
       tools.append(dialog.open ? button('full', 'Închide', 'close', true) : button('full', 'Ecran complet', 'full', true));
       if (!plain || dialog.open) bar.append(tools);
     }
+    function reviewZoom() {
+      if (mode !== 'test' || !graded || !sequential || solved || !viewport.clientWidth) return 100;
+      // Fit the longest label-to-target span, reserving room at both ends.
+      const span = Math.max(...labels.map(([,x,,w,,tx]) => Math.max(Math.abs(x-tx), Math.abs(x+w-tx))));
+      const fit = .9 * width / span;
+      const readable = Math.round(1000 / viewport.clientWidth * 2) / 2;
+      return 100 * Math.max(1, Math.min(3, Math.floor(fit * 2) / 2, readable));
+    }
     function magnify(value) {
       zoom = Math.max(100, Math.min(400, value));
       const x = (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth;
       const y = (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight;
       viewport.classList.toggle('fs-zoomed', zoom > 100);
       board.style.width = zoom + '%';
-      board.style.height = zoom + '%';
+      board.style.height = mode === 'test' && graded ? 'auto' : zoom + '%';
+      fittedWidth = viewport.clientWidth;
       layout();
       viewport.scrollLeft = zoom === 100 ? 0 : x * viewport.scrollWidth - viewport.clientWidth / 2;
       viewport.scrollTop = zoom === 100 ? 0 : y * viewport.scrollHeight - viewport.clientHeight / 2;
+      if (noteIndex != null && (mode === 'learn' && zoom > 100 || mode === 'test' && graded)) centerNote();
+      else positionNote();
       const fit = bar.querySelector('.fs-fit');
       if (fit) {
         fit.textContent = zoom + '%';
@@ -110,11 +125,139 @@
         bar.querySelector('.fs-plus').disabled = zoom === 400;
       }
     }
+    function reviewItems() {
+      if (mode === 'test' && graded) {
+        const mistakes = indices.filter(i => !correct(i));
+        if (mistakes.length) return mistakes;
+      }
+      return indices;
+    }
+    function makeStepper() {
+      stepper = el('div', 'stepper');
+      stepCount = el('span', 'step-count');
+      const prev = button('back', '‹'), next = button('forward', '›');
+      prev.setAttribute('aria-label', 'Înapoi');
+      next.setAttribute('aria-label', 'Înainte');
+      stepper.append(prev, stepCount, next);
+    }
+    function inspect(i) {
+      active = i;
+      if (mode === 'learn') highlight(i);
+      else {
+        slots.forEach((b,j) => b.setAttribute('aria-pressed',j === i));
+        showNote(i);
+      }
+      if (i != null && (zoom > 100 || mode === 'test')) centerNote();
+    }
+    function centerNote() {
+      const b = markers[noteIndex];
+      if (!b) return;
+      const [,x,y,w,h,tx,ty] = labels[noteIndex];
+      const result = mode === 'test' && graded;
+      const middle = (start,size,tip) => (Math.min(start,tip) + Math.max(start+size,tip)) / 2;
+      const u = result ? middle(x,w,tx) * board.clientWidth/width : b.offsetLeft;
+      const v = result ? middle(y,h,ty) * board.clientHeight/height : b.offsetTop;
+      viewport.scrollLeft = u - viewport.clientWidth / 2;
+      viewport.scrollTop = board.offsetTop + v - viewport.clientHeight / 2;
+      positionNote();
+    }
+    function showNote(i) {
+      const result = mode === 'test' && graded;
+      if (stepper && !stepper.hidden) {
+        const items = reviewItems();
+        const pos = items.indexOf(i);
+        const mistakes = items.length < count;
+        stepCount.textContent = pos < 0 ? (mistakes ? 'Vezi greșelile' : 'Alege o etichetă') :
+          (mistakes ? 'Greșeala ' : '') + (pos+1) + ' din ' + items.length;
+      }
+      noteIndex = i;
+      note.hidden = i == null;
+      if (result) {
+        overlay.querySelectorAll('.fs-ring').forEach(r => r.remove());
+        if (i != null && id !== 6) {
+          const ring = el('span','ring');
+          position(ring,labels[i][5],labels[i][6]);
+          overlay.append(ring);
+        }
+      }
+      if (note.hidden) return;
+      const chosen = mode === 'test' && !graded;
+      clearTimeout(noteTimer);
+      if (chosen && lastPlaced != null) {
+        // The confirmation must not obscure the next arrow. Tapping the
+        // assigned number keeps the same label open for editing.
+        noteTimer = setTimeout(() => {
+          if (mode === 'test' && lastPlaced === i) {
+            lastPlaced = null;
+            showNote(null);
+          }
+        }, 2000);
+      }
+      note.dataset.kind = chosen ? 'choice' : result ? 'result' : 'learn';
+      const text = el('div','answer');
+      text.append(el('strong','term',chosen ? name(answers[i]) : name(i)));
+      if (result && !correct(i)) text.append(el('span','miss','Ai ales „' + name(answers[i]) + '”'));
+      note.replaceChildren(el('span','num',number(i)), text);
+      positionNote();
+    }
+    // Place the label beside the selected marker, inside the visible part
+    // of the drawing. Avoid the next question and its anatomical target.
+    function positionNote() {
+      if (noteIndex == null || !viewport.clientWidth) return;
+      const b = markers[noteIndex];
+      const rect = b.getBoundingClientRect(), view = viewport.getBoundingClientRect();
+      const area = board.getBoundingClientRect();
+      const x = rect.left - view.left + rect.width/2, y = rect.top - view.top + rect.height/2;
+      if (x < 0 || y < 0 || x > view.width || y > view.height) {
+        note.hidden = true;
+        return;
+      }
+      note.hidden = false;
+      const w = note.offsetWidth, h = note.offsetHeight;
+      const clamp = (v, max) => Math.max(3, Math.min(v, max - 3));
+      const left = clamp(x - w/2, view.width - w), top = clamp(y - h/2, view.height - h);
+      const offsets = [
+        ['top',left,y - rect.height/2 - h - 7],
+        ['bottom',left,y + rect.height/2 + 7],
+        ['left',x - rect.width/2 - w - 7,top],
+        ['right',x + rect.width/2 + 7,top]
+      ];
+      const next = mode === 'test' && !graded ? target : null;
+      const avoid = next == null ? [] : [slots[next].getBoundingClientRect()];
+      if (mode === 'test' && graded) {
+        const [,,,,,tx,ty] = labels[noteIndex];
+        const a = tx*area.width/width + area.left;
+        const c = ty*area.height/height + area.top;
+        avoid.push({left:a-5,right:a+5,top:c-5,bottom:c+5});
+      } else {
+        for (const [u,v] of pins?.[next ?? noteIndex] || []) {
+          const a = u + area.left, c = v + area.top;
+          avoid.push({left:a-10,right:a+10,top:c-10,bottom:c+10});
+        }
+      }
+      const others = markers.filter((b,i) => i !== noteIndex).map(b => b.getBoundingClientRect());
+      let best = Infinity;
+      for (const [side,a,c] of offsets) {
+        const l = clamp(a,view.width-w), t = clamp(c,view.height-h);
+        const overlaps = r => r.right > view.left+l && r.left < view.left+l+w &&
+          r.bottom > view.top+t && r.top < view.top+t+h;
+        const cost = Math.abs(l-a) + Math.abs(t-c) + avoid.filter(overlaps).length * 300 +
+          others.filter(overlaps).length * 4 + (overlaps(rect) ? 300 : 0);
+        if (cost >= best) continue;
+        best = cost;
+        note.dataset.side = side;
+        note.style.left = l + view.left - area.left + 'px';
+        note.style.top = t + view.top - area.top + 'px';
+        note.style.setProperty('--tip-x', clamp(x-l,w) + 'px');
+        note.style.setProperty('--tip-y', clamp(y-t,h) + 'px');
+      }
+    }
+    viewport.addEventListener('scroll', positionNote, {passive:true});
+
     function highlight(i) {
       overlay.querySelectorAll('.fs-ring').forEach(n => n.remove());
       markers.forEach((b, j) => {
         b.setAttribute('aria-pressed', i === j);
-        keys.children[j].setAttribute('aria-pressed', i === j);
         if (links[j]) links[j].dataset.lit = i == null ? '' : i === j ? 'yes' : 'no';
       });
       if (id === 10) {
@@ -123,7 +266,7 @@
       } else {
         art.classList.toggle('fs-dim', i != null);
       }
-      reading.textContent = i == null ? '' : number(i) + ' · ' + name(i);
+      showNote(compact ? i : null);
       if (i == null) return;
       for (const [x, y] of pins[i]) {
         const ring = el('span', 'ring');
@@ -139,28 +282,26 @@
         const b = button('label', text, null, true);
         b.dataset.i = i;
         b.title = text;
-        const key = button('key', number(i) + ' · ' + text);
-        key.dataset.i = i;
-        keys.append(key);
-        for (const node of [key, b]) {
-          node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(i); });
-          node.addEventListener('pointerleave', () => highlight(active));
-        }
+        b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(i); });
+        b.addEventListener('pointerleave', () => highlight(active));
         return b;
       });
       overlay.append(...markers);
-      panel.append(reading, keys);
+      makeStepper();
+      panel.append(stepper);
     }
 
     // Single drawings use the two margins of the demo. Multi-panel figures retain their printed leaders.
     function layout() {
       if (mode === 'image' || !viewport.clientWidth) return;
-      if (mode === 'test' && solved) {
-        refresh();
+      if (mode === 'test' && graded) {
+        if (viewport.clientWidth !== fittedWidth) return magnify(reviewZoom());
+        positionNote();
         return;
       }
-      compact = sequential || app.clientWidth < 700;
+      compact = sequential || app.clientWidth < 700 || (mode === 'learn' && touchLayout.matches);
       app.classList.toggle('fs-compact', compact);
+      app.classList.toggle('fs-printed', !columns && (compact || mode === 'test'));
       // Raster labels must be absent before scaling, including at fractional zoom.
       if (testSrc) {
         const blank = mode === 'test' || compact;
@@ -172,12 +313,11 @@
         }
       }
       const W = board.clientWidth, H = board.clientHeight;
-      if (dialog.open && !sequential) {
-        const reserved = bar.offsetHeight + (mode === 'test' ? 56 : 0) + (compact ? 36 : 0);
+      if (dialog.open && !sequential && mode === 'test') {
+        const reserved = bar.offsetHeight + 56 + (compact ? 36 : 0);
         app.style.setProperty('--list-height', Math.max(112, dialog.clientHeight - viewport.offsetHeight - reserved) + 'px');
       }
-      const frame = BBDigestiveFigures[id];
-      const drawing = BBDigestiveFigures[id].bounds;
+      const drawing = frame.bounds;
       const left = indices.filter(i => frame.labels[i][1] < frame.width / 2);
       const right = indices.filter(i => !left.includes(i));
       const rows = Math.max(left.length, right.length);
@@ -234,10 +374,10 @@
         overlay.prepend(groupNode);
         return pts;
       });
-      if (!columns && (compact || mode === 'test')) spaceSlots();
+      if (!columns && (compact || mode === 'test')) positionNumbers();
       if (mode === 'test') refresh();
       else {
-        keys.hidden = !compact;
+        stepper.hidden = !compact;
         highlight(active);
       }
     }
@@ -250,7 +390,8 @@
       }
       return null;
     }
-    function focusSlot(i) {
+    function focusSlot(i, last = null) {
+      lastPlaced = last;
       target = i;
       if (zoom !== 100) magnify(100);
       refresh();
@@ -268,43 +409,53 @@
       prompt.hidden = graded;
       prompt.firstChild.textContent = target == null ? '' : number(target);
       prompt.lastChild.hidden = !editing;
-      for (const [i, line] of links.entries()) {
-        line.dataset.lit = graded ? '' : target === i ? 'yes' : 'no';
-      }
     }
     function refresh() {
       const filled = answers.filter(v => v != null).length;
       const points = indices.filter(correct).length;
+      const focus = picked != null ? answers.indexOf(picked) : target;
+      for (const [i, line] of links.entries()) {
+        line.dataset.lit = focus == null || focus < 0 ? '' : focus === i ? 'yes' : 'no';
+      }
       for (const i of indices) {
         const j = answers[i];
         const assigned = j != null;
-        const state = graded || locked.has(i) ? (correct(i) ? 'right' : 'wrong') : assigned ? 'filled' : '';
         const slot = slots[i];
-        slot.dataset.state = state;
-        slot.setAttribute('aria-pressed', target === i || (assigned && picked === j));
-        slot.title = number(i) + (assigned ? ' · ' + name(j) : '');
-        slot.setAttribute('aria-label', slot.title);
-        slot.textContent = assigned && columns && !compact ? name(j) : number(i);
-        slot.disabled = graded || locked.has(i);
+        slot.dataset.state = graded || locked.has(i) ? (correct(i) ? 'right' : 'wrong') : assigned ? 'filled' : '';
+        slot.disabled = solved || (!graded && locked.has(i));
+        if (graded) {
+          const [,x,y,w,h] = labels[i];
+          position(slot,x,y,w,h);
+          slot.textContent = '';
+          slot.setAttribute('aria-pressed', active === i);
+          slot.title = number(i) + ' · ' + name(i) + (correct(i) ? ' · Corect' : ' · Ai ales ' + name(j));
+        } else {
+          slot.setAttribute('aria-pressed', target === i || (assigned && picked === j));
+          slot.title = number(i) + (assigned ? ' · ' + name(j) : '');
+          slot.textContent = assigned && columns && !compact ? name(j) : number(i);
+        }
+        slot.setAttribute('aria-label',slot.title);
         const selected = sequential && target != null && answers[target] === i;
         chips[i].hidden = answers.includes(i) && !selected;
         chips[i].setAttribute('aria-pressed', selected || picked === i);
         chips[i].draggable = !sequential;
-        const key = keys.children[i];
-        key.textContent = slot.title;
-        key.dataset.state = state;
-        key.hidden = !assigned;
-        key.style.order = sequential && state === 'wrong' ? '-1' : '';
       }
-      keys.hidden = solved || (columns && !compact) || (!graded && filled < count);
-      reading.textContent = picked != null ? name(picked) : target != null ? number(target) + ' · …' : '';
+      stepper.hidden = !graded || solved;
+      if (graded) showNote(solved ? null : active);
+      else {
+        const selected = focus != null && focus >= 0 && answers[focus] != null ? focus : lastPlaced;
+        showNote(columns && !compact ? null : selected);
+      }
+      reading.textContent = picked != null && focus < 0 ? name(picked) : '';
       if (solved) score.textContent = 'Rezolvare';
       else if (!graded) score.textContent = filled + ' / ' + count;
       else if (sequential) score.textContent = points === count ? 'Toate corecte!' : points + ' din ' + count + ' corecte';
       else score.textContent = points + ' / ' + count + ' · ' + Math.round(100 * points / count) + '%';
       bank.hidden = graded;
       panel.querySelector('.fs-retry').hidden = !graded || (!solved && points === count);
-      panel.querySelector('.fs-solve').hidden = !graded || solved || points === count;
+      const solve = panel.querySelector('.fs-solve');
+      solve.hidden = !graded || points === count;
+      solve.textContent = solved ? 'Vezi greșelile' : 'Rezolvare';
       panel.querySelector('.fs-reset').hidden = !sequential && !filled;
       panel.querySelector('.fs-reset').disabled = !filled && !history.length;
       panel.querySelector('.fs-remove').hidden = picked == null || !answers.includes(picked);
@@ -319,7 +470,7 @@
         answers[i] = j;
         if (j == null) return focusSlot(i);
         const next = nextEmpty(i);
-        if (next != null) return focusSlot(next);
+        if (next != null) return focusSlot(next, i);
       } else {
         const old = answers.indexOf(j);
         if (old >= 0) answers[old] = answers[i];
@@ -327,68 +478,51 @@
       }
       target = picked = null;
       graded = !answers.includes(null);
-      if (graded && zoom !== 100 && sequential) magnify(100);
-      refresh();
+      lastPlaced = j == null ? null : i;
       if (graded) {
-        keys.scrollTop = 0;
-        const bounds = score.getBoundingClientRect();
-        if (bounds.top < 80 || bounds.bottom > innerHeight) score.scrollIntoView({block:'center'});
-      }
+        show('test');
+        if (!dialog.open) app.scrollIntoView({block:'start'});
+      } else refresh();
     }
-    // Keep numbers separated, preferring horizontal movement along the original label.
-    function spaceSlots() {
-      if (!board.clientWidth) return;
-      const scale = board.clientWidth / width;
-      const distance = markers[0].getBoundingClientRect().width + 1.5;
-      const radius = distance / 2;
-      const placed = [];
-      const availableHeight = board.clientHeight;
-      for (const i of indices) {
-        const [, x, y, w, h] = labels[i];
-        const anchor = BBDigestiveFigures[id].anchors?.[i];
-        let cx = (x + w / 2) * scale;
-        let cy = (y + h / 2) * scale;
-        if (anchor) {
-          const direction = Math.sign(anchor[0] - labels[i][5]);
-          cx = anchor[0] * scale + direction * radius;
-          cy = anchor[1] * scale;
+    // The test drawings already contain arrows. Join each number to its own
+    // printed tail and trace just the selected path, including any bends.
+    function positionNumbers() {
+      const unit = width / 360;
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'fs-line fs-guides');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      overlay.prepend(svg);
+      markers.forEach((b, i) => {
+        const [cx,cy] = frame.centers[i].map(v => v * unit);
+        position(b, cx, cy);
+        const [,,,,,tx,ty] = labels[i];
+        const group = document.createElementNS(ns, 'g');
+        svg.append(group);
+        links.push(group);
+        const anchor = frame.anchors?.[i];
+        if (!anchor) {
+          // Formula labels have no leader. Highlight the matching formula.
+          const ring = document.createElementNS(ns, 'circle');
+          ring.setAttribute('cx', tx);
+          ring.setAttribute('cy', ty);
+          ring.setAttribute('r', width * .022);
+          ring.setAttribute('class','fs-trace');
+          group.append(ring);
+          return;
         }
-        // Keep the marker above the tissue contour even on narrow screens.
-        const limit = BBDigestiveFigures[id].slotBottom?.[i];
-        const bottom = limit ? limit * scale : availableHeight;
-        let best = Infinity, location;
-        for (let dy = -distance; dy <= distance + 1; dy++) {
-          const top = Math.max(radius, Math.min(bottom - radius, cy + Math.round(dy)));
-          const penalty = 5 * (top - cy) ** 2;
-          if (penalty >= best) continue;
-          const options = [Math.max(radius, Math.min(board.clientWidth - radius, cx))];
-          for (const [a, b] of placed) {
-            if (Math.abs(b - top) >= distance) continue;
-            const offset = Math.sqrt(distance ** 2 - (top - b) ** 2);
-            options.push(a - offset, a + offset);
-          }
-          for (const left of options) {
-            if (left < radius || left > board.clientWidth - radius) continue;
-            const cost = penalty + (left - cx) ** 2;
-            if (cost >= best || placed.some(([a,b]) => Math.hypot(a-left,b-top) < distance - .01)) continue;
-            location = [left, top];
-            best = cost;
-          }
+        const path = (points, cls) => {
+          const line = document.createElementNS(ns, 'polyline');
+          line.setAttribute('points', points.join(' '));
+          line.setAttribute('class', cls);
+          group.append(line);
+        };
+        path([[cx,cy],anchor], 'fs-extension');
+        for (const route of frame.routes?.[i] || [[[tx,ty]]]) {
+          path([anchor,...route], 'fs-trace');
         }
-        placed.push(location || [cx, cy]);
-      }
-      placed.forEach(([x, y], i) => {
-        position(markers[i], x / scale, y / scale);
-        const anchor = BBDigestiveFigures[id].anchors?.[i];
-        if (!anchor) return;
-        const dx = anchor[0] * scale - x, dy = anchor[1] * scale - y;
-        const line = el('span', 'line');
-        Object.assign(line.style, {
-          left:x+'px', top:(y-.5)+'px', width:(Math.hypot(dx,dy)+.5)+'px',
-          height:'1px', background:'#182334', transformOrigin:'left center',
-          transform:'rotate('+Math.atan2(dy,dx)+'rad)'
-        });
-        overlay.prepend(line);
       });
     }
     new ResizeObserver(layout).observe(viewport);
@@ -453,7 +587,6 @@
         bank.append(chip);
       }
       slots = labels.map(([, x, y, w, h], i) => {
-        keys.append(el('span', 'result'));
         const b = button('slot', number(i));
         b.dataset.number = number(i);
         b.dataset.i = i;
@@ -484,7 +617,20 @@
         prompt.append(el('span', 'num'), el('strong', 'question', id === 6 ? 'Alege denumirea' : 'Ce structură este?'), button('withdraw', 'Retrage'));
         panel.append(prompt);
       }
-      panel.append(bank, keys);
+      makeStepper();
+      panel.append(bank);
+      if (graded) {
+        // Reveal the original in place. The authored label rectangles are
+        // clickable feedback targets, independent of the shuffled choices.
+        active = indices.find(i => !correct(i)) ?? 0;
+        app.classList.remove('fs-columns','fs-compact');
+        app.classList.add('fs-graded');
+        overlay.hidden = solved;
+        app.classList.toggle('fs-feedback',!solved);
+        art.hidden = true;
+        img.hidden = false;
+        panel.prepend(stepper);
+      }
       refresh();
     }
     function show(next, reset = false) {
@@ -493,8 +639,11 @@
       app.classList.toggle('fs-sequential', sequential);
       app.dataset.mode = mode;
       panel.replaceChildren();
-      keys.replaceChildren();
-      keys.hidden = false;
+      app.classList.remove('fs-graded','fs-feedback','fs-printed');
+      lastPlaced = null;
+      clearTimeout(noteTimer);
+      noteIndex = null;
+      note.hidden = true;
       links.length = 0;
       active = null;
       reading = el('output', 'reading');
@@ -504,17 +653,12 @@
       app.classList.toggle('fs-columns', !art.hidden);
       art.classList.remove('fs-dim');
       overlay.replaceChildren();
-      overlay.hidden = mode === 'test' && solved;
-      if (overlay.hidden) {
-        app.classList.remove('fs-columns');
-        art.hidden = true;
-        img.hidden = false;
-      }
+      overlay.hidden = false;
       zoom = 100;
       toolbar();
       if (mode === 'learn') learn();
       if (mode === 'test') test(reset);
-      magnify(100);
+      magnify(reviewZoom());
     }
     touchLayout.addEventListener('change', () => {
       picked = target = null;
@@ -525,7 +669,7 @@
       fig.prepend(app);
       dialog.remove();
       toolbar();
-      magnify(100);
+      magnify(reviewZoom());
       (bar.querySelector('.fs-full') || bar.querySelector('.fs-learn')).focus({preventScroll: true});
     }
     dialog.addEventListener('close', restore);
@@ -551,7 +695,7 @@
           dialog.append(app);
           dialog.showModal();
           toolbar();
-          magnify(100);
+          magnify(reviewZoom());
           bar.querySelector('.fs-full').focus();
           break;
         case 'image': case 'learn': case 'test':
@@ -564,12 +708,20 @@
         case 'plus': magnify(zoom + 50); break;
         case 'minus': magnify(zoom - 50); break;
         case 'fit': magnify(100); break;
-        case 'label': case 'key':
-          active = active === i ? null : i;
-          if (b.dataset.action === 'key' && !dialog.open) app.scrollIntoView({block: 'start'});
-          highlight(active);
+        case 'back': case 'forward': {
+          const items = reviewItems();
+          const index = items.indexOf(active);
+          const step = b.dataset.action === 'forward' ? 1 : -1;
+          const next = index < 0 ? (step > 0 ? 0 : items.length-1) : (index + step + items.length) % items.length;
+          inspect(items[next]);
+          break;
+        }
+        case 'label':
+          inspect(active === i ? null : i);
           break;
         case 'slot':
+          if (graded) return inspect(active === i ? null : i);
+          lastPlaced = null;
           if (sequential) return focusSlot(i);
           if (picked != null && answers[i] === picked) { picked = null; refresh(); return; }
           if (picked != null) return place(i, picked);
@@ -578,11 +730,13 @@
           refresh();
           break;
         case 'chip':
+          lastPlaced = null;
           if (target != null) return place(target, i);
           picked = picked === i ? null : i;
           refresh();
           break;
         case 'remove':
+          lastPlaced = null;
           answers[answers.indexOf(picked)] = null;
           picked = target = null;
           refresh();
@@ -596,7 +750,6 @@
           break;
         }
         case 'retry':
-          if (solved) answers = previous;
           indices.forEach(j => { if (correct(j)) locked.add(j); else answers[j] = null; });
           graded = solved = false;
           history.length = 0;
@@ -604,9 +757,7 @@
           break;
         case 'solve':
           picked = target = null;
-          previous = answers;
-          answers = [...indices];
-          solved = graded = true;
+          solved = !solved;
           show('test');
           if (!dialog.open) app.scrollIntoView({block:'start'});
           break;
@@ -620,7 +771,7 @@
     app.style.setProperty('--ratio', width / height);
     app.append(bar, viewport, panel);
     viewport.append(board);
-    board.append(img, art, overlay);
+    board.append(img, art, overlay, note);
     img.width = width;
     img.height = height;
     img.draggable = false;

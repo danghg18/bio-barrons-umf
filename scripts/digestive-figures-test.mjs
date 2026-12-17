@@ -165,8 +165,10 @@ async function exercise(browser, url, viewport) {
       }
       await action('full').click();
       await checkWidth(enlarged, name + ' full test');
+      assert.equal(await enlarged.locator('.fs-guides g, .fs-line:not(.fs-guides)').count(),count,name + ' guide for each number');
       if (mobile) {
         await enlarged.locator('.fs-chip[data-i="0"]').tap();
+        assert.ok(await enlarged.locator('.fs-board .fs-note').isVisible(), name + ' selected answer on diagram');
         assert.equal(await enlarged.locator('.fs-slot[data-i="1"]').getAttribute('aria-pressed'), 'true');
         await enlarged.locator('.fs-undo').tap();
       }
@@ -193,7 +195,36 @@ async function exercise(browser, url, viewport) {
         return slots.some((a,i) => slots.slice(i+1).some(b => Math.hypot(a.x-b.x,a.y-b.y) < a.width-1));
       });
       assert.equal(overlap, false, name + ' overlapping buttons');
-      if (index === 2) {
+      const collisions = await app.evaluate(el => {
+        const slots = [...el.querySelectorAll('.fs-slot')].map(b => b.getBoundingClientRect());
+        const hits = [];
+        el.querySelectorAll('.fs-guides g').forEach((group,i) => {
+          for (const line of group.querySelectorAll('polyline')) {
+            const points = Array.from(line.points, p => p.matrixTransform(line.getScreenCTM()));
+            for (let k=1; k<points.length; k++) {
+              const {x,y} = points[k-1], dx = points[k].x-x, dy = points[k].y-y;
+              slots.forEach((rect,j) => {
+                if (i===j) return;
+                const u = rect.x + rect.width/2 - x, v = rect.y + rect.height/2 - y;
+                const f = Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy || 1)));
+                if (Math.hypot(u-dx*f,v-dy*f) < rect.width/2) hits.push([i+1,j+1]);
+              });
+            }
+          }
+        });
+        return hits;
+      });
+      assert.deepEqual(collisions, [], name + ' guide passes under a different number');
+      if (index !== 2) {
+        await app.evaluate(el => {
+          const slots = [...el.querySelectorAll('.fs-slot')];
+          const chips = [...el.querySelectorAll('.fs-chip')].sort((a,b) => a.dataset.i - b.dataset.i);
+          slots.forEach((slot,i) => {
+            if (!el.classList.contains('fs-sequential')) slot.click();
+            chips[i === 0 ? 1 : i === 1 ? 0 : i].click();
+          });
+        });
+      } else {
         if (mobile) {
           await slot(2).tap();
           await active(2);
@@ -214,21 +245,30 @@ async function exercise(browser, url, viewport) {
           await chip(j === 1 ? 0 : j).click();
           if (!mobile) await slot(j).click();
         }
-        assert.equal(await app.locator('.fs-slot[data-state="wrong"]').count(), 2);
-        await action('solve').click();
-        assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
-        await action('retry').click();
-        assert.equal(await app.locator('.fs-slot:enabled').count(), 2);
-        if (mobile) {
-          await active(0);
-          await chip(0).tap();
-          await active(1);
-          await chip(1).tap();
-          assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
-        }
-        await action('reset').click();
-        if (mobile) await page.locator('.fs-sheet .fs-restart').tap();
       }
+      assert.equal(await app.locator('.fs-slot[data-state="wrong"]').count(), 2);
+      assert.equal(await img.isVisible(), true, name + ' annotated original on grading');
+      assert.equal(await app.locator('.fs-keys:visible,.fs-bank:visible').count(),0);
+      const terms = await page.evaluate(id => BBDigestiveFigures[id].labels.slice(0,2).map(row => row[0]),index+1);
+      assert.equal(await app.locator('.fs-note:visible .fs-term').innerText(),terms[0]);
+      assert.ok((await app.locator('.fs-miss').innerText()).includes(terms[1]));
+      await action('forward').click();
+      assert.equal(await app.locator('.fs-note:visible .fs-term').innerText(),terms[1]);
+      await action('solve').click();
+      assert.equal(await img.isVisible(), true);
+      assert.equal(await app.locator('.fs-overlay').isVisible(), false);
+      assert.equal(await app.locator('.fs-slot[data-state="wrong"]').count(), 2, 'Solution preserves wrong answers');
+      await action('retry').click();
+      assert.equal(await app.locator('.fs-slot:enabled').count(), 2);
+      if (mobile) {
+        await active(0);
+        await chip(0).tap();
+        await active(1);
+        await chip(1).tap();
+        assert.equal(await app.locator('.fs-slot[data-state="right"]').count(), count);
+      }
+      await action('reset').click();
+      if (mobile) await page.locator('.fs-sheet .fs-restart').tap();
       // Chips shuffle and the app can rerender both controls after each selection.
       for (let i = 0; i < count; i++) {
         if (mobile) await active(i);
