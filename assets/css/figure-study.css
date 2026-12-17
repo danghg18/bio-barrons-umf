@@ -206,7 +206,17 @@ dialog.fs-dialog {
 .fs-sequential .fs-line[data-lit=yes] .fs-leader::after {width:9px;height:9px;right:-4.5px;box-shadow:0 0 0 1.5px white}
 .fs-app.fs-sequential.fs-columns[data-mode=test] .fs-viewport {height:clamp(350px,51dvh,600px)}
 .fs-dialog .fs-app.fs-sequential.fs-columns[data-mode=test] .fs-viewport {height:clamp(290px,calc(100dvh - 345px),780px)}
-.fs-dialog .fs-sequential :is(.fs-bank,.fs-keys) {max-height:175px}
+@media (orientation:portrait), (max-width:659px) {
+  .fs-dialog .fs-app.fs-sequential {height:100%}
+  .fs-dialog .fs-sequential .fs-panel {
+    display:flex;flex-direction:column;flex:1;min-height:0;
+    padding-bottom:max(8px,env(safe-area-inset-bottom))
+  }
+  .fs-dialog .fs-sequential :is(.fs-actions,.fs-prompt) {flex:none}
+  .fs-dialog .fs-sequential :is(.fs-bank,.fs-keys) {
+    max-height:none;min-height:0;align-content:start
+  }
+}
 @media (max-width:599px) {
   .fig .fs-app.fs-sequential {width:calc(100% + 28px);margin-inline:-14px;scroll-margin-top:68px}
 }

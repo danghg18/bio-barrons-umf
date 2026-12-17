@@ -155,6 +155,10 @@
     // Single drawings use the two margins of the demo. Multi-panel figures retain their printed leaders.
     function layout() {
       if (mode === 'image' || !viewport.clientWidth) return;
+      if (mode === 'test' && solved) {
+        refresh();
+        return;
+      }
       compact = sequential || app.clientWidth < 700;
       app.classList.toggle('fs-compact', compact);
       // Raster labels must be absent before scaling, including at fractional zoom.
@@ -292,7 +296,7 @@
         key.hidden = !assigned;
         key.style.order = sequential && state === 'wrong' ? '-1' : '';
       }
-      keys.hidden = (columns && !compact) || (!graded && filled < count);
+      keys.hidden = solved || (columns && !compact) || (!graded && filled < count);
       reading.textContent = picked != null ? name(picked) : target != null ? number(target) + ' · …' : '';
       if (solved) score.textContent = 'Rezolvare';
       else if (!graded) score.textContent = filled + ' / ' + count;
@@ -341,8 +345,14 @@
       const availableHeight = board.clientHeight;
       for (const i of indices) {
         const [, x, y, w, h] = labels[i];
-        const cx = (x + w / 2) * scale;
-        const cy = (y + h / 2) * scale;
+        const anchor = BBDigestiveFigures[id].anchors?.[i];
+        let cx = (x + w / 2) * scale;
+        let cy = (y + h / 2) * scale;
+        if (anchor) {
+          const direction = Math.sign(anchor[0] - labels[i][5]);
+          cx = anchor[0] * scale + direction * radius;
+          cy = anchor[1] * scale;
+        }
         // Keep the marker above the tissue contour even on narrow screens.
         const limit = BBDigestiveFigures[id].slotBottom?.[i];
         const bottom = limit ? limit * scale : availableHeight;
@@ -367,7 +377,19 @@
         }
         placed.push(location || [cx, cy]);
       }
-      placed.forEach(([x, y], i) => position(markers[i], x / scale, y / scale));
+      placed.forEach(([x, y], i) => {
+        position(markers[i], x / scale, y / scale);
+        const anchor = BBDigestiveFigures[id].anchors?.[i];
+        if (!anchor) return;
+        const dx = anchor[0] * scale - x, dy = anchor[1] * scale - y;
+        const line = el('span', 'line');
+        Object.assign(line.style, {
+          left:x+'px', top:(y-.5)+'px', width:(Math.hypot(dx,dy)+.5)+'px',
+          height:'1px', background:'#182334', transformOrigin:'left center',
+          transform:'rotate('+Math.atan2(dy,dx)+'rad)'
+        });
+        overlay.prepend(line);
+      });
     }
     new ResizeObserver(layout).observe(viewport);
 
@@ -482,6 +504,12 @@
       app.classList.toggle('fs-columns', !art.hidden);
       art.classList.remove('fs-dim');
       overlay.replaceChildren();
+      overlay.hidden = mode === 'test' && solved;
+      if (overlay.hidden) {
+        app.classList.remove('fs-columns');
+        art.hidden = true;
+        img.hidden = false;
+      }
       zoom = 100;
       toolbar();
       if (mode === 'learn') learn();
@@ -572,16 +600,15 @@
           indices.forEach(j => { if (correct(j)) locked.add(j); else answers[j] = null; });
           graded = solved = false;
           history.length = 0;
-          if (sequential) return focusSlot(nextEmpty(-1));
-          refresh();
+          show('test');
           break;
         case 'solve':
           picked = target = null;
           previous = answers;
           answers = [...indices];
           solved = graded = true;
-          refresh();
-          keys.scrollTop = 0;
+          show('test');
+          if (!dialog.open) app.scrollIntoView({block:'start'});
           break;
         case 'reset':
           if (sequential) openSheet(true);
