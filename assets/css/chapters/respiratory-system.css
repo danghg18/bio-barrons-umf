@@ -1,0 +1,6 @@
+/* Fit the two gas exchange diagrams above the controls in the lesson view. */
+@media screen {
+  :is([data-source-figure="17.8"], [data-source-figure="17.9"]) > .fs-app[data-mode="image"] .fs-viewport {
+    max-width: min(100%, calc(min(64dvh, 100dvh - 160px, 660px) * var(--ratio)));
+  }
+}
