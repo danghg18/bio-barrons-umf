@@ -1,4 +1,4 @@
-/* global BBDigestiveFigures */
+/* global BBDigestiveFigures, BBRespiratoryFigures */
 (() => {
   'use strict';
   const touchLayout = matchMedia('(pointer: coarse), (any-pointer: coarse) and (max-width: 1024px)');
@@ -29,9 +29,8 @@
     return b;
   }
 
-  function setup(fig, {width, height, labels}) {
-    const id = Number(fig.dataset.atlas);
-    const frame = BBDigestiveFigures[id];
+  function setup(fig, frame) {
+    const {width, height, labels} = frame;
     const img = fig.querySelector('img');
     const original = img.cloneNode();
     const app = el('div', 'app');
@@ -41,7 +40,7 @@
     const overlay = el('div', 'overlay');
     const panel = el('div', 'panel');
     const dialog = el('dialog', 'dialog');
-    const title = 'Figura 18.' + id + '.';
+    const title = 'Figura ' + fig.dataset.sourceFigure + '.';
     const caption = fig.querySelector('figcaption');
     if (caption.firstChild.textContent.startsWith(title)) {
       caption.firstChild.splitText(title.length);
@@ -50,6 +49,9 @@
     const art = el('div', 'art');
     const columns = Boolean(fig.dataset.studySrc);
     const testSrc = fig.dataset.testSrc;
+    const formula = testSrc && !frame.anchors;
+    const parts = columns && /\.svg(?:\?|$)/i.test(fig.dataset.studySrc);
+    app.classList.toggle('fs-fields', Boolean(frame.fields));
     const note = el('div', 'note');
     note.hidden = true;
     note.setAttribute('role','status');
@@ -174,10 +176,13 @@
       note.hidden = i == null;
       if (result) {
         overlay.querySelectorAll('.fs-ring').forEach(r => r.remove());
-        if (i != null && id !== 6) {
-          const ring = el('span','ring');
-          position(ring,labels[i][5],labels[i][6]);
-          overlay.append(ring);
+        if (i != null && !formula && !frame.fields) {
+          const branches = frame.anchors ? labels[i][8] || [] : [];
+          for (const [x,y] of [labels[i].slice(5,7), ...branches]) {
+            const ring = el('span','ring');
+            position(ring,x,y);
+            overlay.append(ring);
+          }
         }
       }
       if (note.hidden) return;
@@ -260,7 +265,7 @@
         b.setAttribute('aria-pressed', i === j);
         if (links[j]) links[j].dataset.lit = i == null ? '' : i === j ? 'yes' : 'no';
       });
-      if (id === 10) {
+      if (parts) {
         const part = i == null ? '' : '#part' + i;
         art.style.backgroundImage = 'url("' + fig.dataset.studySrc + part + '")';
       } else {
@@ -519,9 +524,12 @@
           line.setAttribute('class', cls);
           group.append(line);
         };
-        path([[cx,cy],anchor], 'fs-extension');
-        for (const route of frame.routes?.[i] || [[[tx,ty]]]) {
-          path([anchor,...route], 'fs-trace');
+        // A shared label can have two independent printed leaders.
+        const starts = frame.branchAnchors?.[i];
+        for (const start of starts || [anchor]) path([[cx,cy],start], 'fs-extension');
+        const routes = frame.routes?.[i] || [[[tx,ty]]];
+        for (const [j, route] of routes.entries()) {
+          path([starts?.[j] || anchor,...route], 'fs-trace');
         }
       });
     }
@@ -575,7 +583,7 @@
       chips = [];
       for (const j of order) {
         const chip = button('chip', name(j));
-
+        if (frame.fields && /\S{17}/u.test(name(j))) chip.classList.add('fs-long');
         chip.dataset.i = j;
         chip.addEventListener('dragstart', e => {
           e.dataTransfer.setData('text/plain', name(j));
@@ -614,7 +622,7 @@
         score.after(progress, undo);
         prompt = el('div', 'prompt');
         prompt.setAttribute('aria-live', 'polite');
-        prompt.append(el('span', 'num'), el('strong', 'question', id === 6 ? 'Alege denumirea' : 'Ce structură este?'), button('withdraw', 'Retrage'));
+        prompt.append(el('span', 'num'), el('strong', 'question', frame.prompt || (formula ? 'Alege denumirea' : 'Ce structură este?')), button('withdraw', 'Retrage'));
         panel.append(prompt);
       }
       makeStepper();
@@ -787,5 +795,13 @@
     img.srcset = fig.dataset.src;
     show('image');
   }
-  document.querySelectorAll('figure[data-atlas]').forEach(fig => setup(fig, BBDigestiveFigures[fig.dataset.atlas]));
+  // Classic scripts expose lexical bindings. A lesson loads only its own data.
+  const registries = new Map();
+  if (typeof BBRespiratoryFigures !== 'undefined') registries.set('17', BBRespiratoryFigures);
+  if (typeof BBDigestiveFigures !== 'undefined') registries.set('18', BBDigestiveFigures);
+  document.querySelectorAll('figure[data-atlas][data-source-figure]').forEach(fig => {
+    const [chapter, number] = fig.dataset.sourceFigure.split('.');
+    const frame = registries.get(chapter)?.[number];
+    if (frame && number === fig.dataset.atlas) setup(fig, frame);
+  });
 })();

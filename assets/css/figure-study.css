@@ -221,6 +221,7 @@ dialog.fs-dialog {
 @container (max-width:599px) {
   .fs-sequential .fs-bank {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:148px}
   .fs-sequential .fs-bank .fs-chip {padding:5px 4px;line-height:1.16;font-size:13.5px}
+  .fs-sequential .fs-bank .fs-long {grid-column:1/-1}
   .fs-sequential .fs-actions .fs-retry {padding:7px 9px}
 }
 @media (orientation:landscape) and (min-width:660px) {
@@ -340,3 +341,7 @@ dialog.fs-sheet {
 /* Space for numbered endpoints close to the paper edge. */
 .fs-app.fs-printed .fs-viewport {box-sizing:content-box;padding-block:min(2.6cqw,20px)}
 .fs-app.fs-printed .fs-board,.fs-app.fs-printed .fs-guides {overflow:visible}
+/* Keep numbers inside the missing line of a flowchart, clear of the printed cues. */
+.fs-app.fs-fields.fs-printed .fs-overlay :is(.fs-label,.fs-slot) {
+  width:clamp(12px,3cqw,26px);font-size:clamp(10px,2.4cqw,14px)
+}
