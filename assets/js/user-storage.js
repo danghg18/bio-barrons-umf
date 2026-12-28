@@ -9,6 +9,7 @@
   const auxiliary = index.map(q => q.storageKey + '.attempts.v1');
   const prefix = 'bb.user-cache.v1:';
   const recordPrefix = 'bb.user-record.v1:';
+  const simulationPrefix = 'bb.simulation.v1:';
   const ackPrefix = 'bb.user-ack.v1:';
   const ownerKey = 'bb.cache-owner.v1';
   const memory = new Map();
@@ -60,10 +61,52 @@
     const sync = id === 'guest' ? {} : {writer, ...(base !== undefined ? {base:clone(base)} : {})};
     // Hydration is not a new edit. Retain the original writer when payload,
     // outbox revision and merge base are unchanged, including across tabs.
-    const previous = parse(read(recordName(key,id)),null);
-    if (!unpersisted.has(recordName(key,id)) && previous && equal(previous.value,value) && previous.revision === (pending || null) &&
+    const name = recordName(key,id);
+    const previous = parse(read(name),null);
+    if (!unpersisted.has(name) && previous && equal(previous.value,value) && previous.revision === (pending || null) &&
         equal(previous.base,sync.base)) return;
-    write(recordName(key, id), JSON.stringify({value:clone(value), revision:pending || null, ...sync}));
+    const raw = JSON.stringify({value:clone(value), revision:pending || null, ...sync});
+    write(name,raw);
+    if (!key.startsWith(simulationPrefix)) return;
+    // Keep a failed edit and its outbox revision together across same-tab
+    // navigation. Do not copy the whole cloud history into sessionStorage.
+    try {
+      const tab = window.sessionStorage;
+      if (!unpersisted.has(name)) tab.removeItem(name);
+      else if (id === 'guest' || pending || tab.getItem(name) !== null) tab.setItem(name,raw);
+    } catch (_) { /* The in-memory copy is still available for export. */ }
+  }
+  function recordLocation(key) {
+    const name = recordName(key);
+    if (!unpersisted.has(name)) return 'local';
+    try {
+      if (memory.has(name) && window.sessionStorage.getItem(name) === memory.get(name)) return 'tab';
+    } catch (_) { /* No readable handoff to the next page. */ }
+    return 'memory';
+  }
+  function restoreSimulations() {
+    if (!personal) return;
+    const start = recordName(simulationPrefix);
+    let names;
+    try { names = Object.keys(window.sessionStorage).filter(name => name.startsWith(start)); }
+    catch (_) { return; }
+    for (const name of names) {
+      let draft;
+      try { draft = parse(window.sessionStorage.getItem(name),null); } catch (_) { continue; }
+      const run = draft?.value;
+      if (run?.version !== 1 || run.owner !== owner || typeof run.id !== 'string') continue;
+      const key = simulationPrefix + run.id;
+      if (name !== recordName(key)) continue;
+      const saved = record(key);
+      if (saved.value && (saved.value.version !== 1 || saved.value.owner !== owner)) continue;
+      // Another tab may already have submitted or deleted this test.
+      const merged = personal.merge(key,run,saved.value);
+      if (equal(merged,saved.value) && !unpersisted.has(name)) {
+        try { window.sessionStorage.removeItem(name); } catch (_) {}
+        continue;
+      }
+      putRecord(key,merged,draft.revision);
+    }
   }
   function pendingRevision(key, saved, id = owner) {
     return saved.revision && read(ackName(key, id)) !== saved.revision ? saved.revision : null;
@@ -116,6 +159,7 @@
   const previousOwner = read(ownerKey);
   if (!previousOwner || previousOwner === 'guest') {
     [...keys, ...auxiliary].forEach(key => putRecord(key, parse(read(key), null), null));
+    restoreSimulations();
   }
   // Page boot must not change another authenticated tab's identity or mirrors.
   if (!previousOwner) write(ownerKey, owner);
@@ -168,7 +212,7 @@
           if (saved == null) return;
           if (personalKey(key)) {
             if (!importableGuestRecord(key,saved,guestValues)) return;
-            const imported = key.startsWith('bb.simulation.v1:') ? {...saved, owner:id} : saved;
+            const imported = key.startsWith(simulationPrefix) ? {...saved, owner:id} : saved;
             putRecord(key, personal.merge(key, record(key,id).value, imported), revision(), id);
           } else if (keys.includes(key) && record(key, id).value == null) putRecord(key, saved, null, id);
         });
@@ -180,6 +224,7 @@
     }
     owner = id;
     write(ownerKey, owner);
+    restoreSimulations();
     mirrors();
     dropOtherMemory();
     announce('bb:cache-owner-change', {owner});
@@ -197,7 +242,7 @@
     if (read(ownerKey) !== owner) return false;
     const all = new Set([...recordKeys(), ...Object.keys(remote)]);
     all.forEach(key => {
-      if (skip.has(key) || auxiliary.includes(key) || (!personalKey(key) && key.startsWith('bb.simulation.v1:'))) return;
+      if (skip.has(key) || auxiliary.includes(key) || (!personalKey(key) && key.startsWith(simulationPrefix))) return;
       const incoming = remote[key];
       const saved = record(key);
       const local = saved.value;
@@ -207,7 +252,7 @@
         if (key.startsWith('bb.analytics.v1:attempt:') && local != null && incoming != null && personal.stable(local) !== personal.stable(incoming)) backup(key,local,'immutable-attempt-conflict');
         const merged = personal.merge(key, local, incoming);
         if (merged == null) return;
-        if (local != null && incoming != null && JSON.stringify(local) !== JSON.stringify(incoming) && key.startsWith('bb.simulation.v1:')) backup(key, local, 'device-before-merge');
+        if (local != null && incoming != null && key.startsWith(simulationPrefix) && !equal(local,incoming)) backup(key, local, 'device-before-merge');
         const needsWrite = incoming == null || personal.stable(merged) !== personal.stable(incoming);
         putRecord(key, merged, needsWrite ? (pendingRevision(key,saved) || revision()) : null);
         return;
@@ -321,6 +366,7 @@
         const verified = window.BBAuth?.getState().user?.id;
         owner = verified && verified === latestOwner ? verified : 'guest';
         dropOtherMemory();
+        if (owner === latestOwner) restoreSimulations();
         announce('bb:cache-owner-change', {owner});
         announce('bb:cache-change', {reason:'identity'});
       }
@@ -340,7 +386,7 @@
     }
   });
   window.BBUserStorage = {
-    get, set, activate, hydrate, acknowledge, entries, canClaimGuestRecords, claimGuestRecords, acceptPersonal, acceptState,
+    get, set, activate, hydrate, acknowledge, entries, canClaimGuestRecords, claimGuestRecords, acceptPersonal, acceptState, recordLocation,
     owner: () => owner,
     snapshot: () => clone(vault()),
     pending: key => pendingRevision(key,record(key)),

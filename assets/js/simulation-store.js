@@ -14,14 +14,29 @@
     return valid(run) && run.owner === storage.owner() ? run : null;
   }
   function list() {
-    return Object.entries(storage.snapshot().values).filter(([key,run]) => key.startsWith(prefix) && valid(run) && run.owner === storage.owner())
+    return storage.entries(prefix).filter(([,run]) => valid(run) && run.owner === storage.owner())
       .map(([,run])=>run).sort((a,b)=>b.startedAt-a.startedAt || a.id.localeCompare(b.id));
+  }
+  function locationOf(id) {
+    const key = prefix + id, where = storage.recordLocation(key);
+    // Synced history can be fetched again even when its local cache did not fit.
+    if (where === 'memory' && storage.owner() !== 'guest' && !storage.pending(key)) return 'cloud';
+    return where;
   }
   function lock(id, owner, operation) {
     if (!navigator.locks) return Promise.reject(new Error('Browserul nu permite salvarea sigură între file. Deschide testul într-un browser actualizat.'));
-    return navigator.locks.request(prefix + owner + ':' + id, () => {
+    // A queued writer can run before Chrome has delivered the first tab's
+    // localStorage change. Reject overlapping edits instead of reading stale data.
+    return navigator.locks.request(prefix + owner + ':' + id, {ifAvailable:true}, async acquired => {
+      if (!acquired) throw new Error('Testul se salvează în altă filă. Verifică răspunsurile și repetă ultima modificare.');
       if (owner !== storage.owner()) throw new Error('S-a schimbat contul. Deschide din nou simularea.');
-      return operation();
+      const saved = operation();
+      // Chrome delivers storage notifications to other renderers asynchronously.
+      // Keep the lock briefly after writing to narrow that window. The revision
+      // check still rejects editors that started from an older snapshot.
+      await new Promise(resolve => setTimeout(resolve,10));
+      if (owner !== storage.owner()) throw new Error('S-a schimbat contul. Deschide din nou simularea.');
+      return saved;
     });
   }
   function save(run) {
@@ -64,5 +79,5 @@
       save({version:1,id,owner,deleted:true});
     });
   }
-  window.BBSimulationStore = {get,list,create,update,remove};
+  window.BBSimulationStore = {get,list,create,update,remove,locationOf};
 }());

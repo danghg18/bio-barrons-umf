@@ -4,7 +4,9 @@ import http from 'node:http';
 import {extname,resolve,sep} from 'node:path';
 import {chromium} from 'playwright';
 const root=resolve(import.meta.dirname,'..'),prefix='/bio-barrons-umf/';
-const oldAssets=['assets/js/quiz-index.js?v=20260925-endocrin1','assets/js/user-storage.js?v=20260911-accounts1'];
+const retired=['assets/js/quiz-index.js?v=20260925-endocrin1','assets/js/user-storage.js?v=20260911-accounts1'];
+const oldAssets=[...retired,'assets/js/user-storage.js?v=20260930-personal1','assets/js/simulation-store.js?v=20260930-personal1',
+ 'assets/js/simulation-builder.js?v=20260930-personal1','assets/js/simulation-player.js?v=20260930-personal1','assets/js/simulation-player.js?v=inline-source1'];
 const cacheName='biologie-atlas-simulation-upgrade-old';let released=false;
 const server=http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,'http://local'),relative=url.pathname.slice(prefix.length),file=resolve(root,relative);
@@ -21,7 +23,8 @@ const browser=await chromium.launch();
 try{
  for(const file of (await readdir(root)).filter(file=>file.endsWith('.html'))){
   const html=await readFile(resolve(root,file),'utf8');
-  for(const old of oldAssets)assert.ok(!html.includes(old),`${file} retains an incompatible cached asset`);
+  const incompatible=['testare.html','simulare.html'].includes(file)?oldAssets:retired;
+  for(const old of incompatible)assert.ok(!html.includes(old),`${file} retains an incompatible cached asset`);
  }
  const context=await browser.newContext(),page=await context.newPage();
  await page.goto(base+'simulation-upgrade.html');await page.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);

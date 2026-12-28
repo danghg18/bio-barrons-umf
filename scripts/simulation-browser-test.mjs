@@ -74,6 +74,73 @@ try{
  assert.deepEqual(errors,[]);
  console.log('Simulation browser: configuration, generation, navigation, resume, submission and review passed.');
  await context.close();
+ // A previous storage failure does not tell us whether this particular run was saved.
+ const fresh=await browser.newContext({serviceWorkers:'block'}),builder=await fresh.newPage();
+ await builder.goto(base+'testare.html');
+ await builder.evaluate(async()=>{
+   await BBAuth.ready;
+   BBUserStorage.authStorage.setItem('test.oversized','x'.repeat(6*1024*1024));
+ });
+ assert.equal(await builder.evaluate(()=>BBUserStorage.canPersist()),false);
+ await builder.locator('#sim-select-all').click();await builder.locator('#sim-start').click();
+ await builder.waitForSelector('.sim-question');
+ assert.equal(await builder.locator('#sim-storage-error').isVisible(),false);
+ assert.equal(await builder.evaluate(()=>BBSimulationStore.locationOf(BBSimulationStore.list()[0].id)),'local');
+ await fresh.close();
+
+ // Fill only this disposable context's localStorage. Session storage must
+ // bridge both pages without changing the sampled questions or the clock.
+ const full=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true}),tab=await full.newPage();
+ await tab.goto(base+'testare.html');
+ await tab.evaluate(async()=>{
+   await BBAuth.ready;
+   let block='x'.repeat(1024*1024);
+   for(let i=0;block.length>1;){
+     try{localStorage.setItem('test.quota.'+i++,block);}
+     catch(error){if(error.name!=='QuotaExceededError')throw error;block=block.slice(block.length/2);}
+   }
+ });
+ await tab.locator('#sim-select-all').click();await tab.locator('#sim-timed').check();await tab.locator('#sim-start').click();
+ await tab.waitForSelector('.sim-question');
+ assert.match(await tab.locator('#sim-storage-error').innerText(),/această filă/);
+ const firstDraft=await tab.evaluate(()=>BBSimulationStore.list()[0]);
+ assert.ok(firstDraft.deadline);
+ await tab.locator('.sim-question input').first().check();
+ await tab.waitForFunction(()=>BBSimulationStore.list()[0].answers[0].length===1);
+ await tab.reload();await tab.waitForSelector('.sim-question');
+ assert.ok(await tab.locator('.sim-question input').first().isChecked());
+ const resumed=await tab.evaluate(()=>BBSimulationStore.list()[0]);
+ assert.deepEqual(resumed.questions,firstDraft.questions);assert.equal(resumed.deadline,firstDraft.deadline);
+ await tab.locator('#sim-submit').click();await tab.locator('#sim-confirm-submit').click();
+ await tab.waitForSelector('#sim-result:not([hidden])');
+ await tab.locator('#sim-repeat').click();await tab.waitForURL(url=>url.searchParams.get('test')!==firstDraft.id);
+ await tab.waitForSelector('.sim-question');assert.ok(await tab.locator('#sim-storage-error').isVisible());
+ await tab.evaluate(()=>localStorage.removeItem('test.quota.0'));
+ await tab.reload();await tab.waitForSelector('.sim-question');
+ assert.equal(await tab.locator('#sim-storage-error').isVisible(),false);
+ assert.equal(await tab.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.includes('bb.simulation.')).length),0);
+ const other=await full.newPage();await other.goto(base+'simulare.html?test='+firstDraft.id);
+ await other.waitForSelector('#sim-result:not([hidden])');
+ assert.deepEqual(await other.evaluate(id=>BBSimulationStore.get(id).answers,firstDraft.id),resumed.answers);
+ await full.close();
+
+ const denied=await browser.newContext({serviceWorkers:'block'}),blocked=await denied.newPage();
+ await blocked.goto(base+'testare.html');
+ await blocked.evaluate(()=>{
+   const original=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(k,v){
+     if(k.includes('bb.simulation.v1'))throw new DOMException('Denied','SecurityError');
+     return original.call(this,k,v);
+   };
+ });
+ await blocked.locator('#sim-select-all').click();await blocked.locator('#sim-start').click();
+ await blocked.waitForSelector('#sim-builder-error:not([hidden])');
+ assert.match(await blocked.locator('#sim-builder-error').innerText(),/nici temporar/);
+ assert.equal(await blocked.locator('.sim-history-row').count(),0);
+ const saving=blocked.waitForEvent('download');await blocked.locator('#sim-builder-export').click();
+ assert.equal(JSON.parse(await readFile(await (await saving).path(),'utf8')).questions.length,35);
+ await denied.close();
+ console.log('Simulation browser: independent writes, full local storage, tab recovery, retry and blocked storage export passed.');
  const offline=await browser.newContext(),p=await offline.newPage();
  await p.goto(base+'testare.html');await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await p.getByRole('button',{name:'Selectează toate',exact:true}).click();

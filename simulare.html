@@ -51,7 +51,7 @@
 <main class="sim-page" id="main-content" tabindex="-1">
   <div class="sim-page-heading"><a href="testare.html#simulation-builder">← Înapoi la Testare</a><h1>Simulare de biologie</h1><p id="sim-subtitle">Se încarcă testul…</p></div>
   <div class="sim-notice" id="sim-error" role="alert" hidden></div>
-  <div class="sim-notice" id="sim-storage-error" role="status" hidden>Ultimele modificări nu au putut fi salvate permanent. Păstrează pagina deschisă și exportă testul înainte de a ieși. <button type="button" id="sim-export" class="sim-link-button">Exportă testul</button></div>
+  <div class="sim-notice" id="sim-storage-error" role="status" hidden><span id="sim-storage-message"></span> <button type="button" id="sim-export" class="sim-link-button">Exportă testul</button></div>
   <section id="sim-result" class="sim-panel sim-result" aria-labelledby="sim-result-title" tabindex="-1" hidden></section>
   <div id="sim-workspace" class="sim-workspace" hidden>
     <aside class="sim-sidebar" aria-label="Navigarea testului"><div class="sim-toolbar"><strong id="sim-progress"></strong><span id="sim-timer"></span></div><nav class="sim-map" aria-label="Întrebările simulării" id="sim-map"></nav><div class="sim-map-legend">Verde: completată · Contur: întrebarea curentă</div><button class="sim-primary" type="button" id="sim-submit">Predă testul</button></aside>
@@ -65,7 +65,7 @@
 <script src="assets/js/quiz-index.js?v=20261009-asociative1"></script>
 <script src="assets/js/analytics-sync.js?v=20260930-personal1"></script>
 <script src="assets/js/personal-records.js?v=20260930-personal1"></script>
-<script src="assets/js/user-storage.js?v=20260930-personal1"></script>
+<script src="assets/js/user-storage.js?v=20261228-simulation1"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/vendor/supabase.js"></script>
 <script src="assets/js/supabase-client.js"></script>
@@ -75,10 +75,10 @@
 <script src="assets/js/site-redesign.js"></script>
 <script src="assets/js/account-ui.js?v=20260930-personal1"></script>
 <script src="assets/js/simulation-core.js?v=20260930-personal1"></script>
-<script src="assets/js/simulation-store.js?v=20260930-personal1"></script>
+<script src="assets/js/simulation-store.js?v=20261228-simulation1"></script>
 <script src="assets/js/simulation-ui.js?v=20260926-local2"></script>
 <script src="assets/js/answer-explanation.js?v=inline-source1"></script>
-<script src="assets/js/simulation-player.js?v=inline-source1"></script>
+<script src="assets/js/simulation-player.js?v=20261228-simulation1"></script>
 <script src="assets/js/offline.js"></script>
 <script src="assets/js/site-header.js?v=softly-main1" defer></script>
 <script src="nou/assets/vendor/gsap.min.js" defer></script>

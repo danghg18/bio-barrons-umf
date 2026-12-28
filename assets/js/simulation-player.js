@@ -5,7 +5,13 @@
   let run=null, owner=storage.owner(), epoch=0, nextRevision=0, queue=Promise.resolve(), finishing=false;
   let current=1, page=0;
   function message(text) {$('sim-error').textContent=text;$('sim-error').hidden=!text;}
-  function persistence() {$('sim-storage-error').hidden=!run || storage.canPersist();}
+  function persistence() {
+    const where=run && store.locationOf(run.id);
+    $('sim-storage-error').hidden=where!=='tab' && where!=='memory';
+    if(!$('sim-storage-error').hidden)$('sim-storage-message').textContent=where==='tab'
+      ? 'Salvarea permanentă în browser a eșuat. Poți continua în această filă. Exportă testul înainte să o închizi.'
+      : 'Ultimele modificări sunt doar în memorie. Exportă testul înainte să reîncarci sau să închizi pagina.';
+  }
   function setPosition() {
     const match=location.hash.match(/^#intrebarea-(\d+)$/), value=Number(match?.[1]);
     current=Number.isInteger(value) && value>=1 && value<=35?value:1;page=Math.floor((current-1)/10);
@@ -58,7 +64,7 @@
       try{
         const next=await ui.start(previous.allocation.map(item=>item.chapterNum),previous.minutes,null,owner);
         if(ticket!==epoch)return;
-        if(!storage.canPersist())throw new Error('Testul nou nu poate fi salvat permanent. Eliberează spațiu în browser și încearcă din nou.');
+        if(store.locationOf(next.id)==='memory')throw new Error('Browserul nu poate păstra testul nou nici temporar. Verifică spațiul disponibil și permisiunile de stocare ale site-ului.');
         location.href='simulare.html?test='+encodeURIComponent(next.id);
       }catch(error){if(ticket===epoch){message(error.message);button.disabled=false;}}
     });
@@ -131,7 +137,7 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   window.addEventListener('pageshow',()=>{if(run)refresh();});
-  window.addEventListener('beforeunload',event=>{if(run && !storage.canPersist()){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(run && store.locationOf(run.id)==='memory'){event.preventDefault();event.returnValue='';}});
   setInterval(tick,1000);
   if(window.BBAuth)window.BBAuth.ready.then(refresh);else refresh();
 }());
