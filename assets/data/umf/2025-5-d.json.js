@@ -602,7 +602,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "artera aortă - presiune sanguină 120/80 mm Hg",
-          "why": "Manualul dă ca reper arterial aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul."
+          "why": "Aorta este principala arteră sistemică. Manualul dă aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă în descrierea măsurării presiunii la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
         }
       ]
     },
@@ -735,7 +735,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "foliculii sunt localizați în corticala ovarului",
-          "why": "În figura 23.8, foliculii primari și cei în dezvoltare sunt desenați spre periferia ovarului. Baremul numește această zonă corticală. Sursa: Sistemul reproducător feminin — Figura 23.8."
+          "why": "Figura 23.2 identifică la periferia ovarului cortexul ovarian. În figura 23.8 se văd în această regiune foliculii primari și foliculii în dezvoltare. Cele două figuri susțin localizarea din varianta A. Sursa: Sistemul reproducător feminin — Figura 23.2, Figura 23.8."
         },
         {
           "letter": "B",
@@ -1084,7 +1084,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "presiunea medie pe care o exercită asupra pereților aortei este de 120/80 mmHg",
-          "why": "Manualul folosește 120/80 mmHg ca reper arterial. Sunt două valori, sistolică și diastolică. Aplicarea acestui reper aortei urmează baremul. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul."
+          "why": "Manualul folosește chiar termenul „medie” când prezintă reperul arterial 120/80 mmHg. Sunt două valori, sistolică și diastolică, descrise la măsurarea la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
         },
         {
           "letter": "D",

@@ -88,7 +88,7 @@
         {
           "letter": "A",
           "text": "bazinet care prin acumularea de urină stimulează peristaltismul musculaturii striate a ureterelor",
-          "why": "Urina avansează prin peristaltism. Pasajul despre uretere nu precizează tipul fibrelor, iar lecția despre mușchi descrie musculatură netedă în unele ducte. Atribuirea de fibre striate nu este susținută. Sursa: Sistemul urinar — Structuri anexe. Țesutul muscular."
+          "why": "Manualul confirmă că undele peristaltice ale ureterelor transportă urina în vezică. Nu precizează aici tipul fibrelor sau că acumularea urinei în bazinet declanșează undele. Mențiunea despre musculatura striată nu are susținere în pasajele consultate. Sursa: Sistemul urinar — Structuri anexe. Țesutul muscular."
         },
         {
           "letter": "B",
@@ -215,7 +215,7 @@
         {
           "letter": "D",
           "text": "venulele leagă venele de capilare",
-          "why": "Sângele trece din capilare în venule și apoi în vene. Baremul exclude varianta, deși legătura anatomică există. Ordinea termenilor este inversă față de sensul curgerii. Sursa: Sistemul cardiovascular — Tabelul 15.2, Arteriole, capilare și venule."
+          "why": "Tabelul arată că venulele leagă capilarele de vene. Sângele curge din capilare prin venule spre vene. D enumeră întâi venele, dar verbul „leagă” nu indică sensul fluxului. Excluderea din barem este discutabilă. Sursa: Sistemul cardiovascular — Tabelul 15.2, Arteriole, capilare și venule."
         },
         {
           "letter": "E",
@@ -371,7 +371,7 @@
         {
           "letter": "E",
           "text": "artera aortă - presiune sanguină 120/80 mm Hg",
-          "why": "Manualul dă ca reper arterial aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul."
+          "why": "Aorta este principala arteră sistemică. Manualul dă aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă în descrierea măsurării presiunii la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
         }
       ]
     },
@@ -1108,7 +1108,7 @@
         {
           "letter": "C",
           "text": "se găsesc atât în plasmă, cât și în ser",
-          "why": "Manualul descrie gamaglobulinele în plasmă și serul ca sursă de anticorpi, în acord cu baremul. Caseta care afirmă că serul nu conține proteine contrazice aceste pasaje. Sursa: Sângele — Plasma, Proteinele plasmatice."
+          "why": "Gamaglobulinele sunt anticorpi din plasmă. Manualul menționează anticorpii din ser, inclusiv anti-B la grupa A. Aceste pasaje susțin C și contrazic afirmația din casetă potrivit căreia serul nu conține proteine. Sursa: Sângele — Plasma, Proteinele plasmatice, Grupele sanguine."
         },
         {
           "letter": "D",

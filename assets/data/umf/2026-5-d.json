@@ -454,7 +454,7 @@
         {
           "letter": "E",
           "text": "glucagonul - determină hiperglicemie",
-          "why": "Glucagonul crește glicemia, favorizând eliberarea glucozei din ficat. Baremul folosește „hiperglicemie” pentru sensul acestei variații. Sursa: Sistemul endocrin — Pancreasul."
+          "why": "Glucagonul accelerează glicogenoliza în ficat, ceea ce crește glicemia. Lecția despre metabolism folosește explicit expresia „produc hiperglicemie” pentru glucagon și epinefrină. În starea postabsorbtivă, glucagonul participă la menținerea glicemiei. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei, Stări metabolice."
         }
       ]
     },
@@ -656,7 +656,7 @@
         {
           "letter": "A",
           "text": "depolarizarea este inițiată când potențialul de membrană la nivelul neuronului atinge valoarea de -55 mV",
-          "why": "La aproximativ −55 mV se deschid canalele de sodiu voltaj-dependente. Baremul acceptă această valoare pentru debutul fazei rapide, deși depolarizarea începe înainte de atingerea pragului. Sursa: Țesutul nervos — Impulsul nervos."
+          "why": "Manualul descrie depolarizarea inițială înaintea pragului de aproximativ −55 mV. La prag se deschid canalele de sodiu voltaj-dependente, iar intrarea sodiului se accelerează. A este în barem, dar „este inițiată” se potrivește numai fazei rapide. Sursa: Țesutul nervos — Impulsul nervos."
         },
         {
           "letter": "B",

@@ -1,7 +1,7 @@
 /* Browsing years does not start the clock. Each specialty has its own history. */
 (() => {
   'use strict';
-  const { $, $$, on, cleanup, icon, site } = BBTesting;
+  const { $, $$, on, cleanup, site } = BBTesting;
   const root = $('#archive');
   const { archive, archiveEntry } = BBSimulationCore;
   const store = BBSimulationStore, ui = BBSimulationUI;
@@ -19,11 +19,11 @@
         <ul aria-labelledby="archive-${year}-${month}">
           ${papers.filter(entry => entry.monthName === month).map(entry => `
             <li data-simulation="${entry.id}">
+              <a class="archive-grade" hidden></a>
               <button type="button" class="archive-start">
                 <span class="archive-name">${entry.specialty}</span>
-                <span class="archive-action"><span></span> ${icon('out')}</span>
+                <span class="archive-count">${entry.count} de grile</span>
               </button>
-              <a class="archive-grade" hidden></a>
             </li>`).join('')}
         </ul>
       </div>`).join('')}
@@ -68,12 +68,13 @@
       const button = $('button',item);
       button.disabled = busy || window.BBAuth?.getState().initialized === false;
       button.setAttribute('aria-label',action + ' · ' + entry.title + ' · ' + entry.count + ' de grile');
-      $('.archive-action span',item).textContent = action + ' · ' + entry.count + ' grile';
       const grade = $('a',item);
       grade.hidden = !last;
       if (last) {
         grade.href = runUrl(last);
-        grade.textContent = 'Nota ' + ui.number(last.result.grade);
+        const value = document.createElement('strong');
+        value.textContent = ui.number(last.result.grade);
+        grade.replaceChildren('Nota ',value);
         grade.setAttribute('aria-label',entry.title + ' · ' + grade.textContent + ' · Vezi ultima corectare');
       } else {
         grade.removeAttribute('href');

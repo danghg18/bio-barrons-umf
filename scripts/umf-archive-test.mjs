@@ -23,6 +23,9 @@ try {
   assert.equal(await page.locator('[data-simulation] button').count(),14);
   assert.equal(await page.locator('#archive select').count(),0);
   for (const paper of papers) {
+    const label=page.locator('[data-simulation="'+paper.id+'"] .archive-start');
+    assert.equal((await label.textContent()).replace(/\s+/g,' ').trim(),paper.specialty+' '+paper.count+' de grile');
+    assert.equal(await label.locator('svg').count(),0);
     const bank=JSON.parse(await readFile(resolve(root,paper.bankUrl),'utf8'));
     assert.equal(bank.storageKey,paper.storageKey);
     assert.deepEqual(bank.questions.map(q=>q.correct.join('')),keys[paper.storageKey]);
@@ -47,6 +50,15 @@ try {
       await page.setViewportSize({width,height:940});
       await page.evaluate(()=>document.fonts.ready);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),state+' overflow '+width);
+      if (state==='graded') {
+        const grade=page.locator('.archive-grade:visible');
+        const count=page.locator('[data-simulation="2023-5-g"] .archive-count');
+        const left=await grade.boundingBox(),right=await count.boundingBox();
+        assert.ok(left.x+left.width<=right.x,'Grade is on the left at '+width);
+        assert.equal(await count.evaluate(el=>getComputedStyle(el).color),'rgb(104, 104, 104)');
+        assert.equal(await grade.locator('strong').evaluate(el=>getComputedStyle(el).color),'rgb(17, 100, 63)');
+        assert.ok(await grade.locator('strong').evaluate(el=>Number(getComputedStyle(el).fontWeight)>=700));
+      }
       if (process.env.BB_ARCHIVE_OUTPUT) {
         const path=resolve(process.env.BB_ARCHIVE_OUTPUT,state+'-'+width+'.png');
         if(state==='active'||state==='review') await page.screenshot({path});
@@ -97,7 +109,8 @@ try {
   assert.notEqual(repeat,id);
   await page.locator('.sim-page-heading a').click();
   await row.locator('a').waitFor();
-  assert.match(await row.innerText(),/Continuă/);
+  assert.match(await row.locator('button').getAttribute('aria-label'),/^Continuă/);
+  assert.doesNotMatch(await row.innerText(),/Începe|Continuă|Refă/);
   await row.locator('a').click();
   await page.locator('#sim-repeat').click();
   await page.waitForURL(url=>url.searchParams.get('test')===repeat);
