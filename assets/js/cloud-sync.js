@@ -92,6 +92,7 @@
   }
   async function synchronize() {
     await window.BBAuth.ready;
+    await storage.simulationsReady?.();
     if (running) { again = true; return; }
     const id = identity();
     if (!id || storage.owner() !== id) {
@@ -151,6 +152,10 @@
               if (row.user_id !== id || row.record_key !== key) throw Error('Invalid personal response');
               if (row.payload?.version !== 1) { unsupported.add(key); break; }
               remoteRevisions.set(id + ':' + key,row.revision);
+              if (key.startsWith('bb.simulation.v1:')) {
+                await storage.refreshSimulation?.(key);
+                if (!validIdentity(id,generation)) return;
+              }
               storage.acceptPersonal(key,row.payload,pending);
               if (response.data.accepted) break;
               if (attempt === 4) throw Error('Concurrent personal writes; retry');

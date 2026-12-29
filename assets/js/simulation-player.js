@@ -6,11 +6,12 @@
   let current=1, page=0;
   function message(text) {$('sim-error').textContent=text;$('sim-error').hidden=!text;}
   function persistence() {
+    if(run && storage.flushSimulation('bb.simulation.v1:'+run.id))return;
     const where=run && store.locationOf(run.id);
     $('sim-storage-error').hidden=where!=='tab' && where!=='memory';
     if(!$('sim-storage-error').hidden)$('sim-storage-message').textContent=where==='tab'
-      ? 'Salvarea permanentă în browser a eșuat. Poți continua în această filă. Exportă testul înainte să o închizi.'
-      : 'Ultimele modificări sunt doar în memorie. Exportă testul înainte să reîncarci sau să închizi pagina.';
+      ? 'Testul este salvat doar în această filă. Înainte să o închizi, descarcă o copie.'
+      : 'Ultimele modificări sunt doar în memorie. Descarcă o copie înainte să reîncarci sau să închizi pagina.';
   }
   function setPosition() {
     const match=location.hash.match(/^#intrebarea-(\d+)$/), value=Number(match?.[1]);
@@ -175,19 +176,27 @@
   });
   $('sim-cancel').addEventListener('click',()=>$('sim-confirm').close());
   $('sim-confirm-submit').addEventListener('click',finish);
-  $('sim-export').addEventListener('click',()=>ui.exportRun(run));
+  $('sim-export').addEventListener('click',async()=>{
+    const ticket=epoch;
+    await queue;
+    if(ticket===epoch)ui.exportRun(run);
+  });
   window.addEventListener('hashchange',async()=>{
     await queue;if(!run)return;setPosition();renderQuestions();
     $('intrebarea-'+current)?.focus();
   });
   document.addEventListener('bb:cache-owner-change',refresh);
+  document.addEventListener('bb:sync-change',persistence);
+  document.addEventListener('bb:simulation-change',persistence);
   document.addEventListener('bb:cache-change',()=>{
     const latest=id?store.get(id):null;
-    if(JSON.stringify(latest)!==JSON.stringify(run) || storage.owner()!==owner){refresh();if(run)message(run.syncConflicts?.length ? 'Modificări concurente: verifică răspunsurile afișate. Variantele sunt păstrate în exportul testului.' : 'Testul a fost actualizat pe alt dispozitiv sau în altă filă. Sunt afișate răspunsurile salvate.');}
+    if(!run || !latest || storage.owner()!==owner){refresh();return;}
+    persistence();
+    if(JSON.stringify(latest)!==JSON.stringify(run)){refresh();if(run)message(run.syncConflicts?.length ? 'Modificări concurente: verifică răspunsurile afișate. Variantele sunt păstrate în exportul testului.' : 'Testul a fost actualizat pe alt dispozitiv sau în altă filă. Sunt afișate răspunsurile salvate.');}
   });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   window.addEventListener('pageshow',()=>{if(run)refresh();});
   window.addEventListener('beforeunload',event=>{if(run && store.locationOf(run.id)==='memory'){event.preventDefault();event.returnValue='';}});
   setInterval(tick,1000);
-  if(window.BBAuth)window.BBAuth.ready.then(refresh);else refresh();
+  Promise.resolve(window.BBAuth?.ready).then(()=>storage.simulationsReady()).then(refresh);
 }());

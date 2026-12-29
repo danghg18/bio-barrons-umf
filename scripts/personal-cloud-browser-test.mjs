@@ -39,11 +39,12 @@ async function shared(_source,request){
 const browser=await chromium.launch();
 const output=process.env.BB_PERSONAL_OUTPUT||'/tmp/bb-personal-cloud-review';await mkdir(output,{recursive:true});
 const contexts=[],errors=[];
-async function context(mobile){
+async function context(mobile,init){
  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,serviceWorkers:'block',reducedMotion:'reduce'});contexts.push(ctx);
  await ctx.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===new URL(base).origin?route.continue():route.abort('blockedbyclient');});
  await ctx.route('**/assets/js/supabase-config.js*',route=>route.fulfill({contentType:'text/javascript',body:"window.BB_SUPABASE_CONFIG={url:'',publishableKey:''};"}));
  await ctx.exposeBinding('__sharedPersonal',shared);await ctx.addInitScript({path:resolve(root,'tests/supabase-mock.js')});
+ if(init)await ctx.addInitScript(init);
  const page=await ctx.newPage();page.setDefaultTimeout(20000);page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base+'testare.html');await page.waitForFunction(()=>window.BBAuth&&window.BBQuizAnalytics&&window.BBSimulationStore);await page.evaluate(()=>Promise.all([BBAuth.ready,BBQuizAnalytics.ready]));return page;
 }
@@ -147,6 +148,37 @@ try{
  assert.ok(![...cloud.values()].some(row=>row.user_id===B&&row.record_key==='bb.simulation.v1:'+retryRun.id),'Late RPC completion never writes to the second account');
  await login(desktop,'a');assert.deepEqual((await simulation(desktop,retryRun.id)).answers[1],['D'],'The original owner recovers the actual pending edit');
  console.log('PASS held RPC logout, account isolation and same-owner recovery');
+
+ // Only this device lacks durable storage for simulations. Keep sessionStorage,
+ // the account cache and every other IndexedDB database available.
+ const limited=await context(false,()=>{
+   const write=Storage.prototype.setItem,open=IDBFactory.prototype.open;
+   Storage.prototype.setItem=function(key,value){
+     if(this===localStorage&&key.startsWith('bb.user-record.v1:')&&key.includes(':bb.simulation.v1%3A'))throw new DOMException('Full','QuotaExceededError');
+     return write.call(this,key,value);
+   };
+   IDBFactory.prototype.open=function(name,...args){
+     if(name==='bb.simulation-cache.v1')throw new DOMException('Denied','SecurityError');
+     return open.call(this,name,...args);
+   };
+ });
+ await login(limited);await offline(limited,true);
+ const draftId=await limited.evaluate(async()=>(await BBSimulationUI.start([3],0,null,BBUserStorage.owner())).id);
+ await limited.goto(base+'simulare.html?test='+draftId);
+ const warning=limited.locator('#sim-storage-error');
+ await warning.waitFor();
+ assert.equal(await limited.evaluate(id=>BBSimulationStore.locationOf(id),draftId),'tab');
+ await offline(limited,false);await synced(limited);
+ assert.ok(cloud.has(A+':bb.simulation.v1:'+draftId));
+ assert.equal(await warning.isVisible(),false,'Cloud confirmation clears the warning even when the answers are unchanged');
+ await offline(limited,true);
+ await limited.locator('#intrebarea-1 input[value="A"]').check();await warning.waitFor();
+ assert.equal(await limited.evaluate(id=>BBSimulationStore.locationOf(id),draftId),'tab');
+ await offline(limited,false);await synced(limited);
+ assert.equal(await warning.isVisible(),false,'Confirmation of the offline edit clears the warning again');
+ await refresh(desktop);
+ assert.deepEqual((await simulation(desktop,draftId)).answers[0],['A']);
+ console.log('PASS tab-only edits warn until cloud confirmation and reach another device');
  assert.deepEqual(errors,[],'Public pages report no uncaught browser errors');
  console.log(`Personal cloud browser integration passed. Screenshots: ${output}`);
 }finally{await Promise.all(contexts.map(ctx=>ctx.close()));await browser.close();server.close();}

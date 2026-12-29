@@ -7,6 +7,15 @@ const root=resolve(import.meta.dirname,'..'),prefix='/bio-barrons-umf/';
 const server=http.createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://local').pathname;if(!pathname.startsWith(prefix))throw Error();const file=resolve(root,pathname.slice(prefix.length)||'index.html');if(!file.startsWith(root+'/'))throw Error();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}${prefix}`;
 const browser=await chromium.launch();
+const disableIndexedDB=()=>Object.defineProperty(window,'indexedDB',{value:undefined});
+async function fillLocalStorage(){
+ await BBAuth.ready;
+ let block='x'.repeat(1024*1024);
+ for(let i=0;block.length>1;){
+   try{localStorage.setItem('test.quota.'+i++,block);}
+   catch(error){if(error.name!=='QuotaExceededError')throw error;block=block.slice(block.length/2);}
+ }
+}
 try{
  const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage();
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
@@ -68,10 +77,12 @@ try{
  const mutation=async p=>p.evaluate(async ({id,revision})=>{try{await BBSimulationStore.update(id,revision,BBUserStorage.owner(),{type:'answer',index:0,selected:['A']});return 'ok';}catch(e){return e.message;}},race);
  const outcomes=await Promise.all([mutation(page),mutation(twin)]);assert.equal(outcomes.filter(x=>x==='ok').length,1,'Only one tab commits the same revision');
  await twin.close();
+ await page.addInitScript(disableIndexedDB);
  await page.reload();await page.waitForSelector('.sim-question');
  // Quota failure keeps the last draft exportable, instead of reading stale disk.
  await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.includes('bb.simulation.v1'))throw new DOMException('Quota','QuotaExceededError');return original.call(this,k,v);};});
  await page.locator('.sim-question input').nth(1).check();await page.waitForSelector('#sim-storage-error:not([hidden])');
+ assert.equal(await page.evaluate(id=>BBSimulationStore.locationOf(id),race.id),'memory');
  const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Exportă testul',exact:true}).click();const download=await downloadPromise;
  const exported=JSON.parse(await readFile(await download.path(),'utf8'));assert.ok(exported.answers[0].includes('B'));
  await page.evaluate(()=>BBUserStorage.activate('alice'));await page.waitForSelector('.sim-question');
@@ -95,22 +106,116 @@ try{
  assert.equal(await builder.evaluate(()=>BBSimulationStore.locationOf(BBSimulationStore.list()[0].id)),'local');
  await fresh.close();
 
- // Fill only this disposable context's localStorage. Session storage must
- // bridge both pages without changing the sampled questions or the clock.
- const full=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true}),tab=await full.newPage();
- await tab.goto(base+'testare.html');
- await tab.evaluate(async()=>{
-   await BBAuth.ready;
-   let block='x'.repeat(1024*1024);
-   for(let i=0;block.length>1;){
-     try{localStorage.setItem('test.quota.'+i++,block);}
-     catch(error){if(error.name!=='QuotaExceededError')throw error;block=block.slice(block.length/2);}
-   }
+ // New tabs have no sessionStorage from the closed page. Both drafts and
+ // submitted results must survive a full localStorage quota in IndexedDB.
+ const durable=await browser.newContext({serviceWorkers:'block'}),start=await durable.newPage();
+ await start.goto(base+'testare.html');await start.evaluate(fillLocalStorage);
+ await start.locator('#sim-select-all').click();await start.locator('#sim-start').click();
+ await start.waitForSelector('.sim-question');
+ const draft=await start.evaluate(()=>BBSimulationStore.list()[0]);
+ assert.equal(draft.questions.length,35);
+ async function checkDurable(tab){
+   assert.equal(await tab.evaluate(id=>BBSimulationStore.locationOf(id),draft.id),'indexeddb');
+   assert.equal(await tab.locator('#sim-storage-error').isVisible(),false);
+ }
+ await checkDurable(start);
+ await start.locator('.sim-question input').first().check();
+ await start.waitForSelector('.sim-map a.is-answered');
+ await checkDurable(start);await start.close();
+ const resume=await durable.newPage();
+ await resume.goto(base+'testare.html#simulation-history');
+ await resume.locator('.sim-history-row').click();await resume.waitForSelector('.sim-question');
+ await checkDurable(resume);
+ assert.deepEqual(await resume.evaluate(id=>BBSimulationStore.get(id).questions,draft.id),draft.questions);
+ assert.ok(await resume.locator('.sim-question input').first().isChecked());
+ await resume.locator('#sim-submit').click();await resume.locator('#sim-confirm-submit').click();
+ await resume.waitForSelector('#sim-result:not([hidden])');await checkDurable(resume);
+ const submitted=await resume.evaluate(id=>BBSimulationStore.get(id),draft.id);
+ assert.equal(submitted.status,'completed');await resume.close();
+ const review=await durable.newPage();await review.goto(base+'simulare.html?test='+draft.id);
+ await review.waitForSelector('#sim-result:not([hidden])');await checkDurable(review);
+ assert.deepEqual(await review.evaluate(id=>BBSimulationStore.get(id),draft.id),submitted);
+ // A full origin cannot remember which account claimed the guest's data.
+ // Keep the result with the guest until an exclusive claim can be saved.
+ for(const owner of ['first-owner','second-owner','guest']){
+   const restored=await review.evaluate(async({owner,id})=>{
+     BBUserStorage.activate(owner);await BBUserStorage.simulationsReady();
+     return BBSimulationStore.get(id);
+   },{owner,id:draft.id});
+   assert.deepEqual(restored,owner==='guest'?submitted:null);
+ }
+ await durable.close();
+ console.log('Simulation browser: IndexedDB preserved the draft and result across closed tabs with full localStorage.');
+
+ // The first answer expands an existing localStorage snapshot. A second
+ // editor must follow the move even without BroadcastChannel.
+ const moving=await browser.newContext({serviceWorkers:'block'});
+ await moving.addInitScript(()=>Object.defineProperty(window,'BroadcastChannel',{value:undefined}));
+ const writer=await moving.newPage(),reader=await moving.newPage();
+ await writer.goto(base+'testare.html');await writer.locator('#sim-select-all').click();await writer.locator('#sim-start').click();
+ await writer.waitForSelector('.sim-question');
+ await reader.goto(writer.url());await reader.waitForSelector('.sim-question');
+ await writer.evaluate(fillLocalStorage);
+ await writer.locator('.sim-question input').first().check();
+ await writer.waitForSelector('.sim-map a.is-answered');
+ await reader.waitForSelector('.sim-map a.is-answered',{timeout:5000});
+ assert.equal(await reader.evaluate(()=>BBSimulationStore.locationOf(BBSimulationStore.list()[0].id)),'indexeddb');
+ await reader.reload();await reader.waitForSelector('.sim-map a.is-answered');
+ assert.equal(await reader.evaluate(()=>Object.keys(localStorage).some(key=>key.includes('bb.simulation.v1'))),false);
+ await moving.close();
+
+ // A cloud reply can arrive in a stale editor before the browser delivers
+ // cross-tab notifications. It must not replace a later offline answer.
+ const raceContext=await browser.newContext({serviceWorkers:'block'});
+ await raceContext.addInitScript(()=>{
+   Object.defineProperty(window,'BroadcastChannel',{value:undefined});
+   Object.defineProperty(navigator,'onLine',{value:false});
+   window.BBSupabaseFactory=()=>({auth:{
+     onAuthStateChange(){},
+     async getSession(){return {data:{session:{user:{id:'sample-owner',email:'sample@example.test'}}}};}
+   }});
+   const write=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+     if(this===localStorage && key.includes('bb.simulation.v1'))throw new DOMException('Full','QuotaExceededError');
+     return write.call(this,key,value);
+   };
  });
+ async function openEditor(){
+   const editor=await raceContext.newPage();
+   await editor.goto(base+'testare.html');
+   await editor.evaluate(async()=>{await BBAuth.ready;await BBUserStorage.simulationsReady();});
+   return editor;
+ }
+ const editing=await openEditor();
+ const original=await editing.evaluate(()=>BBSimulationUI.start([3],60,null,BBUserStorage.owner()));
+ const stale=await openEditor(),key='bb.simulation.v1:'+original.id;
+ const pending=await stale.evaluate(key=>BBUserStorage.pending(key),key);
+ assert.ok(pending);
+ const latest=await editing.evaluate(async run=>{
+   return BBSimulationStore.update(run.id,run.revision,run.owner,{type:'answer',index:0,selected:['D']});
+ },original);
+ await stale.evaluate(async({key,original,pending})=>{
+   BBUserStorage.acceptPersonal(key,original,pending);await BBUserStorage.flushSimulation(key);
+ },{key,original,pending});
+ const recovered=await openEditor();
+ const stored=await recovered.evaluate(key=>({run:BBUserStorage.get(key),pending:BBUserStorage.pending(key)}),key);
+ assert.deepEqual(stored.run,latest);assert.ok(stored.pending);assert.notEqual(stored.pending,pending);
+ await recovered.evaluate(id=>BBSimulationStore.remove(id,BBUserStorage.owner()),original.id);
+ const afterDelete=await openEditor();
+ assert.equal(await afterDelete.evaluate(key=>BBUserStorage.get(key)?.deleted,key),true);
+ await raceContext.close();
+ console.log('Simulation browser: late cloud acknowledgements, offline revisions and deleted IndexedDB runs passed.');
+
+ // When IndexedDB is unavailable, session storage must bridge both pages
+ // without changing the sampled questions or the clock.
+ const full=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true}),tab=await full.newPage();
+ await full.addInitScript(disableIndexedDB);
+ await tab.goto(base+'testare.html');await tab.evaluate(fillLocalStorage);
  await tab.locator('#sim-select-all').click();await tab.locator('#sim-duration').selectOption('60');await tab.locator('#sim-start').click();
  await tab.waitForSelector('.sim-question');
  assert.match(await tab.locator('#sim-storage-error').innerText(),/această filă/);
  const firstDraft=await tab.evaluate(()=>BBSimulationStore.list()[0]);
+ assert.equal(await tab.evaluate(id=>BBSimulationStore.locationOf(id),firstDraft.id),'tab');
  assert.ok(firstDraft.deadline);
  await tab.locator('.sim-question input').first().check();
  await tab.waitForFunction(()=>BBSimulationStore.list()[0].answers[0].length===1);
@@ -132,6 +237,7 @@ try{
  await full.close();
 
  const denied=await browser.newContext({serviceWorkers:'block'}),blocked=await denied.newPage();
+ await denied.addInitScript(disableIndexedDB);
  await blocked.goto(base+'testare.html');
  await blocked.evaluate(()=>{
    const original=Storage.prototype.setItem;

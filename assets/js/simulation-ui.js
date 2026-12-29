@@ -51,6 +51,7 @@
     return store.create(run,owner);
   }
   async function waitForHistory(owner) {
+    await window.BBUserStorage.simulationsReady();
     const cloud = window.BBCloudSync;
     if (owner === 'guest' || !cloud || !navigator.onLine || cloud.isHydrated()) return;
     await new Promise(resolve => {

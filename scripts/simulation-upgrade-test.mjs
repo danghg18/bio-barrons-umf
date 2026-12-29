@@ -6,6 +6,10 @@ import {chromium} from 'playwright';
 const root=resolve(import.meta.dirname,'..'),prefix='/bio-barrons-umf/';
 const retired=['assets/js/quiz-index.js?v=20260925-endocrin1','assets/js/user-storage.js?v=20260911-accounts1'];
 const oldAssets=[...retired,'assets/js/user-storage.js?v=20260930-personal1','assets/js/simulation-store.js?v=20260930-personal1',
+ 'assets/js/user-storage.js?v=20261228-simulation1','assets/js/cloud-sync.js?v=20260930-personal1',
+ 'assets/js/simulation-store.js?v=20261229-umf1','assets/js/simulation-ui.js?v=20261229-manual2',
+ 'assets/js/simulation-builder.js?v=20261229-subiecte1','assets/js/simulation-player.js?v=20261229-manual2',
+ 'assets/js/simulation-builder.js?v=20261229-coloane1','assets/js/simulation-player.js?v=20261229-recap1',
  'assets/js/simulation-builder.js?v=20260930-personal1','assets/js/simulation-player.js?v=20260930-personal1','assets/js/simulation-player.js?v=inline-source1'];
 const cacheName='biologie-atlas-simulation-upgrade-old';let released=false;
 const server=http.createServer(async(req,res)=>{try{

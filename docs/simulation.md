@@ -40,7 +40,9 @@ Web Locks serialize read/compare/write across tabs; a persisted integer revision
 
 Chapter tests retain the optional 60/90/120-minute deadline. Papers in the archive always use elapsed time. Store the absolute deadline; reload/background time does not extend it. A write after expiry finalizes first, without applying that answer. The completion timestamp is capped to the deadline. Timekeeping is a local training aid, not proctored exam enforcement.
 
-Storage failure retains the in-memory run, shows a warning and offers a JSON export. Starting a new page is blocked if its run could not persist. Existing history remains readable when writes fail. Exports contain the full local snapshot; manual JSON import is not exposed. Cloud synchronization and automatic local migration use the existing account infrastructure.
+If a run exceeds the remaining localStorage quota, the browser saves its snapshot and pending revision together in IndexedDB (`bb.simulation-cache.v1`). The editor waits for the transaction to commit before navigation. The same owner can reopen the test from history, including offline. Older tab drafts are recovered on startup. A guest import requires a durable claim by the first account.
+
+If both durable stores fail, a tab copy allows same-tab navigation. If only memory remains, the builder blocks navigation. The player offers a JSON export until the current revision is saved locally or acknowledged by the account. A later unsaved edit restores the warning. Exports include the current snapshot after queued edits finish. The site does not import JSON files.
 
 ## Verification and release
 

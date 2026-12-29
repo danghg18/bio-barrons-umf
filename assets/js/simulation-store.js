@@ -20,7 +20,8 @@
   function locationOf(id) {
     const key = prefix + id, where = storage.recordLocation(key);
     // Synced history can be fetched again even when its local cache did not fit.
-    if (where === 'memory' && storage.owner() !== 'guest' && !storage.pending(key)) return 'cloud';
+    if ((where === 'memory' || where === 'tab') && storage.owner() !== 'guest' &&
+        window.BBPersonalRecords && !storage.pending(key)) return 'cloud';
     return where;
   }
   function lock(id, owner, operation) {
@@ -29,8 +30,11 @@
     // localStorage change. Reject overlapping edits instead of reading stale data.
     return navigator.locks.request(prefix + owner + ':' + id, {ifAvailable:true}, async acquired => {
       if (!acquired) throw new Error('Testul se salvează în altă filă. Verifică răspunsurile și repetă ultima modificare.');
+      await storage.simulationsReady();
+      await storage.refreshSimulation(prefix + id);
       if (owner !== storage.owner()) throw new Error('S-a schimbat contul. Deschide din nou simularea.');
       const saved = operation();
+      await storage.flushSimulation(prefix + id);
       // Chrome delivers storage notifications to other renderers asynchronously.
       // Keep the lock briefly after writing to narrow that window. The revision
       // check still rejects editors that started from an older snapshot.

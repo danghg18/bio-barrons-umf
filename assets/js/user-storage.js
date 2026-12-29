@@ -14,6 +14,9 @@
   const ownerKey = 'bb.cache-owner.v1';
   const memory = new Map();
   const unpersisted = new Set();
+  const indexed = new Set(), simulationWrites = new Map();
+  let simulationReady = Promise.resolve(), simulationEpoch = 0;
+  let database, channel;
   let persistent = true;
   let owner = 'guest';
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
@@ -25,19 +28,19 @@
   function read(key) {
     // Quota errors can reject writes while reads continue to succeed. A stale
     // disk value must never replace the newer session-only draft or tombstone.
-    if (unpersisted.has(key)) return memory.get(key) ?? null;
+    if (unpersisted.has(key) || indexed.has(key)) return memory.get(key) ?? null;
     try {
       const value = window.localStorage.getItem(key);
       if (value !== null) memory.set(key, value); else memory.delete(key);
       return value;
     } catch (_) { persistent = false; return memory.get(key) ?? null; }
   }
-  function write(key, value) {
+  function write(key, value, hasFallback = false) {
     if (value === null) memory.delete(key); else memory.set(key, value);
     try {
       if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value);
       unpersisted.delete(key);
-    } catch (_) { persistent = false; unpersisted.add(key); }
+    } catch (_) { if (!hasFallback) persistent = false; unpersisted.add(key); }
   }
   function parse(value, fallback) { try { return JSON.parse(value) || fallback; } catch (_) { return fallback; } }
   function metadata(id = owner) {
@@ -62,12 +65,15 @@
     // Hydration is not a new edit. Retain the original writer when payload,
     // outbox revision and merge base are unchanged, including across tabs.
     const name = recordName(key,id);
-    const previous = parse(read(name),null);
+    const previousRaw = read(name), previous = parse(previousRaw,null);
     if (!unpersisted.has(name) && previous && equal(previous.value,value) && previous.revision === (pending || null) &&
         equal(previous.base,sync.base)) return;
     const raw = JSON.stringify({value:clone(value), revision:pending || null, ...sync});
-    write(name,raw);
-    if (!key.startsWith(simulationPrefix)) return;
+    if (!key.startsWith(simulationPrefix)) return write(name,raw);
+    // Once a run moves to IndexedDB keep all its edits, acknowledgements and
+    // tombstones there. A smaller later write must not create two histories.
+    if (indexed.has(name)) { memory.set(name,raw); unpersisted.add(name); }
+    else write(name,raw,true);
     // Keep a failed edit and its outbox revision together across same-tab
     // navigation. Do not copy the whole cloud history into sessionStorage.
     try {
@@ -75,14 +81,135 @@
       if (!unpersisted.has(name)) tab.removeItem(name);
       else if (id === 'guest' || pending || tab.getItem(name) !== null) tab.setItem(name,raw);
     } catch (_) { /* The in-memory copy is still available for export. */ }
+    if (unpersisted.has(name)) saveSimulation(key,name,raw,previousRaw);
   }
   function recordLocation(key) {
     const name = recordName(key);
-    if (!unpersisted.has(name)) return 'local';
+    if (!unpersisted.has(name)) return indexed.has(name) ? 'indexeddb' : 'local';
     try {
       if (memory.has(name) && window.sessionStorage.getItem(name) === memory.get(name)) return 'tab';
     } catch (_) { /* No readable handoff to the next page. */ }
     return 'memory';
+  }
+  // The secondary store holds the same atomic {value, revision, writer} as
+  // localStorage. Never treat a successful request as a committed transaction.
+  async function simulationTransaction(mode, request) {
+    if (!database) {
+      database = new Promise((resolve,reject) => {
+        const open = window.indexedDB.open('bb.simulation-cache.v1',1);
+        open.onupgradeneeded = () => open.result.createObjectStore('runs',{keyPath:'name'});
+        open.onerror = () => reject(open.error);
+        open.onblocked = () => reject(new Error('Simulation storage is blocked'));
+        open.onsuccess = () => {
+          const db = open.result;
+          db.onversionchange = () => { db.close(); database = null; };
+          resolve(db);
+        };
+      });
+    }
+    const db = await database;
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction('runs',mode);
+      const operation = request(tx.objectStore('runs'));
+      tx.oncomplete = () => resolve(operation.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  function saveSimulation(key,name,raw,previousRaw) {
+    let committed = raw;
+    const writing = simulationTransaction('readwrite',store => {
+      // Cloud acknowledgements do not take the editor's Web Lock. Read and
+      // reconcile inside the transaction so a late reply cannot erase an edit.
+      const current = store.get(name);
+      current.onsuccess = () => {
+        const other = current.result?.raw;
+        if (other && other !== previousRaw && other !== raw) {
+          const saved = parse(other,null), next = parse(raw,null);
+          if (saved?.value?.version !== 1 || saved.value.owner !== next.value.owner ||
+              saved.value.id !== next.value.id) { store.transaction.abort(); return; }
+          if (!next.revision && equal(next.value,parse(previousRaw,null)?.value)) {
+            committed = other; return;
+          }
+          const merged = personal.merge(key,next.value,saved.value);
+          if (equal(merged,saved.value)) { committed = other; return; }
+          if (!equal(merged,next.value)) committed = JSON.stringify({...next,value:merged,
+            revision:merged.owner === 'guest' ? null : revision()});
+        }
+        store.put({name,raw:committed});
+      };
+      return current;
+    }).then(() => {
+      if (memory.get(name) !== raw || simulationWrites.get(name) !== writing) return;
+      memory.set(name,committed);
+      indexed.add(name);
+      unpersisted.delete(name);
+      // Retire only the exact copy just superseded, after the commit.
+      try {
+        if (previousRaw && window.localStorage.getItem(name) === previousRaw) window.localStorage.removeItem(name);
+      } catch (_) {}
+      try { if (window.sessionStorage.getItem(name) === raw) window.sessionStorage.removeItem(name); } catch (_) {}
+      if (committed !== raw) {
+        announce('bb:cache-change',{reason:'external',key});
+        if (pendingRevision(key,record(key))) announce('bb:cache-write',{owner,key});
+      }
+      channel?.postMessage(name);
+    }).catch(() => { /* Keep the tab copy and the export warning. */ }).finally(() => {
+      if (simulationWrites.get(name) !== writing) return;
+      simulationWrites.delete(name);
+      if (name === recordName(key)) announce('bb:simulation-change',{id:key.slice(simulationPrefix.length)});
+    });
+    simulationWrites.set(name,writing);
+  }
+  function flushSimulation(key) { return simulationWrites.get(recordName(key)); }
+  function loadSimulation({name,raw}) {
+    const draft = parse(raw,null), run = draft?.value;
+    if (run?.version !== 1 || run.owner !== owner || typeof run.id !== 'string' ||
+        name !== recordName(simulationPrefix + run.id) || unpersisted.has(name)) return false;
+    const previous = read(name);
+    if (previous === raw && indexed.has(name)) return false;
+    const saved = parse(previous,null)?.value;
+    if (saved && (saved.version !== 1 || saved.owner !== owner)) return false;
+    if (saved?.deleted && !run.deleted) return false;
+    if (run.status === 'active' && (saved?.status === 'completed' || saved?.revision > run.revision)) return false;
+    memory.set(name,raw);
+    indexed.add(name);
+    return true;
+  }
+  async function refreshSimulation(key) {
+    const epoch = simulationEpoch, name = recordName(key);
+    if (!key.startsWith(simulationPrefix) || !database) return false;
+    const row = await simulationTransaction('readonly',store => store.get(name)).catch(() => null);
+    return !!row && epoch === simulationEpoch && loadSimulation(row);
+  }
+  function recoverSimulations(importGuest = false) {
+    const epoch = ++simulationEpoch, id = owner;
+    const readRuns = who => {
+      const start = recordName(simulationPrefix,who);
+      return simulationTransaction('readonly',store => store.getAll(window.IDBKeyRange.bound(start,start+'\uffff'))).catch(() => []);
+    };
+    simulationReady = (async () => {
+      let available;
+      try { available = personal && window.indexedDB; } catch (_) {}
+      if (!available) { restoreSimulations(); return; }
+      const rows = await readRuns(id);
+      if (epoch !== simulationEpoch) return;
+      for (const row of rows) loadSimulation(row);
+      // Imports from the legacy, synchronous cache can finish before the
+      // guest's overflow records are available. Only the first owner claims them.
+      if (importGuest) {
+        const guests = await readRuns('guest');
+        if (epoch !== simulationEpoch || !canClaimGuestRecords()) return;
+        for (const {name,raw} of guests) {
+          const run = parse(raw,null)?.value;
+          if (run?.version !== 1 || run.owner !== 'guest' || typeof run.id !== 'string') continue;
+          const key = simulationPrefix + run.id;
+          if (name === recordName(key,'guest')) set(key,personal.merge(key,{...run,owner:id},get(key)));
+        }
+      }
+      const restored = restoreSimulations();
+      await Promise.all(simulationWrites.values());
+      if (epoch === simulationEpoch && (rows.length || importGuest || restored)) announce('bb:cache-change',{reason:'simulation-restore'});
+    })();
   }
   function restoreSimulations() {
     if (!personal) return;
@@ -107,6 +234,7 @@
       }
       putRecord(key,merged,draft.revision);
     }
+    return names.length > 0;
   }
   function pendingRevision(key, saved, id = owner) {
     return saved.revision && read(ackName(key, id)) !== saved.revision ? saved.revision : null;
@@ -151,7 +279,7 @@
     for (const key of memory.keys()) {
       const privateKey = key.startsWith(prefix) || key.startsWith(recordPrefix) || key.startsWith(ackPrefix);
       const ownKey = key === prefix + owner || key.startsWith(scoped(recordPrefix, owner)) || key.startsWith(scoped(ackPrefix, owner));
-      if (privateKey && !ownKey) { memory.delete(key); unpersisted.delete(key); }
+      if (privateKey && !ownKey) { memory.delete(key); unpersisted.delete(key); indexed.delete(key); }
     }
   }
   // A previous guest may have used an older version of the site that only wrote
@@ -159,10 +287,19 @@
   const previousOwner = read(ownerKey);
   if (!previousOwner || previousOwner === 'guest') {
     [...keys, ...auxiliary].forEach(key => putRecord(key, parse(read(key), null), null));
-    restoreSimulations();
+    recoverSimulations();
   }
   // Page boot must not change another authenticated tab's identity or mirrors.
   if (!previousOwner) write(ownerKey, owner);
+  try {
+    channel = new window.BroadcastChannel('bb.simulation-cache.v1');
+    channel.onmessage = async ({data:name}) => {
+      if (typeof name !== 'string' || !name.startsWith(recordName(simulationPrefix))) return;
+      let key;
+      try { key = decodeURIComponent(name.slice(scoped(recordPrefix,owner).length)); } catch (_) { return; }
+      if (await refreshSimulation(key)) announce('bb:cache-change',{reason:'external',key});
+    };
+  } catch (_) { /* Web Locks still refresh the record before editing. */ }
   function get(key) { return clone(record(key).value); }
   function set(key, value) {
     if (read(ownerKey) && read(ownerKey) !== owner) return false;
@@ -204,8 +341,16 @@
     if (id === owner && read(ownerKey) === id) return;
     const guest = metadata('guest');
     const target = metadata(id);
+    let importGuest = false;
     if (id !== 'guest' && !target.imported) {
       if (!guest.claimedBy) {
+        // Never attach guest tests to an account if the claim itself could
+        // disappear on reload, allowing a different account to claim them too.
+        guest.claimedBy = id;
+        saveMetadata(guest, 'guest');
+        importGuest = !unpersisted.has(prefix + 'guest');
+      }
+      if (importGuest) {
         const guestValues = vault('guest').values;
         [...new Set([...keys, ...recordKeys('guest')])].forEach(key => {
           const saved = record(key, 'guest').value;
@@ -216,15 +361,15 @@
             putRecord(key, personal.merge(key, record(key,id).value, imported), revision(), id);
           } else if (keys.includes(key) && record(key, id).value == null) putRecord(key, saved, null, id);
         });
-        guest.claimedBy = id;
-        saveMetadata(guest, 'guest');
       }
-      target.imported = true;
-      saveMetadata(target, id);
+      if (!unpersisted.has(prefix + 'guest')) {
+        target.imported = true;
+        saveMetadata(target, id);
+      }
     }
     owner = id;
     write(ownerKey, owner);
-    restoreSimulations();
+    recoverSimulations(importGuest);
     mirrors();
     dropOtherMemory();
     announce('bb:cache-owner-change', {owner});
@@ -278,6 +423,7 @@
   function claimGuestRecords(records) {
     if (!canClaimGuestRecords()) return false;
     const guest = metadata('guest'); guest.claimedBy = owner; saveMetadata(guest,'guest');
+    if (unpersisted.has(prefix + 'guest')) return false;
     const guestValues = vault('guest').values;
     for (const [key,value] of Object.entries(records)) {
       if (!personalKey(key) || !importableGuestRecord(key,value,guestValues)) continue;
@@ -299,6 +445,7 @@
     const needsWrite = (!key.startsWith('bb.analytics.v1:attempt:') && changedDuringRequest) || personal.stable(merged) !== personal.stable(value);
     putRecord(key, merged, needsWrite ? (pendingRevision(key,saved) || revision()) : null);
     if (!equal(saved.value,merged)) announce('bb:cache-change', {reason:'personal-cloud',key});
+    else if (pending && key.startsWith(simulationPrefix) && !needsWrite) announce('bb:simulation-change',{id:merged.id});
     return true;
   }
   function stable(value) { return value && typeof value === 'object'
@@ -359,14 +506,15 @@
     // rewrite/delete a newer record B produced while the request was in flight.
     if (record(key).revision === pending) write(ackName(key), pending);
   }
-  window.addEventListener('storage', event => {
+  window.addEventListener('storage', async event => {
     if (event.key === ownerKey || event.key === null) {
       const latestOwner = read(ownerKey);
       if (latestOwner !== owner) {
         const verified = window.BBAuth?.getState().user?.id;
         owner = verified && verified === latestOwner ? verified : 'guest';
         dropOtherMemory();
-        if (owner === latestOwner) restoreSimulations();
+        if (owner === latestOwner) recoverSimulations();
+        else ++simulationEpoch;
         announce('bb:cache-owner-change', {owner});
         announce('bb:cache-change', {reason:'identity'});
       }
@@ -381,12 +529,20 @@
       if (ownRecord || ownAck) {
         try { key = decodeURIComponent(event.key.slice(scoped(ownRecord ? recordPrefix : ackPrefix,owner).length)); } catch (_) {}
       } else if (keys.includes(event.key)) key = event.key;
+      // Another tab can retire a full localStorage snapshot after moving it.
+      // Resolve the new location before telling the player the run disappeared.
+      if (ownRecord && key?.startsWith(simulationPrefix) && event.newValue === null) {
+        const epoch = simulationEpoch;
+        await refreshSimulation(key);
+        if (epoch !== simulationEpoch || read(ownerKey) !== owner) return;
+      }
       announce('bb:cache-change', {reason:'external',key});
       announce('bb:cache-write', {owner,key});
     }
   });
   window.BBUserStorage = {
     get, set, activate, hydrate, acknowledge, entries, canClaimGuestRecords, claimGuestRecords, acceptPersonal, acceptState, recordLocation,
+    simulationsReady: () => simulationReady, flushSimulation, refreshSimulation,
     owner: () => owner,
     snapshot: () => clone(vault()),
     pending: key => pendingRevision(key,record(key)),

@@ -101,5 +101,5 @@
   function openHistory() {if(location.hash==='#simulation-history')$('simulation-history').open=true;}
   on(window,'hashchange',openHistory);openHistory();
   on(window,'pageshow',history);
-  configure();history();window.BBAuth?.ready.then(history);
+  configure();history();window.BBAuth?.ready.then(()=>storage.simulationsReady()).then(history);
 }());
