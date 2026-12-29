@@ -370,12 +370,12 @@
         {
           "letter": "D",
           "text": "eritrocitele conțin în citoplasmă un pigment care leagă și dioxidul de carbon",
-          "why": "Hemoglobina leagă și CO₂, dar se află în citoplasma eritrocitelor. Cerința privește componentele plasmei. Sursa: Sângele — Funcțiile sângelui, Globulele roșii. Sistemul respirator — Schimbul de gaze."
+          "why": "Hemoglobina leagă și CO₂. Ea se găsește în citoplasma eritrocitelor, iar întrebarea cere componentele plasmei. Sursa: Sângele — Funcțiile sângelui, Globulele roșii. Sistemul respirator — Schimbul de gaze."
         },
         {
           "letter": "E",
           "text": "eozinofilele intervin în reacții alergice",
-          "why": "Eozinofilele participă la reacții alergice, dar sunt leucocite, deci aparțin elementelor figurate ale sângelui. Sursa: Sângele — Tipurile de globule albe, Funcțiile sângelui."
+          "why": "Eozinofilele participă la reacții alergice. Sunt leucocite și fac parte din elementele figurate ale sângelui. Întrebarea se referă la plasmă. Sursa: Sângele — Funcțiile sângelui, Tipurile de globule albe."
         }
       ]
     },
@@ -740,12 +740,12 @@
         {
           "letter": "C",
           "text": "corpul alb secretă progesteron și estrogeni în primele trei luni de sarcină",
-          "why": "În primele trei luni, hCG menține activ corpul galben. Corpul alb rezultă prin regresia lui. Sursa: Sistemul reproducător feminin — Ovarele, Fecundația."
+          "why": "În primele trei luni de sarcină, hCG menține activ corpul galben, care secretă progesteron și estrogeni. Secreția încetează când corpul galben se transformă în corp alb. Sursa: Sistemul reproducător feminin — Ovarele, Fecundația."
         },
         {
           "letter": "D",
           "text": "placenta produce gonadotropină corionică umană după implantarea blastocistului",
-          "why": "Celulele placentare produc într-adevăr hCG după implantare, însă placenta se formează din vilozități coriale și țesut uterin. Cerința se limitează la gonade. Sursa: Sistemul reproducător feminin — Fecundația."
+          "why": "După implantare, celulele placentei produc hCG. Întrebarea se referă la gonade, iar placenta se formează din vilozități coriale și țesut uterin. Sursa: Sistemul endocrin — Hipofiza (glanda pituitară). Sistemul reproducător feminin — Fecundația."
         },
         {
           "letter": "E",
@@ -962,7 +962,7 @@
         {
           "letter": "B",
           "text": "butonul terminal al axonului presinaptic conține mitocondrii și vezicule sinaptice",
-          "why": "Figura 10.9 arată mitocondria și veziculele în butonul presinaptic al unei sinapse între neuroni. Descrierea este structurală, iar cerința vizează funcționarea plăcii motorii. Sursa: Țesutul nervos — Sinapsa și neurotransmițătorii, Figura 10.9."
+          "why": "Mitocondriile și veziculele descriu structura butonului terminal. Întrebarea cere cum funcționează placa motorie. La sosirea impulsului, veziculele eliberează neurotransmițătorul prin exocitoză. Sursa: Țesutul nervos — Sinapsa și neurotransmițătorii, Figura 10.9."
         },
         {
           "letter": "C",
@@ -1186,7 +1186,7 @@
         {
           "letter": "B",
           "text": "trombina convertește fibrinogenul în fibrină, în prezența ionilor de calciu",
-          "why": "Reacția este corectă, dar trombina este o enzimă a coagulării. Cerința se limitează la digestie. Sursa: Sângele — Coagularea sângelui."
+          "why": "Trombina transformă fibrinogenul în fibrină în timpul coagulării sângelui. Întrebarea cere acțiuni ale enzimelor digestive. Sursa: Sângele — Coagularea sângelui."
         },
         {
           "letter": "C",
@@ -1201,7 +1201,7 @@
         {
           "letter": "E",
           "text": "sărurile biliare emulsionează picăturile mari de lipide",
-          "why": "Sărurile biliare emulsionează lipidele, dar tabelul precizează că ele nu sunt enzime. Sursa: Sistemul digestiv — Tabelul 18.4."
+          "why": "Sărurile biliare emulsionează grăsimile. Tabelul din manual precizează că sărurile biliare nu sunt enzime. Sursa: Sistemul digestiv — Tabelul 18.4."
         }
       ]
     },
@@ -1256,7 +1256,7 @@
         {
           "letter": "A",
           "text": "inima este învelită de două foițe care delimitează cavitatea pericardică",
-          "why": "Cele două foițe pericardice delimitează într-adevăr cavitatea pericardică. Este o descriere anatomică, iar cerința privește funcționarea inimii. Sursa: Sistemul cardiovascular — Inima."
+          "why": "Între foițele pericardului se află cavitatea pericardică. Varianta descrie anatomia inimii, iar cerința vizează fiziologia ei. Sursa: Sistemul cardiovascular — Inima."
         },
         {
           "letter": "B",
@@ -1266,7 +1266,7 @@
         {
           "letter": "C",
           "text": "valvele atrioventriculare sunt ancorate de cordajele tendinoase din ventricule",
-          "why": "Ancorarea descrisă este corectă anatomic. Funcția cordajelor, relevantă pentru fiziologie, este împiedicarea deplasării cuspisurilor spre atrii. Sursa: Sistemul cardiovascular — Valvele cardiace."
+          "why": "Fixarea valvelor atrioventriculare ține de anatomie. Rolul cordajelor tendinoase este să împiedice deplasarea cuspisurilor spre atrii. Sursa: Sistemul cardiovascular — Valvele cardiace."
         },
         {
           "letter": "D",
@@ -1276,7 +1276,7 @@
         {
           "letter": "E",
           "text": "atriile se relaxează și se umplu cu sânge în timpul sistolei ventriculare",
-          "why": "Sistola ventriculară coincide cu diastola atrială. Atriile primesc sânge în timp ce ventriculele îl ejectează. Sursa: Sistemul cardiovascular — Ciclul cardiac."
+          "why": "În timpul sistolei ventriculare, atriile sunt în diastolă și se umplu cu sânge. Sursa: Sistemul cardiovascular — Ciclul cardiac."
         }
       ]
     },

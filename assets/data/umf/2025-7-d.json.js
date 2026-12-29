@@ -142,7 +142,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "este format din fibre alungite, cilindrice, controlate voluntar",
-          "why": "Fibrele cilindrice controlate voluntar aparțin mușchiului striat scheletic. Mușchiul cardiac este și el striat, dar involuntar. Sursa: Țesutul muscular — Tabelul 8.1."
+          "why": "Mușchiul striat scheletic are fibre alungite, cilindrice, cu capete rotunjite. Contracția lui este voluntară. Sursa: Țesutul muscular — Tabelul 8.1."
         },
         {
           "letter": "D",
@@ -436,7 +436,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "nucleaza, enzimă produsă de pancreasul exocrin, transformă ADN-ul în nucleotide",
-          "why": "Nucleaza descompune ADN-ul în nucleotide. Manualul o menționează în sucul intestinal și nu o include între exemplele de enzime pancreatice. Lista nu este exhaustivă, deci nu poate demonstra că pancreasul nu o secretă. Baremul exclude A. Sursa: Sistemul digestiv — Duodenul, Tabelul 18.4, Pancreasul."
+          "why": "Celulele intestinului subțire secretă nucleaza în sucul intestinal. Ea descompune ADN-ul și ARN-ul în nucleotide. Sursa: Sistemul digestiv — Duodenul, Tabelul 18.4."
         },
         {
           "letter": "B",
@@ -456,7 +456,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "amilaza pancreatică transformă amidonul în glucoză",
-          "why": "Amilaza pancreatică formează maltoză. Scindarea acesteia în monozaharide revine maltazei. Sursa: Sistemul digestiv — Tabelul 18.4, Duodenul."
+          "why": "Amilaza pancreatică transformă amidonul în maltoză. Maltaza intestinală descompune apoi maltoza în glucoză. Sursa: Sistemul digestiv — Tabelul 18.4."
         }
       ]
     },
@@ -823,7 +823,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "prezintă în structura pereților mușchi cu o viteză de contracție rapidă",
-          "why": "Ureterele propulsează urina prin unde peristaltice. Manualul descrie contracția lentă a musculaturii netede din unele ducte, fără să precizeze viteza pentru uretere. Sursa: Sistemul urinar — Structuri anexe. Țesutul muscular — Tabelul 8.1."
+          "why": "Mușchii din pereții ureterelor produc unde peristaltice care împing urina spre vezică. Mușchiul neted are cea mai lentă contracție dintre cele trei tipuri de mușchi. Sursa: Sistemul urinar — Structuri anexe. Țesutul muscular — Tabelul 8.1."
         },
         {
           "letter": "C",
@@ -833,7 +833,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "sunt organe tubulare ce se deschid în vezica urinară prin două orificii situate în partea inferioară a acesteia",
-          "why": "Vezica are două orificii pentru uretere. În jumătatea inferioară a vezicii din figura 20.8 se disting două deschideri simetrice, deasupra colului vezical, fără etichete. Textul nu le precizează poziția. Excluderea variantei D din barem rămâne discutabilă. Sursa: Sistemul urinar — Structuri anexe, Figura 20.8."
+          "why": "Vezica urinară are două orificii pentru uretere și unul pentru uretră. Textul nu precizează că orificiile ureterale sunt în partea inferioară a vezicii. Sursa: Sistemul urinar — Structuri anexe."
         },
         {
           "letter": "E",
@@ -862,7 +862,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "cel stâng are marginea laterală acoperită în cea mai mare parte de coaste",
-          "why": "Figura 20.1 arată suprapunerea coastelor peste marginea laterală a rinichiului stâng, aflat în dreapta imaginii. Proporția este estimată din desen. Sursa: Sistemul urinar — Figura 20.1."
+          "why": "În figura 20.1, coastele acoperă cea mai mare parte a marginii laterale a rinichiului stâng. Sursa: Sistemul urinar — Figura 20.1."
         },
         {
           "letter": "C",
@@ -1285,7 +1285,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "catabolismul lipidelor produce, în condiții normale, cantități reduse de corpi cetonici",
-          "why": "În mod normal, corpii cetonici sunt transformați rapid în acetil-CoA. Manualul precizează că nivelul lor rămâne scăzut, fără să cuantifice producția. Sursa: Metabolism și nutriție — Catabolismul lipidelor."
+          "why": "Corpii cetonici rezultați din degradarea lipidelor se transformă rapid în acetil-CoA. De aceea, în condiții normale, nivelul lor rămâne scăzut. Sursa: Metabolism și nutriție — Catabolismul lipidelor."
         },
         {
           "letter": "E",

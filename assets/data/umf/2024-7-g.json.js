@@ -373,12 +373,12 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "are pliuri pe suprafața sa internă, numai atunci când este gol",
-          "why": "Baremul acceptă „numai”. Manualul precizează că pliurile sunt evidente în stomacul gol și dispar la distensie, fără a stabili un prag exact de umplere. Sursa: Sistemul digestiv — Stomacul."
+          "why": "Pliurile de pe fața internă a stomacului sunt evidente când stomacul este gol și dispar când acesta se destinde. Sursa: Sistemul digestiv — Stomacul."
         },
         {
           "letter": "E",
           "text": "are rol și în stocarea alimentelor",
-          "why": "Stomacul păstrează temporar alimentele și le amestecă cu sucul gastric. Sursa: Sistemul digestiv — Stomacul."
+          "why": "Stomacul stochează temporar alimentele. Cele trei straturi musculare amestecă bolul alimentar și îl transformă în chim. Sursa: Sistemul digestiv — Stomacul."
         }
       ]
     },
@@ -703,7 +703,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "o parte din gaz se leagă de proteine plasmatice",
-          "why": "Dintre cele trei forme de transport din figura 17.8, cea legată de proteine este carbaminohemoglobina din eritrocite. Manualul nu menționează separat proteinele plasmatice, iar baremul exclude varianta. Sursa: Sistemul respirator — Schimbul de gaze, Figura 17.8."
+          "why": "CO₂ se leagă de hemoglobina din eritrocite și formează carbaminohemoglobină. Manualul nu menționează legarea de proteinele plasmatice. Sursa: Sângele — Globulele roșii. Sistemul respirator — Schimbul de gaze, Figura 17.8."
         },
         {
           "letter": "C",
@@ -1088,7 +1088,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "celulele Kupffer înglobează picături de lichid",
-          "why": "Înglobarea lichidului este pinocitoză, deci endocitoză. Pentru celulele Kupffer, manualul menționează fagocitoza celulelor sanguine îmbătrânite. Exemplul cu lichid, exclus din barem, nu este confirmat. Sursa: Celula și fiziologia celulară — Mișcările moleculare. Sistemul digestiv — Ficatul."
+          "why": "Celulele Kupffer fagocitează globulele roșii și albe îmbătrânite. Înglobarea picăturilor de lichid se numește pinocitoză. Sursa: Celula și fiziologia celulară — Mișcările moleculare. Sistemul digestiv — Ficatul."
         },
         {
           "letter": "E",
@@ -1121,7 +1121,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "secretă și nucleaze pentru descompunerea ADN-ului și ARN-ului din alimente",
-          "why": "Baremul exclude varianta. Manualul atribuie nucleaza sucului intestinal și nu o enumeră printre exemplele de enzime pancreatice. Lista de exemple nu permite excluderea unei alte surse. Sursa: Sistemul digestiv — Duodenul, Tabelul 18.4, Pancreasul."
+          "why": "Celulele intestinului subțire secretă nucleaze. În tabelul 18.4, nucleaza apare în sucul intestinal și descompune ADN-ul și ARN-ul în nucleotide. Sursa: Sistemul digestiv — Duodenul, Tabelul 18.4."
         },
         {
           "letter": "D",

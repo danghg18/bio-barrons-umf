@@ -113,7 +113,7 @@
         {
           "letter": "E",
           "text": "membrana plasmatică prezintă proteine periferice care acționează ca enzime, cu rol în remodelarea celulară din timpul diviziunii și al contracțiilor",
-          "why": "Baremul reunește două roluri ale proteinelor periferice. Manualul precizează că multe sunt enzime, iar altele participă la remodelarea celulară. Sursa: Celula și fiziologia celulară — Alcătuire."
+          "why": "Multe proteine periferice ale membranei acționează ca enzime. Altele contribuie la remodelarea celulei în timpul diviziunii și al contracțiilor. Sursa: Celula și fiziologia celulară — Alcătuire."
         }
       ]
     },
@@ -439,7 +439,7 @@
         {
           "letter": "B",
           "text": "sunt componente ale materiilor fecale, alături de săruri anorganice și alimente nedigerate",
-          "why": "Manualul enumeră alimente nedigerate, bacterii, celule epiteliale, apă și săruri. Proteinele nu apar separat în listă, dar asta nu demonstrează absența lor din aceste componente. Sursa: Sistemul digestiv — Intestinul gros."
+          "why": "Manualul enumeră apa, sărurile anorganice, bacteriile, celulele epiteliale și alimentele nedigerate. Proteinele nu apar în această listă. Sursa: Sistemul digestiv — Intestinul gros."
         },
         {
           "letter": "C",
@@ -812,7 +812,7 @@
         {
           "letter": "B",
           "text": "gluconeogeneza, stimulată de glucagon și epinefrină, în condiții de scădere a concentrației glucozei în sânge",
-          "why": "Manualul atribuie glucagonului și epinefrinei accelerarea glicogenolizei. Pentru gluconeogeneză menționează explicit glucagonul, fără să confirme aici asocierea cu epinefrina. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
+          "why": "Glucagonul stimulează gluconeogeneza. Procesul pe care îl accelerează atât glucagonul, cât și epinefrina este glicogenoliza, adică degradarea glicogenului. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
         },
         {
           "letter": "C",
@@ -822,7 +822,7 @@
         {
           "letter": "D",
           "text": "formarea de glucoză din aminoacizi, pentru îndepărtarea acestora din sânge",
-          "why": "Prin gluconeogeneză, ficatul poate folosi unii aminoacizi din sânge pentru a sintetiza glucoză. Glucagonul stimulează procesul. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
+          "why": "Glucagonul stimulează gluconeogeneza. Ficatul transformă unii aminoacizi în glucoză, îndepărtând astfel acești aminoacizi din sânge. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
         },
         {
           "letter": "E",
@@ -886,7 +886,7 @@
         {
           "letter": "B",
           "text": "în timpul ventilației se produc, la acest nivel, modificări de presiune care permit circulația aerului",
-          "why": "Diferența dintre presiunea alveolară și cea atmosferică pune aerul în mișcare. Afirmația este adevărată, dar descrie fiziologia ventilației, iar cerința vizează anatomia. Sursa: Sistemul respirator — Mecanismul ventilației pulmonare."
+          "why": "Diferența dintre presiunea alveolară și cea atmosferică pune aerul în mișcare. Aici se cere anatomia plămânilor, iar varianta descrie mecanismul ventilației. Sursa: Sistemul respirator — Mecanismul ventilației pulmonare."
         },
         {
           "letter": "C",
@@ -896,7 +896,7 @@
         {
           "letter": "D",
           "text": "prezintă alveole în care se deschid bronhiolele terminale",
-          "why": "Bronhiolele terminale se continuă cu bronhiolele respiratorii. Manualul le indică pe acestea din urmă drept cele care se deschid în alveole. Sursa: Sistemul respirator — Traheea, bronhiile și bronhiolele."
+          "why": "Bronhiolele terminale se continuă cu bronhiolele respiratorii, care se deschid în alveole. Sursa: Sistemul respirator — Traheea, bronhiile și bronhiolele."
         },
         {
           "letter": "E",
@@ -1191,12 +1191,12 @@
         {
           "letter": "C",
           "text": "splina monitorizează sângele circulant, înglobează agenți patogeni și generează răspunsul imun",
-          "why": "Splina monitorizează sângele și conține celule care înglobează agenți patogeni. Tabelul 16.1 îi atribuie reglarea răspunsului imun, iar nodulilor generarea lui. Această distincție poate explica excluderea din barem. Sursa: Sistemul limfatic și imun — Tabelul 16.1, Splina."
+          "why": "Conform tabelului 16.1, celulele din splină reglează răspunsul imun. Răspunsul imun se generează în nodulii limfatici. Sursa: Sistemul limfatic și imun — Tabelul 16.1."
         },
         {
           "letter": "D",
           "text": "timusul este un organ împărțit în lobuli ce conțin limfocite T, produse și formate sub acțiunea timozinelor",
-          "why": "Lobulii timusului conțin limfocite T primitive care se maturizează sub influența timozinelor. Manualul atribuie acestor hormoni maturarea, fără a le atribui producerea inițială a limfocitelor. Sursa: Sistemul limfatic și imun — Timusul."
+          "why": "Timozinele contribuie la maturarea limfocitelor T primitive deja prezente în lobulii timusului. Sursa: Sistemul limfatic și imun — Timusul."
         },
         {
           "letter": "E",
@@ -1256,7 +1256,7 @@
         {
           "letter": "A",
           "text": "conductibilitatea este o proprietate specifică neuronului, asigurând transmiterea impulsului nervos spre și dinspre sistemul nervos central",
-          "why": "Neuronii conduc impulsuri către și dinspre sistemul nervos central. Conductibilitatea le este caracteristică, dar manualul o atribuie și celulelor musculare. Sursa: Introducere în anatomie și fiziologie — Mișcarea și alte funcții. Organizarea sistemului nervos — Măduva spinării și meningele."
+          "why": "Prin conductibilitate, neuronii senzitivi transmit impulsuri spre sistemul nervos central, iar neuronii motori le transmit de la acesta spre mușchi și glande. Sursa: Introducere în anatomie și fiziologie — Mișcarea și alte funcții. Țesutul nervos — Neuronii."
         },
         {
           "letter": "B",
@@ -1266,7 +1266,7 @@
         {
           "letter": "C",
           "text": "reproducerea sexuată asigură creșterea, dezvoltarea organismului și înlocuirea structurilor uzate",
-          "why": "Reproducerea sexuată dă naștere unui nou individ. Pentru creștere și repararea țesuturilor, manualul descrie diviziunea celulelor prin reproducere asexuată. Sursa: Introducere în anatomie și fiziologie — Mișcarea și alte funcții."
+          "why": "Reproducerea sexuată dă naștere unui nou individ. Creșterea și repararea țesuturilor implică diviziunea asexuată a celulelor. Sursa: Introducere în anatomie și fiziologie — Mișcarea și alte funcții."
         },
         {
           "letter": "D",
@@ -1304,12 +1304,12 @@
         {
           "letter": "C",
           "text": "FSH-ul, eliberat la nivelul hipotalamusului, stimulează maturarea tubilor seminiferi",
-          "why": "FSH favorizează maturarea tubilor seminiferi, dar este eliberat de hipofiza anterioară. Hipotalamusul controlează secreția lui prin GnRH. Sursa: Sistemul reproducător masculin — Hormonii masculini, Tabelul 22.3."
+          "why": "Hipofiza anterioară eliberează FSH, care stimulează maturarea tubilor seminiferi. Hipotalamusul controlează eliberarea FSH prin GnRH. Sursa: Sistemul reproducător masculin — Hormonii masculini, Tabelul 22.3."
         },
         {
           "letter": "D",
           "text": "epididimul produce un lichid cu pH acid și resoarbe spermatozoizii deteriorați și reziduurile",
-          "why": "Epididimul adaugă secreții lichidului spermatic și resoarbe spermatozoizii deteriorați și reziduurile. Aciditatea lichidului se datorează produșilor de degradare ai spermei stocate. Sursa: Sistemul reproducător masculin — Căile sistemului reproducător masculin."
+          "why": "Epididimul adaugă secreții lichidului spermatic și resoarbe spermatozoizii deteriorați și reziduurile. Produșii de degradare ai spermei stocate dau lichidului un pH acid. Sursa: Sistemul reproducător masculin — Căile sistemului reproducător masculin."
         },
         {
           "letter": "E",

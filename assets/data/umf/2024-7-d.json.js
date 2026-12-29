@@ -22,7 +22,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "cilii sunt atașați corpusculilor bazali de pe suprafața membranei celulare",
-          "why": "Manualul descrie mișcarea sincronă a cililor și deplasarea mucusului. Nu precizează poziția corpusculilor bazali, deci localizarea propusă, exclusă din barem, nu se poate verifica din acest pasaj. Sursa: Celula și fiziologia celulară — Citoplasma și organitele."
+          "why": "Cilii se mișcă sincron și deplasează mucusul din căile respiratorii. Manualul nu menționează atașarea lor de corpusculi bazali pe suprafața membranei. Sursa: Celula și fiziologia celulară — Citoplasma și organitele."
         },
         {
           "letter": "C",
@@ -167,7 +167,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "are pliuri pe suprafața sa internă, numai atunci când este gol",
-          "why": "Baremul acceptă „numai”. Manualul precizează că pliurile sunt evidente în stomacul gol și dispar la distensie, fără a stabili un prag exact de umplere. Sursa: Sistemul digestiv — Stomacul."
+          "why": "Pliurile de pe fața internă a stomacului sunt evidente când stomacul este gol și dispar când acesta se destinde. Sursa: Sistemul digestiv — Stomacul."
         },
         {
           "letter": "B",
@@ -177,7 +177,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "are rol și în stocarea alimentelor",
-          "why": "Stomacul păstrează temporar alimentele și le amestecă cu sucul gastric. Sursa: Sistemul digestiv — Stomacul."
+          "why": "Stomacul stochează temporar alimentele. Cele trei straturi musculare amestecă bolul alimentar și îl transformă în chim. Sursa: Sistemul digestiv — Stomacul."
         },
         {
           "letter": "D",
@@ -363,7 +363,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "stimulii gustativi sunt interpretați în lobii frontal și parietal",
-          "why": "Calea gustativă descrisă trece prin talamus și ajunge în lobul parietal. Manualul nu menționează și lobul frontal la interpretarea gustului. Sursa: Organele de simț — Gustul."
+          "why": "Impulsurile gustative ajung din talamus în lobul parietal, unde sunt interpretați stimulii gustativi. Sursa: Organele de simț — Gustul."
         },
         {
           "letter": "C",
@@ -547,7 +547,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "nivelul corpilor cetonici în sânge este crescut atunci când dieta este bogată în lipide și săracă în glucide",
-          "why": "Catabolismul accelerat al lipidelor crește producția de corpi cetonici. Manualul spune că o dietă bogată în lipide și săracă în glucide poate favoriza această creștere. Sursa: Metabolism și nutriție — Catabolismul lipidelor."
+          "why": "O dietă bogată în lipide și săracă în glucide poate duce la cetoacidoză, situație în care se formează cantități mari de corpi cetonici. Sursa: Metabolism și nutriție — Catabolismul lipidelor."
         },
         {
           "letter": "B",
@@ -774,7 +774,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "acizii grași cu lanț lung se absorb prin difuziune facilitată",
-          "why": "Manualul descrie difuziunea drept mecanism principal. Acizii grași cu lanț lung sunt reîncorporați în trigliceride, iar trecerea lor prin difuziune facilitată nu este precizată. Sursa: Sistemul digestiv — Jejunul și ileonul."
+          "why": "Principalul mecanism de absorbție a lipidelor este difuziunea. Acizii grași cu lanț lung intră în alcătuirea trigliceridelor, care difuzează în chiliferul central. Sursa: Sistemul digestiv — Jejunul și ileonul."
         },
         {
           "letter": "B",
@@ -1161,7 +1161,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "nu prezintă niciun antigen de grup sanguin pe suprafața eritrocitelor",
-          "why": "Baremul folosește modelul ABO și Rh al manualului. Hematiile 0⁻ nu au antigenele A, B sau Rh. Formularea „niciun antigen” se justifică doar în limitele acestui model. Sursa: Sângele — Grupele sanguine."
+          "why": "La grupa 0 lipsesc antigenele A și B de pe eritrocite. La persoanele Rh negative lipsește și antigenul Rh. Sursa: Sângele — Grupele sanguine."
         },
         {
           "letter": "D",
@@ -1236,7 +1236,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "serotonina determină apariția potențialelor postsinaptice inhibitorii",
-          "why": "Manualul asociază serotonina cu ritmul circadian, somnul și starea de veghe. Nu îi atribuie explicit potențialele inhibitorii menționate aici. Baremul exclude varianta. Sursa: Țesutul nervos — Tabelul 10.2, Sinapsa și neurotransmițătorii."
+          "why": "Manualul asociază serotonina cu ritmul circadian, somnul și starea de veghe. Nu îi atribuie producerea potențialelor postsinaptice inhibitorii. Sursa: Țesutul nervos — Tabelul 10.2, Sinapsa și neurotransmițătorii."
         },
         {
           "letter": "D",

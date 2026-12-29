@@ -548,12 +548,12 @@
         {
           "letter": "B",
           "text": "diametrul arteriolei eferente este mai mic decât al celei aferente",
-          "why": "Baremul exclude B, deși manualul confirmă că arteriola eferentă are un diametru mai mic decât cea aferentă. Diferența de diametru este o caracteristică anatomică ce explică presiunea glomerulară crescută. Cerința se referă la funcții, ceea ce ar putea explica excluderea. Sursa: Sistemul urinar — Filtrarea."
+          "why": "Arteriola eferentă are un diametru mai mic decât cea aferentă. Această diferență crește presiunea în capilarele glomerulare. Baremul nu punctează B. Sursa: Sistemul urinar — Filtrarea."
         },
         {
           "letter": "C",
           "text": "reabsorbția apei din tubul colector se realizează sub acțiunea aldosteronului",
-          "why": "ADH controlează permeabilitatea pentru apă în tubul colector. Manualul descrie acțiunea aldosteronului în principal în tubul distal, unde apa urmează sodiul. Sursa: Sistemul urinar — Activitatea hormonală, Figura 20.7."
+          "why": "ADH crește permeabilitatea tubului colector pentru apă. Aldosteronul stimulează reabsorbția sodiului în principal în tubul contort distal, iar apa urmează sodiul prin osmoză. Sursa: Sistemul urinar — Activitatea hormonală, Figura 20.7."
         },
         {
           "letter": "D",
@@ -586,7 +586,7 @@
         {
           "letter": "B",
           "text": "este vascularizat de vase care pornesc din poligonul lui Willis",
-          "why": "Trunchiul cerebral face parte din encefal. Baremul aplică acestei regiuni descrierea generală a circulației cerebrale. Manualul menționează vasele care pornesc din poligonul lui Willis, fără să detalieze aici vascularizația trunchiului cerebral. Sursa: Organizarea sistemului nervos — Encefalul. Sistemul cardiovascular — Tipuri de circulație sanguină."
+          "why": "Trunchiul cerebral face parte din encefal. Vasele care pornesc din poligonul lui Willis asigură circulația cerebrală. Sursa: Organizarea sistemului nervos — Encefalul. Sistemul cardiovascular — Tipuri de circulație sanguină."
         },
         {
           "letter": "C",
@@ -741,7 +741,7 @@
         {
           "letter": "C",
           "text": "la nivelul corpului se unește cu istmul trompelor uterine",
-          "why": "Istmul trompei se unește cu peretele uterin. Manualul identifică locul de unire cu trompele drept fundul uterin, porțiunea superioară a corpului uterin. Baremul exclude C, deși localizarea mai generală „la nivelul corpului” este compatibilă cu descrierea. Sursa: Sistemul reproducător feminin — Trompele uterine, Uterul, Figura 23.3."
+          "why": "Istmul trompei se unește cu uterul la nivelul fundului uterin, porțiunea superioară, bombată, a corpului uterin. Baremul nu punctează C. Sursa: Sistemul reproducător feminin — Trompele uterine, Uterul, Figura 23.3."
         },
         {
           "letter": "D",
@@ -751,7 +751,7 @@
         {
           "letter": "E",
           "text": "regenerarea endometrului, în faza proliferativă a ciclului menstrual, este influențată de nivelul în creștere al estrogenilor și progesteronului",
-          "why": "În faza proliferativă se reface și se îngroașă stratul funcțional. Manualul atribuie regenerarea creșterii nivelurilor de estrogeni și progesteron în această etapă. Sursa: Sistemul reproducător feminin — Ciclul menstrual."
+          "why": "Regenerarea stratului funcțional al endometrului începe în timpul menstruației. În faza proliferativă, stratul se îngroașă sub influența nivelurilor în creștere ale estrogenilor și progesteronului. Sursa: Sistemul reproducător feminin — Ciclul menstrual."
         }
       ]
     },
@@ -768,7 +768,7 @@
         {
           "letter": "A",
           "text": "între frontal și cele două parietale se formează articulații ce pot conține oase wormiene",
-          "why": "Între frontal și cele două parietale există suturi. Manualul arată că oasele wormiene pot apărea în anumite suturi craniene, fără să precizeze în care dintre ele. Baremul acceptă A. Sursa: Oasele și articulațiile — Clasificarea oaselor, Sinartrozele."
+          "why": "Între osul frontal și cele două oase parietale se formează suturi craniene. Aceste suturi pot conține oase wormiene. Sursa: Oasele și articulațiile — Sinartrozele, Clasificarea oaselor."
         },
         {
           "letter": "B",

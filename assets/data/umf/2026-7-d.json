@@ -279,7 +279,7 @@
         {
           "letter": "A",
           "text": "placenta secretă gonadotropină corionică umană (hCG), esențială pentru menținerea sarcinii",
-          "why": "Placenta produce hCG, care menține corpul galben funcțional. Asocierea este adevărată, dar placenta se formează din vilozități coriale și țesut uterin, în afara gonadelor. Sursa: Sistemul reproducător feminin — Fecundația."
+          "why": "Placenta secretă hCG, care menține corpul galben activ. Întrebarea se limitează la structuri din gonade, adică din ovare și testicule. Sursa: Sistemul endocrin — Hipofiza (glanda pituitară). Sistemul reproducător feminin — Fecundația."
         },
         {
           "letter": "B",
@@ -294,12 +294,12 @@
         {
           "letter": "D",
           "text": "celulele interstițiale testiculare secretă androgeni și estrogeni, implicați în apariția caracterelor sexuale secundare",
-          "why": "Manualul atribuie celulelor interstițiale testiculare producția de androgeni, în special testosteron. Menționează estrogenii la foliculul ovarian, fără să confirme aici secreția lor testiculară. Sursa: Sistemul reproducător masculin — Spermatozoizii, Hormonii masculini. Sistemul reproducător feminin — Oogeneza."
+          "why": "Celulele interstițiale din testicule produc androgeni, inclusiv testosteron. Manualul atribuie foliculilor ovarieni producerea estrogenilor. Sursa: Sistemul reproducător masculin — Spermatozoizii, Hormonii masculini. Sistemul reproducător feminin — Oogeneza."
         },
         {
           "letter": "E",
           "text": "corpul galben secretă cantități mari de progesteron și estrogeni în primele 3 luni de sarcină",
-          "why": "După fecundație, hCG menține activ corpul galben. Acesta continuă să secrete progesteron și estrogeni circa trei luni, până la preluarea funcției de placentă. Sursa: Sistemul reproducător feminin — Maturarea foliculului și ovulația, Fecundația."
+          "why": "După implantare, celulele placentare produc hCG, care menține corpul galben activ. Acesta secretă progesteron și estrogeni circa trei luni, apoi placenta preia această funcție. Sursa: Sistemul reproducător feminin — Maturarea foliculului și ovulația, Fecundația."
         }
       ]
     },
@@ -737,12 +737,12 @@
         {
           "letter": "B",
           "text": "la nivelul intestinului subțire, lipidele se absorb prin difuziune",
-          "why": "Nutrienții se absorb prin mai multe mecanisme. Pentru lipide, manualul indică difuziunea drept mecanismul principal. Sursa: Sistemul digestiv — Jejunul și ileonul."
+          "why": "În intestinul subțire, lipidele se absorb în principal prin difuziune. Sursa: Sistemul digestiv — Jejunul și ileonul."
         },
         {
           "letter": "C",
           "text": "la nivelul cavității orale, se absorb cantități mici de proteine",
-          "why": "În cavitatea orală au loc ingestia, mărunțirea și lubrifierea alimentelor. Manualul descrie absorbția aminoacizilor în intestinul subțire și nu menționează absorbția orală a proteinelor. Sursa: Sistemul digestiv — Cavitatea orală, Jejunul și ileonul."
+          "why": "În cavitatea orală, alimentele sunt mărunțite și amestecate cu salivă. Aminoacizii rezultați din digestia proteinelor se absorb la nivelul vilozităților intestinale. Sursa: Sistemul digestiv — Cavitatea orală, Jejunul și ileonul."
         },
         {
           "letter": "D",
@@ -921,7 +921,7 @@
         {
           "letter": "A",
           "text": "formarea de glucoză din aminoacizi, pentru îndepărtarea acestora din sânge",
-          "why": "Prin gluconeogeneză, ficatul poate folosi unii aminoacizi din sânge pentru a sintetiza glucoză. Glucagonul stimulează procesul. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
+          "why": "Glucagonul stimulează gluconeogeneza. Ficatul transformă unii aminoacizi în glucoză, îndepărtând astfel acești aminoacizi din sânge. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
         },
         {
           "letter": "B",
@@ -941,7 +941,7 @@
         {
           "letter": "E",
           "text": "gluconeogeneza, stimulată de glucagon și epinefrină",
-          "why": "Manualul atribuie glucagonului și epinefrinei accelerarea glicogenolizei. Pentru gluconeogeneză menționează explicit glucagonul, fără să confirme aici asocierea cu epinefrina. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
+          "why": "Glucagonul stimulează gluconeogeneza. Procesul pe care îl accelerează atât glucagonul, cât și epinefrina este glicogenoliza, adică degradarea glicogenului. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
         }
       ]
     },
@@ -1034,17 +1034,17 @@
         {
           "letter": "A",
           "text": "epiglotei",
-          "why": "Epiglota este descrisă drept cartilajul care acoperă intrarea în laringe în timpul înghițirii. Pasajul nu menționează fibre musculare netede în structura sa. Sursa: Sistemul respirator — Laringele."
+          "why": "Epiglota este un cartilaj în formă de frunză care acoperă intrarea în laringe în timpul înghițirii. Sursa: Sistemul respirator — Laringele."
         },
         {
           "letter": "B",
           "text": "ductului deferent",
-          "why": "Manualul menționează mușchi neted în anumite ducte și contracții peristaltice în căile genitale. Asocierea cu ductul deferent, care propulsează lichidul seminal, se deduce din aceste pasaje. Sursa: Țesutul muscular. Sistemul reproducător masculin — Căile sistemului reproducător masculin, Organe anexe."
+          "why": "Mușchiul neted din peretele ductului deferent asigură contracțiile peristaltice care propulsează lichidul seminal. Sursa: Țesutul muscular. Sistemul reproducător masculin — Căile sistemului reproducător masculin, Organe anexe."
         },
         {
           "letter": "C",
           "text": "peretelui capilar",
-          "why": "Peretele capilar este alcătuit dintr-un singur strat de celule endoteliale. Nu are o tunică musculară. Sursa: Sistemul cardiovascular — Tabelul 15.2, Figura 15.8."
+          "why": "Peretele capilar este alcătuit dintr-un singur strat de celule endoteliale. Nu are o tunică musculară. Sursa: Sistemul cardiovascular — Arteriole, capilare și venule, Figura 15.8."
         },
         {
           "letter": "D",
@@ -1230,7 +1230,7 @@
         {
           "letter": "C",
           "text": "acidul clorhidric secretat de celulele parietale ale glandelor gastrice transformă pepsinogenul în pepsină",
-          "why": "Baremul exclude C. Celulele parietale secretă acid clorhidric, care asigură mediul acid necesar activării pepsinogenului în pepsină. Cerința vizează enzimele digestive, iar manualul precizează că acidul clorhidric nu este o enzimă. Sursa: Sistemul digestiv — Stomacul, Tabelul 18.3, Tabelul 18.4."
+          "why": "Acidul clorhidric asigură mediul acid în care pepsinogenul se transformă în pepsină. Tabelul 18.4 precizează că acidul clorhidric nu este o enzimă. Sursa: Sistemul digestiv — Stomacul, Tabelul 18.3, Tabelul 18.4."
         },
         {
           "letter": "D",

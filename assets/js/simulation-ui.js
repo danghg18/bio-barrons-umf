@@ -100,5 +100,5 @@
     const link = document.createElement('a'); link.href=url; link.download='simulare-biologie-'+run.id+'.json'; link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  window.BBSimulationUI = {html,number,duration,start,startArchive,exportRun,registerBank};
+  window.BBSimulationUI = {html,number,duration,loadBank,start,startArchive,exportRun,registerBank};
 }());

@@ -132,6 +132,15 @@ try {
   assert.equal(await page.evaluate(id=>BBSimulationStore.get(id).result.grade,id),0.4);
   // Two identical 2023 admission papers and the simulation must retain independent attempts.
   const admission=page.locator('[data-simulation="2023-7-d"]');
+  // Emulate an older saved edition. Refresh only matching explanations in the review.
+  const admissionPath='**/assets/data/umf/2023-7-g.json';
+  await page.route(admissionPath,async route=>{
+    const response=await route.fetch(), bank=await response.json();
+    bank.questions[20].options[0].why='Explicație veche.';
+    bank.questions[21].prompt+=' (alt enunț)';
+    bank.questions[21].options[0].why='Explicație din altă ediție.';
+    await route.fulfill({response,json:bank});
+  },{times:1});
   await admission.locator('button').click();
   await page.waitForSelector('#intrebarea-1');
   assert.equal(await page.locator('.sim-page-heading h1').textContent(),'Admitere · Biologie');
@@ -140,6 +149,10 @@ try {
   for (const l of keys['2023-7-g'][0]) await page.locator('#intrebarea-1 input[value="'+l+'"]').check();
   await finish();
   assert.match(await page.locator('.sim-source').first().getAttribute('href'),/admitere-cluj-napoca-medicina-dentara-2023-7-.*pdf#page=2/);
+  await page.locator('#sim-map a').nth(20).click();
+  await page.locator('#intrebarea-21 .sim-explanation p').first().filter({hasText:'oase wormiene'}).waitFor();
+  assert.equal(await page.locator('#intrebarea-22 .sim-explanation p').first().textContent(),'Explicație din altă ediție.');
+  assert.equal(await page.evaluate(()=>BBSimulationStore.list()[0].questions[20].options[0].why),'Explicație veche.');
   await page.locator('.sim-page-heading a').click();
   await admission.locator('a').waitFor();
   assert.equal(await admission.locator('a').textContent(),'Nota 0,40');

@@ -37,6 +37,35 @@
     }
     return '<a class="sim-source" href="'+ui.html(question.sourceUrl)+'#grila-'+question.number+'">Grila '+(question.sourceNumber || question.number)+' din capitol</a>';
   }
+  // Keep the submitted snapshot and scores intact. An old review can use a
+  // newer explanation only for the exact same question, choices and key.
+  let reviewBank;
+  async function reviewExplanations(entry) {
+    if (entry?.kind !== 'Admitere') return;
+    const saved=run;
+    let bank;
+    try {
+      reviewBank ||= ui.loadBank(entry);
+      bank=await reviewBank;
+    } catch {
+      reviewBank=null;
+      return; // Offline without a bank: keep the explanations saved in the run.
+    }
+    if (run!==saved || bank?.storageKey!==entry.storageKey) return;
+    for (const [index,q] of saved.questions.entries()) {
+      const current=bank.questions?.[index];
+      if (!current || current.id!==q.id || current.prompt!==q.prompt ||
+          current.correct?.join('')!==q.correct.join('') ||
+          current.options?.length!==q.options.length ||
+          !q.options.every((o,i)=>o.letter===current.options[i]?.letter && o.text===current.options[i].text)) continue;
+      for (const [i,option] of q.options.entries()) {
+        const why=current.options[i].why;
+        if (typeof why!=='string' || !why || why===option.why) continue;
+        const paragraph=$('sim-option-'+index+'-'+option.letter)?.querySelector('p');
+        if (paragraph) paragraph.innerHTML=window.BBRenderAnswerExplanation(why,ui.html);
+      }
+    }
+  }
   function renderQuestions() {
     if(!run)return;
     const done=run.status==='completed';
@@ -60,6 +89,7 @@
     }).join('');
     $('sim-pagination').innerHTML=Array.from({length:Math.ceil(run.questions.length/10)},(_,index)=>'<a class="sim-secondary" href="#intrebarea-'+(index*10+1)+'" '+(index===page?'aria-current="page"':'')+'>'+ (index*10+1)+'–'+Math.min(run.questions.length,index*10+10)+'</a>').join('');
     controls();
+    if (done) reviewExplanations(core.archiveEntry(run.archiveId));
   }
   function renderResult() {
     const done=run?.status==='completed';$('sim-result').hidden=!done;
