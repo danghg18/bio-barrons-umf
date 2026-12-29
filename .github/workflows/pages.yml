@@ -1,0 +1,88 @@
+name: BioMed Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      restore_sha:
+        description: Optional full SHA of a previously verified BioMed Pages revision on main
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biomed-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select a previous revision for manual recovery
+        if: github.event_name == 'workflow_dispatch' && inputs.restore_sha != ''
+        env:
+          RESTORE_SHA: ${{ inputs.restore_sha }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$RESTORE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$RESTORE_SHA" "$GITHUB_SHA"
+          git checkout --detach "$RESTORE_SHA"
+          test -f scripts/package-pages.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run generate
+      - run: npm test
+      - run: npm run package:pages
+      - name: Check two offline releases using the packaged site
+        env:
+          BB_PAGES_ROOT: tmp/pages
+        run: node scripts/offline-release-test.mjs
+      - name: Keep the verified public files
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: tmp/pages
+          retention-days: 30
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check the hosting source and skip superseded pushes
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$mode" != workflow ]]; then
+            echo "::error::Choose GitHub Actions under Settings > Pages > Source to enable verified deployments."
+            exit 1
+          fi
+          if [[ "$head" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish the tested artifact
+        id: deployment
+        if: steps.source.outputs.current == 'true'
+        uses: actions/deploy-pages@v5

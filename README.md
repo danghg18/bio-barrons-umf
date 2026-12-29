@@ -4,11 +4,12 @@ Static Romanian biology lessons for UMF Cluj admission preparation. The deployed
 
 ## Local checks
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. Both generation and tests need the Chromium version installed by Playwright. The generator parses lessons locally with the same search routines as the browser.
 
 ```bash
 npm ci
 npx playwright install chromium
+npm run generate
 npm test
 ```
 
@@ -20,7 +21,7 @@ npm test
 2. Create the lesson at the exact public URL in that record. Keep educational content in `.page-section` elements named `page-<route>`, mark the authored default section with `.active`, and use ordinary `href="#route"` navigation links.
 3. Load `assets/js/chapters-data.js`, then `assets/js/lesson.js`, then `assets/js/chapter-redesign.js`. Put reusable behavior and presentation in shared assets; add a chapter-specific CSS or JavaScript file only for a real chapter-specific need.
 4. Put figures in `assets/images/chapters/<lowercase-kebab-chapter>/` with lowercase kebab-case names and update their lesson references.
-5. Run `npm run generate`, then `npm test`. The registry drives homepage publication/search state and themes; the generator updates the sitemap and service-worker inventory, so those files do not need hand editing.
+5. Run `npm run generate`, then `npm test`. The registry drives homepage publication/search state and themes. The generator refreshes the search index, loading placeholders, sitemap and both offline inventories. See [verified Pages deployments, rollback and performance checks](docs/performance.md).
 
 Keep existing `.html` URLs and section hashes stable. Treat lesson prose, figures, tables, quiz questions, answer keys, and explanations as reviewed educational content rather than infrastructure text.
 
