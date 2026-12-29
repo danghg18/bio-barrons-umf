@@ -12,11 +12,7 @@ The GinaMed biology PDFs linked by the registry are the source for prompts, choi
 
 `archiveId` is part of the existing personal simulation snapshot. The user-specific `bb.simulation.v1:` key, immutable submission, outbox, conflict handling and Supabase RPC are shared with chapter tests. Guest practice stays local until account import. Starting from either the archive or an older review checks for an active draft, waits for initial hydration when online and coordinates creation across tabs. Offline devices can create independent drafts, which remain separate in history.
 
-## Selected simulation questions
-
-In `testare.html#recapitulare`, the 34-question review covers selected biology items from the March and May papers. Reading the explanations creates no attempt. The timed practice keeps a separate `recap-simulari` ID, no deadline, its own last completed grade and the same owner-scoped history. Opening the grade returns to the submitted review. The 22 full papers remain unchanged as separate sessions.
-
-The selection in `scripts/generate-site-assets.mjs` lists the original paper IDs and question numbers. Edit the source banks and run `npm run generate` to rebuild the selection, direct-file companions and both precaches. The generator retains the original ID, choice order, key, PDF page and explanation for each question. Shared papers occur once. Only the displayed sequence runs from 1 to 34.
+The retired 34-question set keeps its `recap-simulari` ID only for reading history and finishing existing attempts from their snapshots. The catalog offers only the original papers. No separate selection is generated or cached.
 
 ## Sampling and scoring
 

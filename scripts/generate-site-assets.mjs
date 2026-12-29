@@ -179,31 +179,6 @@ for (const entry of simulation.archive) {
   simulation.createArchive(entry.id, bank, 0, 'validation');
   simulationBanks.set(entry.bankUrl, bank);
 }
-// Reuse the original IDs, PDF pages, answer keys and manual references.
-// Each shared biology paper is represented once in the selection.
-const selection = [
-  ['2023-5-g', 19],
-  ['2024-3-g', 3, 4, 13], ['2024-5-d', 10],
-  ['2025-3-g', 1, 18, 22],
-  ['2025-5-g', 3, 6, 10, 30], ['2025-5-d', 13, 16, 20, 26, 27, 29],
-  ['2026-3-g', 6, 13, 17, 22, 28, 35], ['2026-3-d', 12, 16, 26],
-  ['2026-5-g', 1, 11, 12], ['2026-5-d', 8, 9, 12, 18]
-];
-const recap = simulation.recap;
-const recapBank = {storageKey:recap.storageKey, version:1, questions:[]};
-for (const [sourceKey, ...numbers] of selection) {
-  const paper = simulation.archiveEntry(sourceKey);
-  const original = simulationBanks.get(paper.bankUrl).questions;
-  for (const sourceNumber of numbers) {
-    const question = original[sourceNumber-1];
-    if (question?.number !== sourceNumber || recapBank.questions.some(q=>q.id===question.id)) {
-      throw new Error('Missing or duplicated recap question ' + sourceKey + ' / ' + sourceNumber);
-    }
-    recapBank.questions.push({...question, number:recapBank.questions.length+1, sourceKey, sourceNumber});
-  }
-}
-simulation.createArchive(recap.id,recapBank,0,'validation');
-simulationBanks.set(recap.bankUrl,recapBank);
 for (const [path, bank] of simulationBanks) {
   const json = JSON.stringify(bank, null, 2);
   await emit(path, json + '\n');

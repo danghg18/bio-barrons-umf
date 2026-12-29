@@ -1,10 +1,9 @@
 /* Browsing years does not start the clock. Each specialty has its own history. */
 (() => {
   'use strict';
-  const { $, $$, on, cleanup, site, esc } = BBTesting;
+  const { $, $$, on, cleanup, site } = BBTesting;
   const root = $('#archive');
-  const { archive, archiveEntry, recap, paperLabel } = BBSimulationCore;
-  const selection = $('#recapitulare');
+  const { archive, archiveEntry } = BBSimulationCore;
   const store = BBSimulationStore, ui = BBSimulationUI;
   const years = [...new Set(archive.map(entry => entry.year))];
   const fromHash = () => years.findIndex(year => location.hash === '#an-' + year);
@@ -53,27 +52,23 @@
       <p id="archive-error" role="alert" hidden></p>
     </div>`;
 
-  selection.hidden = false;
-  $('#recap-count').textContent = recap.count + ' de grile';
-  const recapError = $('#recap-error');
-  const items = [...$$('[data-simulation]',root), selection];
+  const items = $$('[data-simulation]',root);
   const error = $('#archive-error',root);
   const runUrl = run => site('simulare.html?test=') + encodeURIComponent(run.id);
   let busy = false;
   function refresh() {
     const runs = store.list();
     for (const item of items) {
-      const entry = item === selection ? recap : archiveEntry(item.dataset.simulation);
+      const entry = archiveEntry(item.dataset.simulation);
       const attempts = runs.filter(run => run.archiveId === entry.id);
       const active = attempts.find(run => run.status === 'active');
       const last = attempts.filter(run => run.status === 'completed')
         .sort((a,b) => b.completedAt - a.completedAt)[0];
       const action = active ? 'Continuă' : last ? 'Refă' : 'Începe';
-      const button = $('.archive-start',item);
-      if (item === selection) button.firstElementChild.textContent = active ? 'Continuă testul' : last ? 'Refă testul' : 'Rezolvă testul';
+      const button = $('button',item);
       button.disabled = busy || window.BBAuth?.getState().initialized === false;
       button.setAttribute('aria-label',action + ' · ' + entry.title + ' · ' + entry.count + ' de grile');
-      const grade = $('.archive-grade',item);
+      const grade = $('a',item);
       grade.hidden = !last;
       if (last) {
         grade.href = runUrl(last);
@@ -92,14 +87,12 @@
       'Încercările se sincronizează cu contul tău.' : 'Autentifică-te pentru a păstra istoricul și pe alte dispozitive.';
   }
 
-  async function startPaper(event) {
+  on(root,'click',async event => {
     const button = event.target.closest('.archive-start');
     if (!button || busy) return;
-    const isRecap = button.id === 'recap-start';
-    const id = isRecap ? recap.id : button.closest('[data-simulation]').dataset.simulation;
-    const notice = isRecap ? recapError : error;
+    const id = button.closest('[data-simulation]').dataset.simulation;
     const owner = BBUserStorage.owner();
-    notice.hidden = true;
+    error.hidden = true;
     busy = true;
     button.setAttribute('aria-busy','true');
     refresh();
@@ -114,86 +107,21 @@
       location.href = runUrl(run);
     } catch (reason) {
       if (owner === BBUserStorage.owner()) {
-        notice.textContent = reason.message;
-        notice.hidden = false;
+        error.textContent = reason.message;
+        error.hidden = false;
       }
     } finally {
       busy = false;
       button.removeAttribute('aria-busy');
       refresh();
     }
-  }
-  on(root,'click',startPaper);
-  on($('#recap-start'),'click',startPaper);
-  on(document,'bb:cache-owner-change',()=>{recapError.hidden=error.hidden=true;refresh();});
+  });
+  on(document,'bb:cache-owner-change',()=>{error.hidden=true;refresh();});
   on(document,'bb:cache-change',refresh);
   on(document,'bb:simulation-change',refresh);
   on(window,'pageshow',refresh);
   window.BBAuth?.ready.then(refresh);
   refresh();
-
-  // Reading the answer key is independent of taking or resuming a timed test.
-  const toggle = $('#recap-toggle'), reader = $('#recap-reader'), picker = $('#recap-picker');
-  const prev = $('#recap-prev'), next = $('#recap-next');
-  let questions;
-  function showExplanation(index) {
-    const q = questions[index];
-    picker.selectedIndex = index;
-    prev.disabled = index === 0;
-    next.disabled = index === questions.length - 1;
-    const original = archiveEntry(q.sourceKey);
-    const links = archive.filter(p=>p.storageKey === original.storageKey).map(p=>
-      '<a href="'+esc(p.pdf)+'#page='+q.pdfPage+'" target="_blank" rel="noopener noreferrer">'+
-      esc(p.specialty)+' · PDF, p. '+q.pdfPage+' ↗</a>').join('');
-    const options = q.options.map(o=>{
-      const correct = q.correct.includes(o.letter);
-      return '<li'+(correct?' class="recap-correct"':'')+'><span class="recap-letter">'+o.letter+
-        '<span class="sr">'+(correct?' în barem':' în afara baremului')+'</span></span>'+
-        '<div><strong>'+esc(o.text)+'</strong><p>'+BBRenderAnswerExplanation(o.why,esc)+'</p></div></li>';
-    }).join('');
-    $('#recap-question').innerHTML = '<div class="recap-meta"><span>'+esc(q.chapterName)+'</span>'+
-      '<strong>Barem '+q.correct.join(', ')+'</strong></div><h3>'+esc(q.prompt)+'</h3>'+
-      '<ul>'+options+'</ul><div class="recap-links">'+links+'</div>';
-  }
-  on(picker,'change',()=>showExplanation(picker.selectedIndex));
-  on(prev,'click',()=>showExplanation(picker.selectedIndex-1));
-  on(next,'click',()=>showExplanation(picker.selectedIndex+1));
-  on(toggle,'click',async()=>{
-    if (!questions) {
-      recapError.hidden = true;
-      toggle.disabled = true;
-      toggle.textContent = 'Se încarcă…';
-      try {
-        const bank = await ui.loadBank(recap);
-        const review = BBSimulationCore.createArchive(recap.id,bank,0,'preview');
-        questions = review.questions;
-        const groups = new Map();
-        questions.forEach((q,i)=>{
-          if (!groups.has(q.sourceKey)) {
-            const group = document.createElement('optgroup');
-            group.label = paperLabel(archiveEntry(q.sourceKey));
-            groups.set(q.sourceKey,group);
-          }
-          groups.get(q.sourceKey).append(new Option('Grila '+(i+1)+' din '+questions.length,i));
-        });
-        picker.replaceChildren(...groups.values());
-        showExplanation(0);
-      } catch (reason) {
-        questions = null;
-        recapError.textContent = reason.message;
-        recapError.hidden = false;
-        toggle.textContent = 'Vezi explicațiile';
-        return;
-      } finally {toggle.disabled = false;}
-    }
-    reader.hidden = !reader.hidden;
-    toggle.setAttribute('aria-expanded',String(!reader.hidden));
-    toggle.textContent = reader.hidden ? 'Vezi explicațiile' : 'Ascunde explicațiile';
-    if (!reader.hidden) {
-      selection.scrollIntoView({block:'start'});
-      picker.focus({preventScroll:true});
-    }
-  });
 
   const bar = $('.t-tabs', root);
   const pill = $('.t-tabs-pill', bar);

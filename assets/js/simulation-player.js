@@ -32,7 +32,7 @@
   }
   function sourceLink(question) {
     const entry=core.archiveEntry(question.sourceKey) || core.archiveEntry(run.archiveId);
-    if(entry) {
+    if(entry?.pdf) {
       return '<a class="sim-source" target="_blank" rel="noopener noreferrer" href="'+entry.pdf+
         '#page='+Number(question.pdfPage)+'">Subiect și barem · GinaMed (PDF) ↗</a>';
     }
@@ -42,7 +42,7 @@
   // newer explanation only for the exact same question, choices and key.
   let reviewBank;
   async function reviewExplanations(entry) {
-    if (!entry) return;
+    if (!entry || entry.retired) return;
     const saved=run;
     let bank;
     try {
@@ -100,6 +100,7 @@
     const ongoing=run.archiveId && store.list().some(item=>item.archiveId===run.archiveId && item.status==='active');
     $('sim-result').innerHTML='<div class="sim-grade-block"><div><p class="sim-kicker">Test predat</p><h2 id="sim-result-title">Nota de antrenament — Biologie</h2><p>Reguli din 2023 · Ponderi egale · Formula detaliată pentru 2026 neconfirmată</p></div><div class="sim-grade">'+ui.number(result.grade)+'<span>din 10</span></div></div><div class="sim-result-facts"><span><strong>'+ui.number(result.points)+'</strong> din '+run.questions.length+' de puncte</span><span><strong>'+ui.duration(run.completedAt-run.startedAt)+'</strong> timp de lucru</span><span><strong>'+result.full+'</strong> integral</span><span><strong>'+result.partial+'</strong> parțial</span><span><strong>'+result.zero+'</strong> cu zero</span></div><div class="sim-result-actions"><button id="sim-repeat" type="button" class="sim-primary">' + (ongoing?'Continuă testul':archived?'Refă subiectul':'Test nou cu aceleași capitole') + '</button><a href="testare.html#simulation-history" class="sim-secondary">Testele mele</a><button id="sim-result-export" type="button" class="sim-link-button">Exportă rezultatul</button></div>';
     $('sim-result-export').addEventListener('click',()=>ui.exportRun(run));
+    if (archived?.retired) { $('sim-repeat').remove(); return; }
     $('sim-repeat').addEventListener('click',async()=>{
       const ticket=epoch, previous=run, button=$('sim-repeat');button.disabled=true;message('');
       try{
@@ -118,13 +119,12 @@
     nextRevision=run.revision;setPosition();
     const names=[...new Set(run.questions.map(question=>question.chapterName))];
     const entry=core.archiveEntry(run.archiveId);
-    const recap=entry===core.recap;
-    const subtitle=recap ? 'Simulări 2023–2026' : entry ? entry.monthName+' '+entry.year+' · '+entry.specialty : names.join(' · ');
+    const subtitle=entry?.retired ? 'Simulări 2023–2026' : entry ? entry.monthName+' '+entry.year+' · '+entry.specialty : names.join(' · ');
     $('sim-subtitle').textContent=run.questions.length+' de întrebări · '+subtitle;
     const back=document.querySelector('.sim-page-heading a');
     if(entry && back) {
-      back.href=recap ? 'testare.html#recapitulare' : 'testare.html#an-'+entry.year;
-      back.textContent=recap ? '← Înapoi la recapitulare' : '← Înapoi la subiecte';
+      back.href=entry.retired ? 'testare.html#simulation-history' : 'testare.html#an-'+entry.year;
+      back.textContent=entry.retired ? '← Înapoi la testele mele' : '← Înapoi la subiecte';
       document.querySelector('.sim-page-heading h1').textContent=entry.kind+' · Biologie';
       document.title=entry.title+' · BioMed';
     }

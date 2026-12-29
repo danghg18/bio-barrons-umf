@@ -75,7 +75,7 @@
   }
   async function startArchive(archiveId, owner) {
     const entry = core.archiveEntry(archiveId);
-    if (!entry) throw new Error('Subiectul nu este disponibil.');
+    if (!entry || entry.retired) throw new Error('Subiectul nu este disponibil.');
     if (!window.isSecureContext || !crypto.randomUUID || !navigator.locks?.request) {
       throw new Error('Deschide pagina prin HTTPS sau localhost pentru a salva testul.');
     }
