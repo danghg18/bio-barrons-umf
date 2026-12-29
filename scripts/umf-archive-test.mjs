@@ -53,8 +53,8 @@ try {
       if (state==='graded') {
         const grade=page.locator('.archive-grade:visible');
         const count=page.locator('[data-simulation="2023-5-g"] .archive-count');
-        const left=await grade.boundingBox(),right=await count.boundingBox();
-        assert.ok(left.x+left.width<=right.x,'Grade is on the left at '+width);
+        const left=await count.boundingBox(),right=await grade.boundingBox();
+        assert.ok(left.x+left.width<=right.x,'Grade is on the right at '+width);
         assert.equal(await count.evaluate(el=>getComputedStyle(el).color),'rgb(104, 104, 104)');
         assert.equal(await grade.locator('strong').evaluate(el=>getComputedStyle(el).color),'rgb(17, 100, 63)');
         assert.ok(await grade.locator('strong').evaluate(el=>Number(getComputedStyle(el).fontWeight)>=700));

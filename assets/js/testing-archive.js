@@ -19,11 +19,11 @@
         <ul aria-labelledby="archive-${year}-${month}">
           ${papers.filter(entry => entry.monthName === month).map(entry => `
             <li data-simulation="${entry.id}">
-              <a class="archive-grade" hidden></a>
               <button type="button" class="archive-start">
                 <span class="archive-name">${entry.specialty}</span>
                 <span class="archive-count">${entry.count} de grile</span>
               </button>
+              <a class="archive-grade" hidden></a>
             </li>`).join('')}
         </ul>
       </div>`).join('')}

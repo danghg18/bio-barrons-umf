@@ -193,8 +193,8 @@
 #archive .archive-count {font-size:14px;font-weight:400;color:#686868;white-space:nowrap}
 #archive .archive-grade {
   flex:none;
-  padding:6px 5px;
-  min-width:58px;
+  padding:9px 5px;
+  min-width:56px;
   text-align:center;
   background:#e4f4e9;
   border-radius:12px;
@@ -216,6 +216,11 @@
   #archive .archive-heading {flex-wrap:wrap}
   #archive .archive-start {gap:4px;padding-right:0}
   #archive .archive-count {font-size:13px}
+}
+@media(min-width:521px) {
+  #archive .archive-month ul:has(.archive-grade:not([hidden])) {
+    column-gap:clamp(28px,3vw,48px);
+  }
 }
 @media(max-width:520px) {
   #archive [role="tabpanel"]:has(.archive-grade:not([hidden])) ul {grid-template-columns:1fr;row-gap:4px}
