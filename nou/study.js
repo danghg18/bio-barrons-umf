@@ -81,12 +81,29 @@
     });
   }
 
+  // Check during a long lesson or simulation too. Do not reload on controllerchange.
+  async function watchForUpdates() {
+    if (!('serviceWorker' in navigator)) return;
+    const registration = await navigator.serviceWorker.register('sw.js', {updateViaCache:'none'});
+    const interval = 15 * 60 * 1000;
+    let lastCheck = Date.now();
+    function check(force) {
+      if (!navigator.onLine || document.hidden || registration.installing || !registration.active) return;
+      if (!force && Date.now() - lastCheck < interval) return;
+      lastCheck = Date.now();
+      registration.update().catch(() => {});
+    }
+    setInterval(() => check(false), interval);
+    document.addEventListener('visibilitychange', () => check(false));
+    addEventListener('online', () => check(true));
+  }
+
   function init() {
     previewLinks(); navigationPill(); accountMotion(); motion();
     addEventListener('pageshow', previewLinks);
     addEventListener('hashchange', previewLinks);
     document.addEventListener('bb:quiz-ready', previewLinks);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    watchForUpdates().catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
