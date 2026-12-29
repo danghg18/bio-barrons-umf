@@ -167,7 +167,11 @@ await emit(catalogSearch.path, catalogSearch.content);
 for (const file of ['index.html', ...(registry.BIO_SITE.pages || []).map(p => p.url), ...chapters.map(c => c.url), ...resources.map(r => r.url)]) {
   const html = await readFile(new URL(file, root), 'utf8');
   let generated = renderStudyShell(renderPublicMetadata(html, file, registry, quizIndex));
-  generated = renderCatalogSearch(generated, catalogSearch.url);
+  generated = renderCatalogSearch(generated, catalogSearch.url)
+    // The light-only stylesheet is authoritative. Retiring a legacy preference
+    // must not stall parsing while the stylesheets ahead of it are in flight.
+    .replace(/(<script src="assets\/js\/light-mode\.js[^"]*")(?: defer)?>/, '$1 defer>')
+    .replace(/src="assets\/js\/quiz-player\.js[^"]*"/, 'src="assets/js/quiz-player.js?v=map2"');
   // Every lesson receives the same generated inventory before progress UI starts.
   if (lessonFiles.has(file) && !generated.includes('src="assets/js/study-sections.js"')) {
     generated = generated.replace(/(<script src="assets\/js\/chapter-redesign\.js[^"\n]*"><\/script>)/,

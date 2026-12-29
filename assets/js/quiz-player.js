@@ -507,7 +507,11 @@
     syncAllQuestionCards(); syncProgress();
   }
 
+  // Question numbers are stable, but mistake practice can replace the whole map.
+  var mapLinks = new Map();
+
   function renderNavigation() {
+    mapLinks.clear();
     var root = document.getElementById("quiz-navigation");
     if (!root) return;
     var indexed = (window.BB_QUIZ_INDEX || []).find(function (item) { return item.storageKey === quiz.storageKey; });
@@ -525,23 +529,27 @@
         var range = quiz.ranges.find(function (item) { return question.number >= item.start && question.number <= item.end; });
         return '<a href="#grila-' + question.number + '" data-map-question="' + question.id + '" data-range="' + range.id + '"><span class="quiz-map-number">' + question.number + '</span><span class="quiz-map-icon" aria-hidden="true">○</span></a>';
       }).join("") + '</div></div>';
+    root.querySelectorAll('[data-map-question]').forEach(function (link) {
+      mapLinks.set(link.dataset.mapQuestion, link);
+    });
     syncStorageNotice();
   }
 
   function syncQuestionMap() {
     var active = document.querySelector(".page-section.active");
     quiz.questions.forEach(function (question) {
-      var link = document.querySelector('[data-map-question="' + question.id + '"]');
+      var link = mapLinks.get(question.id);
       if (!link) return;
       var saved = state.questions[question.id];
       var status = saved && saved.verified ? (saved.correct ? "correct" : "wrong") : (saved && saved.selected.length ? "in-progress" : "incomplete");
+      link.classList.toggle("is-current-range", !!active && active.id === "page-" + link.dataset.range);
+      if (link.dataset.status === status) return;
       var labels = {correct: "Corectă", wrong: "Greșită", "in-progress": "În lucru", incomplete: "Necompletată"};
       var icons = {correct: "✓", wrong: "×", "in-progress": "◐", incomplete: "○"};
       link.dataset.status = status;
       link.setAttribute("aria-label", "Grila " + question.number + ": " + labels[status]);
       link.setAttribute("title", "Grila " + question.number + ": " + labels[status]);
       link.querySelector(".quiz-map-icon").textContent = icons[status];
-      link.classList.toggle("is-current-range", !!active && active.id === "page-" + link.dataset.range);
     });
   }
 
@@ -619,10 +627,13 @@
     }
   }
 
-  function syncAllQuestionCards() {
+  function syncAllQuestionCards(initialRender) {
     quiz.questions.forEach(function (question) {
-      var card = document.querySelector('[data-question-id="' + question.id + '"]');
-      if (card) syncQuestionCard(card, question);
+      // New cards already have blank, enabled inputs. Resets and account switches
+      // must still clear stale DOM even when there is no corresponding saved row.
+      if (initialRender && !state.questions[question.id]) return;
+      var card = document.getElementById('grila-' + question.number);
+      if (card && card.dataset.questionId === question.id) syncQuestionCard(card, question);
     });
   }
 
@@ -660,11 +671,14 @@
     });
 
     if (practiceMode) syncPracticeSummary();
+    // Most pages use only the global summary. Never scan the entire quiz per range.
+    var meters = document.querySelectorAll('[data-range-progress]');
+    if (!meters.length && !document.querySelector('.quiz-range-score')) return;
     quiz.ranges.forEach(function (range) {
       var stats = rangeStats(range);
       var count = quiz.questions.filter(function (q) { return q.number >= range.start && q.number <= range.end; }).length;
-      document.querySelectorAll('[data-range-progress="' + range.id + '"]').forEach(function (node) {
-        node.textContent = stats.verified + "/" + count;
+      meters.forEach(function (node) {
+        if (node.dataset.rangeProgress === range.id) node.textContent = stats.verified + "/" + count;
       });
       var section = document.getElementById("page-" + range.id);
       if (section) {
@@ -1009,7 +1023,7 @@
       quiz.ranges.forEach(renderRange);
       renderOverallProgress();
       renderNavigation();
-      syncAllQuestionCards();
+      syncAllQuestionCards(true);
       syncProgress();
       syncAnalyticsNotice();
       installEvents();
