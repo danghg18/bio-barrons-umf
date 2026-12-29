@@ -700,7 +700,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "fovea centrală conține doar conuri, asigurând perceperea vederii diurne, a detaliilor și a culorilor",
-          "why": "Conurile concentrate în fovee permit distingerea culorilor și a detaliilor în lumină puternică. Baremul acceptă „doar”, deși textul precizează concentrarea lor, fără a afirma exclusivitatea. Sursa: Organele de simț — Fiziologia vederii."
+          "why": "În foveea centrală se concentrează celulele cu conuri. Ele asigură vederea diurnă și permit distingerea detaliilor și a culorilor. Sursa: Organele de simț — Fiziologia vederii."
         },
         {
           "letter": "C",

@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="assets/css/accounts.css?v=20260926-polish1">
 <link rel="stylesheet" href="assets/css/testing-workspace.css?v=20261229-coloane1">
 <link rel="stylesheet" href="assets/css/testing-catalog.css?v=20261229">
-<link rel="stylesheet" href="assets/css/testing-archive.css?v=20261229-subiecte1">
+<link rel="stylesheet" href="assets/css/testing-archive.css?v=20261229-recap1">
+<link rel="stylesheet" href="assets/css/answer-explanation.css?v=inline-source1">
 <link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">
 <link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">
@@ -125,6 +126,39 @@
     </details>
   </section>
   <section id="archive" class="block" aria-labelledby="archive-title"></section>
+  <section id="recapitulare" class="block" aria-labelledby="recap-title" hidden>
+    <div class="recap-head">
+      <svg class="recap-art" aria-hidden="true" viewBox="0 0 94 82" fill="none" stroke="#295343" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="rotate(-12 44 44)">
+          <rect x="14" y="12" width="52" height="62" rx="6" fill="#e1eee1"/>
+          <path d="M22 26h31M22 34h27M22 42h31"/>
+        </g>
+        <g transform="rotate(8 53 39)">
+          <rect x="27" y="7" width="51" height="64" rx="6" fill="#fffefb"/>
+          <path d="M36 21h29" stroke-width="3"/>
+          <path d="M48 33h20M48 45h15M48 57h18"/>
+          <circle cx="38" cy="33" r="3.3" fill="#ffb7b2"/><circle cx="38" cy="45" r="3.3"/><circle cx="38" cy="57" r="3.3" fill="#ffb7b2"/>
+          <path d="M61 7v12l5-3 5 3V7" fill="#ffb7b2"/>
+        </g>
+      </svg>
+      <div><h2 id="recap-title">Grile din <em>simulări</em></h2>
+      <p><span id="recap-count"></span> · UMF Cluj 2023–2026</p></div>
+    </div>
+    <div class="recap-actions">
+      <button type="button" class="archive-start" id="recap-start"><span>Rezolvă testul</span><span aria-hidden="true">→</span></button>
+      <button type="button" id="recap-toggle" aria-expanded="false" aria-controls="recap-reader">Vezi explicațiile</button>
+      <a class="archive-grade" hidden></a>
+    </div>
+    <p id="recap-error" role="alert" hidden></p>
+    <div id="recap-reader" hidden>
+      <div class="recap-nav">
+        <button type="button" id="recap-prev" aria-label="Grila precedentă">←</button>
+        <select id="recap-picker" aria-label="Alege grila"></select>
+        <button type="button" id="recap-next" aria-label="Grila următoare">→</button>
+      </div>
+      <article id="recap-question" aria-live="polite"></article>
+    </div>
+  </section>
   <noscript>Activează JavaScript pentru a configura un test și a vedea progresul.</noscript>
 </main>
 
@@ -151,7 +185,7 @@
 <script src="assets/js/note-content.js"></script>
 <script src="assets/js/note-editor.js"></script>
 <script src="assets/js/notes.js?v=20260926-polish1"></script>
-<script src="assets/js/simulation-core.js?v=20261229-subiecte1"></script>
+<script src="assets/js/simulation-core.js?v=20261229-recap1"></script>
 <script src="assets/js/simulation-store.js?v=20261229-umf1"></script>
 <script src="assets/js/simulation-ui.js?v=20261229-manual2"></script>
 <script src="nou/assets/vendor/gsap.min.js"></script>
@@ -160,7 +194,8 @@
 <script src="assets/js/testing-catalog.js?v=20261229"></script>
 <script src="assets/js/simulation-builder.js?v=20261229-coloane1"></script>
 <script src="assets/js/testing-progress.js?v=20261229"></script>
-<script src="assets/js/testing-archive.js?v=20261229-subiecte1"></script>
+<script src="assets/js/answer-explanation.js?v=inline-source1"></script>
+<script src="assets/js/testing-archive.js?v=20261229-recap1"></script>
 <script src="assets/js/offline.js"></script>
 <script src="assets/js/site-header.js?v=softly-main1" defer></script>
 <script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>

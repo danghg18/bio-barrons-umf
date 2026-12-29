@@ -159,6 +159,57 @@ try {
   assert.equal(await row.locator('a').textContent(),'Nota 0,00');
   assert.equal(await page.locator('[data-simulation="2023-7-g"] .archive-grade').isVisible(),false);
   assert.match(await page.locator('.sim-history-row').first().textContent(),/Admitere · Iulie 2023 · Medicină dentară/);
+  // The study sheet is read-only. Its practice test has an independent history.
+  const recap=page.locator('#recapitulare');
+  const bank=JSON.parse(await readFile(resolve(root,'assets/data/umf/recap-simulari.json'),'utf8'));
+  assert.equal(bank.questions.length,34);
+  assert.equal(new Set(bank.questions.map(q=>q.id)).size,34);
+  async function checkRecapLayout(name) {
+    for (const width of [1440,930,768,390,320]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow '+width);
+      if (process.env.BB_ARCHIVE_OUTPUT) await recap.screenshot({path:resolve(process.env.BB_ARCHIVE_OUTPUT,name+'-'+width+'.png')});
+    }
+  }
+  await checkRecapLayout('recap');
+  await recap.locator('#recap-toggle').click();
+  await recap.locator('#recap-question li').first().waitFor();
+  await checkRecapLayout('recap-reader');
+  for (const [i,q] of bank.questions.entries()) {
+    const paper=papers.find(p=>p.id===q.sourceKey);
+    assert.ok(['Simulare','Presimulare'].includes(paper.kind));
+    const original=JSON.parse(await readFile(resolve(root,paper.bankUrl),'utf8')).questions[q.sourceNumber-1];
+    assert.deepEqual(q,{...original,number:i+1,sourceKey:paper.id,sourceNumber:original.number});
+    assert.equal(q.correct.join(''),keys[paper.storageKey][q.sourceNumber-1]);
+    await recap.locator('#recap-picker').selectOption(String(i));
+    assert.equal(await recap.locator('#recap-question h3').textContent(),original.prompt);
+    assert.deepEqual(await recap.locator('#recap-question li p').allTextContents(),original.options.map(o=>o.why));
+    assert.equal(await recap.locator('#recap-question .bb-answer-reference').count(),5);
+    assert.equal(await recap.locator('#recap-question .recap-links a').first().getAttribute('href'),paper.pdf+'#page='+q.pdfPage);
+  }
+  assert.equal(await page.evaluate(()=>BBSimulationStore.list().length),3);
+  assert.equal(await recap.locator('#recap-next').isDisabled(),true);
+  await recap.locator('#recap-prev').click();
+  assert.equal(await recap.locator('#recap-picker').inputValue(),'32');
+  await recap.locator('#recap-toggle').click();
+  await recap.locator('#recap-start').click();
+  await page.waitForSelector('#intrebarea-1');
+  const recapId=new URL(page.url()).searchParams.get('test');
+  assert.equal(await page.locator('#sim-map a').count(),34);
+  assert.equal(await page.evaluate(id=>BBSimulationStore.get(id).deadline,recapId),null);
+  for(const l of bank.questions[0].correct)await page.locator('#intrebarea-1 input[value="'+l+'"]').check();
+  await page.waitForFunction(([id,n])=>BBSimulationStore.get(id).answers[0].length===n,[recapId,bank.questions[0].correct.length]);
+  await page.reload();await page.waitForSelector('#intrebarea-1');
+  assert.equal(await page.locator('#intrebarea-1 input:checked').count(),bank.questions[0].correct.length);
+  await finish();
+  assert.match(await page.locator('.sim-source').first().getAttribute('href'),/simulare-.*2023-5-.*pdf#page=4/);
+  await page.locator('.sim-page-heading a').click();
+  await recap.locator('.archive-grade').waitFor();
+  assert.equal(new URL(page.url()).hash,'#recapitulare');
+  assert.equal(await recap.locator('.archive-grade').textContent(),'Nota 0,29');
+  assert.match(await page.locator('.sim-history-row').first().innerText(),/Recapitulare · Simulări/);
+  assert.equal(await row.locator('a').textContent(),'Nota 0,00');
+  await checkRecapLayout('recap-grade');
   await page.evaluate(()=>{BBUserStorage.activate('alice');BBUserStorage.activate('bob');});
   assert.equal(await page.locator('.archive-grade:visible').count(),0);
   // The old grade and a second tab must not produce an extra draft.
@@ -189,7 +240,13 @@ try {
   await p.waitForSelector('#intrebarea-1');
   assert.equal(await p.locator('.sim-page-heading h1').textContent(),'Admitere · Biologie');
   assert.equal(await p.locator('.sim-map a').count(),35);
+  await p.locator('.sim-page-heading a').click();
+  await p.locator('#recap-toggle').click();
+  await p.locator('#recap-question .bb-answer-reference').first().waitFor();
+  await p.locator('#recap-start').click();
+  await p.waitForSelector('#intrebarea-1');
+  assert.equal(await p.locator('#sim-map a').count(),34);
   await offline.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS 22 papers, source and key integrity, elapsed time, last question, resume, retake, grade, history, account isolation and offline access.');
+  console.log('PASS 22 papers, 34-question review and timed practice, source and key integrity, elapsed time, last question, resume, retake, grade, history, account isolation and offline access.');
 } finally {await browser.close();await new Promise(done=>server.close(done));}

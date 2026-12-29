@@ -292,7 +292,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "musculara - formată din mușchi netezi",
-          "why": "În descrierea generală, tunica musculară conține mușchi neted. Baremul acceptă regula generală, deși treimea superioară a esofagului are musculatură striată. Sursa: Sistemul digestiv — Tractul gastrointestinal, Esofagul."
+          "why": "Tunica musculară a tractului gastrointestinal are un strat intern de mușchi netezi circulari și un strat extern de mușchi netezi longitudinali. Sursa: Sistemul digestiv — Tractul gastrointestinal."
         },
         {
           "letter": "D",
@@ -330,7 +330,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "formează aglomerări limfoide și la nivelul intestinului gros",
-          "why": "Baremul exclude intestinul gros. Manualul menționează duodenul și mai ales ileonul, dar formularea despre peretele intestinal nu exclude explicit alte segmente. Sursa: Sistemul limfatic și imun — Nodulii limfatici și țesutul limfoid. Sistemul digestiv — Duodenul."
+          "why": "Plăcile Peyer se găsesc mai ales în ileon. În submucoasa duodenului apar aglomerări limfoide asemănătoare. Ambele segmente aparțin intestinului subțire. Sursa: Sistemul limfatic și imun — Nodulii limfatici și țesutul limfoid. Sistemul digestiv — Duodenul."
         },
         {
           "letter": "D",
@@ -450,12 +450,12 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "ADH - crește reabsorbția apei în ansa Henle",
-          "why": "Manualul localizează reglarea reabsorbției apei prin ADH la tubul contort distal și la tubul colector. Sursa: Sistemul urinar — Tabelul 20.1, Activitatea hormonală."
+          "why": "ADH favorizează reabsorbția apei în tubul contort distal și în tubul colector. Sursa: Sistemul urinar — Tabelul 20.1, Activitatea hormonală."
         },
         {
           "letter": "E",
           "text": "glucagonul - determină hiperglicemie",
-          "why": "Glucagonul accelerează glicogenoliza în ficat, ceea ce crește glicemia. Lecția despre metabolism folosește explicit expresia „produc hiperglicemie” pentru glucagon și epinefrină. În starea postabsorbtivă, glucagonul participă la menținerea glicemiei. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei, Stări metabolice."
+          "why": "Glucagonul accelerează glicogenoliza în ficat. Glucoza eliberată în sânge crește glicemia, ceea ce explică efectul hiperglicemiant. Sursa: Sistemul endocrin — Pancreasul. Metabolism și nutriție — Fiziologia metabolismului glucozei."
         }
       ]
     },
@@ -657,7 +657,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "depolarizarea este inițiată când potențialul de membrană la nivelul neuronului atinge valoarea de -55 mV",
-          "why": "Manualul descrie depolarizarea inițială înaintea pragului de aproximativ −55 mV. La prag se deschid canalele de sodiu voltaj-dependente, iar intrarea sodiului se accelerează. A este în barem, dar „este inițiată” se potrivește numai fazei rapide. Sursa: Țesutul nervos — Impulsul nervos."
+          "why": "La pragul de aproximativ −55 mV se deschid canalele de sodiu voltaj-dependente. Ionii de Na⁺ intră rapid în neuron, iar depolarizarea se accelerează. Sursa: Țesutul nervos — Impulsul nervos."
         },
         {
           "letter": "B",
@@ -677,7 +677,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "în depolarizare, ionii de Na pătrund foarte lent în celulă, prin canalele de Na-voltaj dependente",
-          "why": "La prag, deschiderea canalelor de sodiu voltaj-dependente permite un influx rapid de Na⁺, care durează aproximativ o milisecundă. Sursa: Țesutul nervos — Impulsul nervos."
+          "why": "Prin canalele de sodiu voltaj-dependente, ionii de Na⁺ pătrund rapid în neuron. Influxul durează aproximativ o milisecundă. Sursa: Țesutul nervos — Impulsul nervos."
         }
       ]
     },

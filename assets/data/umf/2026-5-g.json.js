@@ -36,7 +36,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "asigură spermatogeneza la nivelul tubilor seminiferi sub acțiunea LH",
-          "why": "FSH induce spermatogeneza. LH o asistă și stimulează secreția de testosteron. Baremul distinge inducerea de sprijinul hormonal, deși formularea „sub acțiunea LH” e ambiguă. Sursa: Sistemul reproducător masculin — Hormonii masculini."
+          "why": "FSH induce spermatogeneza în tubii seminiferi. LH sprijină acest proces și stimulează celulele interstițiale să producă testosteron. Sursa: Sistemul reproducător masculin — Hormonii masculini."
         }
       ]
     },
@@ -392,12 +392,12 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "este un segment al intestinului subțire interpus între stomac și ileon",
-          "why": "Imediat după duoden urmează jejunul. Dacă „interpus” indică vecinătatea directă, aceasta explică excluderea din barem. În sens larg, duodenul precedă și ileonul. Sursa: Sistemul digestiv — Duodenul."
+          "why": "Duodenul se află între stomac și jejun. Ileonul urmează după jejun și este ultimul segment al intestinului subțire. Sursa: Sistemul digestiv — Duodenul."
         },
         {
           "letter": "B",
           "text": "conține în submucoasă glande Brunner ce secretă mucus alcalin",
-          "why": "Glandele Brunner din submucoasa duodenală produc mucus alcalin care ajută la neutralizarea chimului acid. Sursa: Sistemul digestiv — Duodenul."
+          "why": "Glandele Brunner din submucoasa duodenului secretă mucus alcalin, care contribuie la neutralizarea chimului acid. Sursa: Sistemul digestiv — Duodenul."
         },
         {
           "letter": "C",
@@ -444,7 +444,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "sunt prezente sub forma de aglomerări limfoide și la nivelul intestinului gros",
-          "why": "Baremul exclude intestinul gros. Manualul menționează duodenul și mai ales ileonul, dar formularea despre peretele intestinal nu exclude explicit alte segmente. Sursa: Sistemul limfatic și imun — Nodulii limfatici și țesutul limfoid. Sistemul digestiv — Duodenul."
+          "why": "Plăcile Peyer se găsesc mai ales în ileon. În submucoasa duodenului apar aglomerări limfoide asemănătoare. Ambele segmente aparțin intestinului subțire. Sursa: Sistemul limfatic și imun — Nodulii limfatici și țesutul limfoid. Sistemul digestiv — Duodenul."
         },
         {
           "letter": "E",

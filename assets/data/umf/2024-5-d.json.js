@@ -366,7 +366,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "prezintă un nucleu cu mai mulți lobi",
-          "why": "Baremul generalizează. Neutrofilele și eozinofilele au nucleu lobat, iar la bazofile tabelul descrie un nucleu neregulat, frecvent în S. Sursa: Sângele — Tabelul 14.2."
+          "why": "Nucleul neutrofilului are 3–5 lobi, iar cel al eozinofilului are doi. Bazofilul are un nucleu neregulat, frecvent în formă de S. Sursa: Sângele — Tabelul 14.2, Figura 14.5."
         },
         {
           "letter": "C",
@@ -381,7 +381,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "sunt esențiale pentru coagulare",
-          "why": "Tabelul atribuie plachetelor rolul esențial în coagulare. Sursa: Sângele — Tabelul 14.3."
+          "why": "Trombocitele sunt esențiale pentru coagulare. Ele aderă la fibrele de colagen din peretele vascular lezat, formează agregate și participă la coagularea sângelui. Sursa: Sângele — Tabelul 14.3, Plachetele sanguine."
         }
       ]
     },

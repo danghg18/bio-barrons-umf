@@ -437,27 +437,27 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "prezintă aglomerări limfoide, ca și faringele",
-          "why": "Aglomerările limfoide descrise sunt amigdalele din regiunea orală și faringiană. Pasajul despre laringe nu îi atribuie aceeași caracteristică. Sursa: Sistemul limfatic și imun — Nodulii limfatici și țesutul limfoid. Sistemul respirator — Laringele."
+          "why": "Amigdala faringiană se află pe peretele posterior al nazofaringelui, iar amigdalele palatine se află pe pereții laterali ai faringelui. Sursa: Sistemul respirator — Faringele, Laringele."
         },
         {
           "letter": "B",
           "text": "este format din 11 cartilaje",
-          "why": "Manualul numără 11 structuri cartilaginoase în alcătuirea laringelui. Sursa: Sistemul respirator — Laringele."
+          "why": "Țesutul conjunctiv al laringelui conține 11 structuri cartilaginoase. Cea mai mare este cartilajul tiroid. Sursa: Sistemul respirator — Laringele."
         },
         {
           "letter": "C",
           "text": "reprezintă continuarea superioară a traheei",
-          "why": "Laringele se află la extremitatea superioară a traheei și face legătura cu faringele. Sursa: Sistemul respirator — Tabelul 17.1."
+          "why": "Laringele se află la extremitatea superioară a traheei și face legătura cu faringele. Sursa: Sistemul respirator — Laringele, Tabelul 17.1."
         },
         {
           "letter": "D",
           "text": "este o structură ce servește și pentru fonație",
-          "why": "Pliurile din pereții laringelui participă la producerea sunetelor. Sursa: Sistemul respirator — Laringele."
+          "why": "La expirație, aerul face să vibreze corzile vocale din laringe, producând sunete. Sursa: Sistemul respirator — Laringele."
         },
         {
           "letter": "E",
           "text": "este implicat și în deglutiție",
-          "why": "Baremul omite E. Epiglota este un cartilaj al laringelui și protejează căile respiratorii la înghițire. În acest sens, formularea largă permite și un rol în deglutiție. Sursa: Sistemul respirator — Laringele. Sistemul digestiv — Figura 18.4."
+          "why": "La înghițire, mușchii faringieni împing bolul alimentar în esofag. Epiglota acoperă intrarea în laringe și protejează calea respiratorie. Sursa: Sistemul respirator — Faringele. Sistemul digestiv — Figura 18.4, Esofagul."
         }
       ]
     },
@@ -602,12 +602,12 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "membrana nucleară are pori ce permit ieșirea subunităților ribozomale din nucleu",
-          "why": "Porii învelișului nuclear permit comunicarea cu citoplasma, unde se asamblează subunitățile ribozomale produse cu participarea nucleolului. Sursa: Celula și fiziologia celulară — Nucleul."
+          "why": "Subunitățile ribozomale formate în nucleu trec prin porii învelișului nuclear în citoplasmă, unde se asamblează în ribozomi. Sursa: Celula și fiziologia celulară — Nucleul."
         },
         {
           "letter": "E",
           "text": "nucleul reprezintă cel mai mare organit celular",
-          "why": "Manualul numește nucleul „cel mai mare component celular”. În lecția despre neuron, formularea „nucleul și, de asemenea, multe alte organite” permite includerea lui între organite. Excluderea din barem este discutabilă. Sursa: Celula și fiziologia celulară — Structura celulei, Citoplasma și organitele. Țesutul nervos — Neuronii."
+          "why": "Manualul numește nucleul cel mai mare component celular și îl descrie separat de organitele din citoplasmă. Sursa: Celula și fiziologia celulară — Structura celulei, Nucleul, Citoplasma și organitele."
         }
       ]
     },
@@ -977,7 +977,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "pulpa este formată din cavitatea pulpară și canalul radicular",
-          "why": "Figura 18.2 arată cavitatea pulpară în continuare cu canalul radicular. Baremul acceptă formularea, dar acestea sunt spațiile care adăpostesc pulpa, descrisă prin vase, nervi și țesut conjunctiv. Sursa: Sistemul digestiv — Cavitatea orală, Figura 18.2."
+          "why": "Pulpa dentară ocupă cavitatea pulpară și se continuă în canalul radicular. Ea conține vase de sânge, nervi și țesut conjunctiv. Sursa: Sistemul digestiv — Cavitatea orală, Figura 18.2."
         },
         {
           "letter": "D",
@@ -987,7 +987,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "țesuturile conjunctive sunt localizate la nivelul coroanei",
-          "why": "Manualul localizează țesuturile conjunctive în pulpă. Figura 18.2 arată că aceasta se continuă și în rădăcină. O parte se află în coroană, așa că excluderea este discutabilă dacă nu se presupune o localizare exclusivă. Sursa: Sistemul digestiv — Cavitatea orală, Figura 18.2."
+          "why": "Țesutul conjunctiv face parte din pulpa dentară, care se extinde și în rădăcină. Coroana este acoperită de smalț. Sursa: Sistemul digestiv — Cavitatea orală, Figura 18.2."
         }
       ]
     },

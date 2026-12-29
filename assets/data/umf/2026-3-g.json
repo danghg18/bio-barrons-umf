@@ -207,22 +207,22 @@
         {
           "letter": "B",
           "text": "conține sarcomere în sarcoplasmă",
-          "why": "Baremul omite B. Manualul situează miofibrilele în sarcoplasmă și descrie sarcomerele drept unități ale miofibrilelor. În acest sens, afirmația este susținută indirect, iar excluderea ei e discutabilă. Sursa: Țesutul muscular — Structura celulei musculare."
+          "why": "În sarcoplasmă se află miofibrilele. Fiecare miofibrilă este organizată pe lungime în unități funcționale numite sarcomere. Sursa: Țesutul muscular — Structura celulei musculare."
         },
         {
           "letter": "C",
           "text": "conține mitocondrii la nivelul cărora au loc reacțiile ciclului Krebs",
-          "why": "Mitocondriile fibrei musculare produc ATP. Ciclul Krebs este una dintre etapele respirației celulare, în care intră acetil-CoA formată în mitocondrie. Sursa: Țesutul muscular — Structura celulei musculare, Energia necesară contracției musculare. Metabolism și nutriție — Catabolismul lipidelor."
+          "why": "Fibra musculară conține numeroase mitocondrii. Aici, prin degradarea acizilor grași se formează acetil-CoA, care intră în ciclul Krebs. Sursa: Țesutul muscular — Structura celulei musculare, Energia necesară contracției musculare. Metabolism și nutriție — Catabolismul lipidelor."
         },
         {
           "letter": "D",
           "text": "conține miofibrile de 1-2 µ lățime / 100 mm lungime",
-          "why": "Manualul indică o lățime de 1–2 μm și o lungime de până la 100 μm. Varianta schimbă unitatea pentru lungime în milimetri. Sursa: Țesutul muscular — Structura celulei musculare."
+          "why": "O miofibrilă are o lățime de 1–2 μm și o lungime de cel mult 100 μm, adică 0,1 mm. Sursa: Țesutul muscular — Structura celulei musculare."
         },
         {
           "letter": "E",
           "text": "conține 20-40 miofibrile",
-          "why": "În descrierea din manual, o fibră conține 4–20 de miofibrile, interval diferit de cel propus. Sursa: Țesutul muscular — Structura celulei musculare."
+          "why": "Fiecare fibră musculară scheletică conține un set de 4–20 de miofibrile. Sursa: Țesutul muscular — Structura celulei musculare."
         }
       ]
     },
@@ -467,7 +467,7 @@
         {
           "letter": "A",
           "text": "asigură digestia enzimatică la pH neutru",
-          "why": "Acidul clorhidric asigură mediul acid în care se activează pepsinogenul. Pepsina este excepția de la condiția de pH neutru descrisă pentru alte enzime. Sursa: Sistemul digestiv — Tabelul 18.3, Duodenul."
+          "why": "Pepsina digeră proteinele în mediul acid al stomacului. Acidul clorhidric permite transformarea pepsinogenului în pepsină. Sursa: Sistemul digestiv — Tabelul 18.3, Duodenul."
         },
         {
           "letter": "B",
@@ -477,7 +477,7 @@
         {
           "letter": "C",
           "text": "este separat de duoden prin sfincterul piloric",
-          "why": "Chimul trece din stomac în duoden prin sfincterul piloric. Sursa: Sistemul digestiv — Stomacul, Duodenul."
+          "why": "Chimul trece din stomac în duoden prin sfincterul piloric. Sursa: Sistemul digestiv — Duodenul."
         },
         {
           "letter": "D",
@@ -487,7 +487,7 @@
         {
           "letter": "E",
           "text": "este localizat anterior de peritoneul parietal ce acoperă pancreasul",
-          "why": "Pancreasul este descris posterior de stomac și de peritoneu. Baremul corelează această poziție cu acoperirea anterioară a organelor retroperitoneale. Sursa: Introducere în anatomie și fiziologie — Membranele. Sistemul endocrin — Pancreasul. Sistemul digestiv — Pancreasul."
+          "why": "Marea curbură a stomacului se află anterior de pancreas. Pancreasul este situat în spatele peritoneului, care îi acoperă fața anterioară. Sursa: Introducere în anatomie și fiziologie — Membranele. Sistemul endocrin — Pancreasul. Sistemul digestiv — Pancreasul."
         }
       ]
     },
@@ -616,12 +616,12 @@
         {
           "letter": "A",
           "text": "eliberează energie ce este stocată în fosfocreatină",
-          "why": "În descrierea generală a catabolismului, energia este stocată în ATP. Figura 8.5a arată și formarea fosfocreatinei din energia respirației celulare în mușchi. Excluderea din barem e discutabilă în acest context muscular. Sursa: Metabolism și nutriție — Metabolismul glucidelor. Țesutul muscular — Energia necesară contracției musculare, Figura 8.5."
+          "why": "Energia eliberată prin catabolism se înmagazinează în ATP. În fibra musculară, fosfocreatina transferă o grupare fosfat către ADP pentru a regenera ATP. Sursa: Metabolism și nutriție — Metabolismul glucidelor. Țesutul muscular — Energia necesară contracției musculare."
         },
         {
           "letter": "B",
           "text": "reacțiile de glicoliză, ciclu Krebs, lanț transportor de electroni se produc în mitocondrie",
-          "why": "Etapele respirației celulare implică atât citoplasma, cât și mitocondriile. Varianta le plasează împreună în mitocondrie. Sursa: Țesutul muscular — Energia necesară contracției musculare. Metabolism și nutriție — Metabolismul glucidelor."
+          "why": "Reacțiile respirației celulare se desfășoară atât în citoplasmă, cât și în mitocondrii. Glicoliza este prima etapă și transformă glucoza în acid piruvic. Sursa: Țesutul muscular — Energia necesară contracției musculare. Metabolism și nutriție — Metabolismul glucidelor."
         },
         {
           "letter": "C",
@@ -815,12 +815,12 @@
         {
           "letter": "C",
           "text": "nucleul lipsește din hematii",
-          "why": "Baremul omite C, deși hematiile mature își pierd nucleul. Textul despre hematii enumeră separat nucleul și organitele, iar lecția despre neuron vorbește despre „nucleul și, de asemenea, multe alte organite celulare”. Distincția de clasificare nu infirmă absența nucleului. Sursa: Sângele — Globulele roșii, Morfologie, număr și producere. Țesutul nervos — Neuronii."
+          "why": "Hematiile mature nu au nucleu. Întrebarea se referă la organite, iar descrierea eritropoiezei enumeră separat nucleul și organitele. Sursa: Sângele — Globulele roșii, Morfologie, număr și producere."
         },
         {
           "letter": "D",
           "text": "lizozomii sunt vezicule separate din ribozomi",
-          "why": "Lizozomii sunt vezicule cu enzime digestive care provin din sacii aparatului Golgi. Ribozomii participă la sinteza proteinelor. Sursa: Celula și fiziologia celulară — Citoplasma și organitele."
+          "why": "Lizozomii se desprind din sacii aparatului Golgi și conțin enzime digestive. Ribozomii participă la sinteza proteinelor. Sursa: Celula și fiziologia celulară — Citoplasma și organitele."
         },
         {
           "letter": "E",
@@ -1039,7 +1039,7 @@
         {
           "letter": "C",
           "text": "este un hormon sterolic",
-          "why": "Manualul îl clasifică drept hormon steroid derivat din colesterol. Baremul acceptă termenul „sterolic” în acest sens. Sursa: Sistemul endocrin — Descrierea generală a hormonilor, Figura 13.8."
+          "why": "Aldosteronul este un hormon steroidian. Hormonii steroidieni sunt sintetizați din colesterol. Sursa: Sistemul endocrin — Descrierea generală a hormonilor, Tabelul 13.1."
         },
         {
           "letter": "D",
@@ -1302,7 +1302,7 @@
         {
           "letter": "C",
           "text": "este localizat anterior de trunchiul cerebral",
-          "why": "Cerebelul este situat înapoia trunchiului cerebral. Varianta inversează raportul anatomic. Sursa: Organizarea sistemului nervos — Cerebelul."
+          "why": "Cerebelul se află posterior de trunchiul cerebral. Sursa: Organizarea sistemului nervos — Cerebelul."
         },
         {
           "letter": "D",
@@ -1312,7 +1312,7 @@
         {
           "letter": "E",
           "text": "prezintă 2 emisfere unite prin vermis",
-          "why": "Manualul confirmă cele două emisfere separate parțial. Baremul acceptă legătura prin „vermis”, însă această denumire nu apare în pasajul și figurile consultate. Sursa: Organizarea sistemului nervos — Cerebelul."
+          "why": "Un sept al durei mater separă parțial cele două emisfere cerebeloase. Figura 11.6b arată unirea lor pe linia mediană. Sursa: Organizarea sistemului nervos — Cerebelul, Figura 11.6."
         }
       ]
     }

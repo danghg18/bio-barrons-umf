@@ -32,7 +32,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "reprezintă un rezervor de trombocite pentru organism",
-          "why": "Manualul descrie splina ca rezervor de limfocite și depozit de sânge. Nu precizează aici un rol de rezervor pentru trombocite. Sursa: Sistemul limfatic și imun — Splina."
+          "why": "Splina servește drept rezervor de limfocite și depozit de sânge. Ea conține limfocite B și T implicate în răspunsul imun. Sursa: Sistemul limfatic și imun — Splina."
         },
         {
           "letter": "E",
@@ -660,7 +660,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "arteriole ce leagă capilarele de artere",
-          "why": "Arteriolele fac legătura între artere și capilare. Sângele circulă din artere spre capilare. A enumeră capilarele primele, dar verbul „leagă” nu indică sensul curgerii. Excluderea din barem este discutabilă. Sursa: Sistemul cardiovascular — Tabelul 15.2, Vasele sanguine."
+          "why": "În sensul circulației sângelui, arterele se ramifică în arteriole, iar arteriolele conduc sângele spre capilarele țesuturilor. Sursa: Sistemul cardiovascular — Vasele sanguine, Tabelul 15.2, Arteriole, capilare și venule."
         },
         {
           "letter": "B",
@@ -675,7 +675,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "vene a căror presiune este măsurată cu sfigmomanometrul",
-          "why": "Manualul descrie folosirea sfigmomanometrului la măsurarea presiunii arteriale. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul."
+          "why": "Sfigmomanometrul măsoară presiunea arterială, cu o valoare sistolică și una diastolică. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul."
         },
         {
           "letter": "E",
@@ -810,7 +810,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "eliberează urina prin pelvisul renal în vezica urinară",
-          "why": "Urina trece din pelvisul renal prin ureter spre vezică. Varianta omite ureterul, dar nu afirmă că trecerea este directă. Excluderea ei din barem este discutabilă. Sursa: Sistemul urinar — Rinichii."
+          "why": "Rinichiul eliberează urina în pelvisul renal. Acesta se continuă cu ureterul, care transportă urina până în vezica urinară. Sursa: Sistemul urinar — Rinichii, Structuri anexe."
         },
         {
           "letter": "B",
@@ -820,7 +820,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "cântăresc împreună 175 de grame",
-          "why": "Valoarea medie de 175 g se referă la un singur rinichi adult. Sursa: Sistemul urinar — Rinichii."
+          "why": "La adult, fiecare rinichi cântărește în medie 175 g. Împreună, cei doi rinichi cântăresc aproximativ 350 g. Sursa: Sistemul urinar — Rinichii."
         },
         {
           "letter": "D",

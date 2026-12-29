@@ -469,7 +469,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "sărurile biliare transformă picăturile mari de lipide în picături mici",
-          "why": "Sărurile biliare emulsionează într-adevăr lipidele, dar tabelul precizează că ele nu sunt enzime. Cerința se referă doar la enzime. Sursa: Sistemul digestiv — Tabelul 18.4, Duodenul."
+          "why": "Sărurile biliare emulsionează lipidele, fragmentând picăturile mari în picături mici. Tabelul 18.4 precizează că sărurile biliare nu sunt enzime. Sursa: Sistemul digestiv — Tabelul 18.4, Duodenul."
         },
         {
           "letter": "B",
@@ -479,7 +479,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "lipaza pancreatică necesită prezența sărurilor biliare",
-          "why": "Baremul se bazează pe succesiunea descrisă în manual. Sărurile biliare emulsionează lipidele și le fac mai ușor de digerat de către lipază. Pasajul nu stabilește o condiție absolută. Sursa: Sistemul digestiv — Duodenul."
+          "why": "În duoden, sărurile biliare emulsionează mai întâi lipidele. Lipaza pancreatică descompune apoi mai ușor lipidele dispersate în picături mici. Sursa: Sistemul digestiv — Duodenul."
         },
         {
           "letter": "D",
@@ -602,7 +602,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "artera aortă - presiune sanguină 120/80 mm Hg",
-          "why": "Aorta este principala arteră sistemică. Manualul dă aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă în descrierea măsurării presiunii la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
+          "why": "Aorta este principala arteră a circulației sistemice. Valorile de referință pentru presiunea arterială sunt aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă. Sursa: Sistemul cardiovascular — Tipuri de circulație sanguină, Presiunea arterială și pulsul."
         }
       ]
     },
@@ -735,7 +735,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "A",
           "text": "foliculii sunt localizați în corticala ovarului",
-          "why": "Figura 23.2 identifică la periferia ovarului cortexul ovarian. În figura 23.8 se văd în această regiune foliculii primari și foliculii în dezvoltare. Cele două figuri susțin localizarea din varianta A. Sursa: Sistemul reproducător feminin — Figura 23.2, Figura 23.8."
+          "why": "Foliculii primari și cei în dezvoltare se află la periferia ovarului, în regiunea numită cortex ovarian. Sursa: Sistemul reproducător feminin — Figura 23.2, Figura 23.8."
         },
         {
           "letter": "B",
@@ -755,7 +755,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "E",
           "text": "dacă fecundația a avut loc, corpul galben se transformă în corp alb",
-          "why": "După fecundație, corpul galben își continuă secreția. Regresia cu formarea corpului alb este descrisă pentru ciclul fără sarcină. Sursa: Sistemul reproducător feminin — Maturarea foliculului și ovulația, Ovarele."
+          "why": "După fecundație, corpul galben continuă să secrete progesteron și estrogeni. În lipsa fecundației, el regresează la sfârșitul ciclului și devine corp alb. Sursa: Sistemul reproducător feminin — Maturarea foliculului și ovulația, Fecundația, Ovarele."
         }
       ]
     },
@@ -965,7 +965,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "nucleul - care prezintă membrană poroasă",
-          "why": "Învelișul nuclear are pori, fapt confirmat de manual. Baremul pare să rețină doar organitele citoplasmatice, deși pasajul despre neuron include și nucleul între organite. Excluderea este discutabilă. Sursa: Celula și fiziologia celulară — Nucleul, Citoplasma și organitele. Țesutul nervos — Neuronii."
+          "why": "Învelișul nuclear are pori care permit comunicarea cu citoplasma. În descrierea maturării hematiilor, manualul enumeră separat nucleul și organitele. Sursa: Celula și fiziologia celulară — Nucleul, Citoplasma și organitele. Sângele — Morfologie, număr și producere."
         },
         {
           "letter": "C",
@@ -1003,7 +1003,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "B",
           "text": "sunt localizați de-a lungul vaselor mari limfatice",
-          "why": "Manualul precizează că nodulii sunt dispuși de-a lungul căilor limfatice mari. Menționează și vecinătatea vaselor sanguine abdominale. Excluderea acestei variante din barem este discutabilă. Sursa: Sistemul limfatic și imun — Nodulii limfatici."
+          "why": "Nodulii filtrează limfa de-a lungul căilor limfatice mari. În abdomen se găsesc și de-a lungul marilor vase de sânge. Baremul nu punctează B. Sursa: Sistemul limfatic și imun — Nodulii limfatici."
         },
         {
           "letter": "C",
@@ -1013,7 +1013,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "D",
           "text": "monitorizează compoziția sângelui",
-          "why": "Nodulii filtrează limfa. Monitorizarea sângelui circulant îi revine splinei. Sursa: Sistemul limfatic și imun — Tabelul 16.1."
+          "why": "Nodulii limfatici monitorizează compoziția limfei. Splina monitorizează sângele circulant. Sursa: Sistemul limfatic și imun — Tabelul 16.1."
         },
         {
           "letter": "E",
@@ -1084,7 +1084,7 @@ window.BBSimulationUI.registerBank({
         {
           "letter": "C",
           "text": "presiunea medie pe care o exercită asupra pereților aortei este de 120/80 mmHg",
-          "why": "Manualul folosește chiar termenul „medie” când prezintă reperul arterial 120/80 mmHg. Sunt două valori, sistolică și diastolică, descrise la măsurarea la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
+          "why": "Aorta este principala arteră sistemică. În notația 120/80 mmHg, prima valoare reprezintă presiunea arterială sistolică, iar a doua reprezintă presiunea diastolică. Sursa: Sistemul cardiovascular — Tipuri de circulație sanguină, Presiunea arterială și pulsul."
         },
         {
           "letter": "D",

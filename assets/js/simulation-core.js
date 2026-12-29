@@ -78,7 +78,16 @@
     return {id, year, kind, monthName, specialty, title, pdf, count:year === 2023 ? 25 : 35,
       storageKey, bankUrl:'assets/data/umf/' + storageKey + '.json'};
   }));
-  function archiveEntry(id) { return archive.find(entry => entry.id === id); }
+  // A practice selection, separate from the dated papers and their grades.
+  const recap = {
+    id:'recap-simulari', storageKey:'recap-simulari', kind:'Recapitulare',
+    title:'Recapitulare · Simulări 2023–2026', count:34, bankUrl:'assets/data/umf/recap-simulari.json'
+  };
+  function archiveEntry(id) { return id === recap.id ? recap : archive.find(entry => entry.id === id); }
+  function paperLabel(entry) {
+    const shared = archive.some(p => p.id !== entry.id && p.storageKey === entry.storageKey);
+    return entry.monthName + ' ' + entry.year + ' · ' + (shared ? 'Ambele specializări' : entry.specialty);
+  }
   function createArchive(archiveId, bank, now, id) {
     const entry = archiveEntry(archiveId);
     if (!entry || bank.storageKey !== entry.storageKey || bank.version !== 1 ||
@@ -89,8 +98,12 @@
           normalize(q.correct).join('') === q.correct.join(''))) {
       throw new Error('Subiectul este incomplet. Reîncarcă pagina și încearcă din nou.');
     }
-    const questions = clone(bank.questions).map(q => ({...q, chapterName:entry.title,
-      sourceKey:archiveId, sourceVersion:bank.version, sourceUrl:entry.pdf}));
+    const questions = clone(bank.questions).map(q => {
+      const paper = entry === recap ? archiveEntry(q.sourceKey) : entry;
+      if (!paper?.pdf) throw new Error('Lipsește sursa grilei. Reîncarcă pagina.');
+      const chapterName = entry === recap ? paperLabel(paper) + ' · Grila ' + q.sourceNumber : entry.title;
+      return {...q, chapterName, sourceKey:paper.id, sourceVersion:bank.version, sourceUrl:paper.pdf};
+    });
     return {version:1, scoringVersion:SCORING, id, archiveId, revision:0, status:'active',
       startedAt:now, deadline:null, minutes:0, allocation:[], questions,
       answers:questions.map(()=>[]), completedAt:null, result:null};
@@ -101,5 +114,5 @@
     return {scores,points,grade:10 * points / scores.length,full:scores.filter(x=>x===1).length,
       partial:scores.filter(x=>x>0 && x<1).length,zero:scores.filter(x=>x===0).length};
   }
-  window.BBSimulationCore = {COUNT,SCORING,normalize,scoreQuestion,allocate,create,archive,archiveEntry,createArchive,result};
+  window.BBSimulationCore = {COUNT,SCORING,normalize,scoreQuestion,allocate,create,archive,recap,archiveEntry,paperLabel,createArchive,result};
 }());

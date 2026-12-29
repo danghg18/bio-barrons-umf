@@ -30,7 +30,7 @@
     $('sim-timer').classList.toggle('is-urgent',!done && run.deadline!==null && run.deadline-Date.now()<=300000);
   }
   function sourceLink(question) {
-    const entry=core.archiveEntry(run.archiveId);
+    const entry=core.archiveEntry(question.sourceKey) || core.archiveEntry(run.archiveId);
     if(entry) {
       return '<a class="sim-source" target="_blank" rel="noopener noreferrer" href="'+entry.pdf+
         '#page='+Number(question.pdfPage)+'">Subiect și barem · GinaMed (PDF) ↗</a>';
@@ -41,7 +41,7 @@
   // newer explanation only for the exact same question, choices and key.
   let reviewBank;
   async function reviewExplanations(entry) {
-    if (entry?.kind !== 'Admitere') return;
+    if (!entry) return;
     const saved=run;
     let bank;
     try {
@@ -117,12 +117,13 @@
     nextRevision=run.revision;setPosition();
     const names=[...new Set(run.questions.map(question=>question.chapterName))];
     const entry=core.archiveEntry(run.archiveId);
-    const subtitle=entry ? entry.monthName+' '+entry.year+' · '+entry.specialty : names.join(' · ');
+    const recap=entry===core.recap;
+    const subtitle=recap ? 'Simulări 2023–2026' : entry ? entry.monthName+' '+entry.year+' · '+entry.specialty : names.join(' · ');
     $('sim-subtitle').textContent=run.questions.length+' de întrebări · '+subtitle;
     const back=document.querySelector('.sim-page-heading a');
     if(entry && back) {
-      back.href='testare.html#an-'+entry.year;
-      back.textContent='← Înapoi la subiecte';
+      back.href=recap ? 'testare.html#recapitulare' : 'testare.html#an-'+entry.year;
+      back.textContent=recap ? '← Înapoi la recapitulare' : '← Înapoi la subiecte';
       document.querySelector('.sim-page-heading h1').textContent=entry.kind+' · Biologie';
       document.title=entry.title+' · BioMed';
     }

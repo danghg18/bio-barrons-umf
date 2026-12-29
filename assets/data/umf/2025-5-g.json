@@ -88,12 +88,12 @@
         {
           "letter": "A",
           "text": "bazinet care prin acumularea de urină stimulează peristaltismul musculaturii striate a ureterelor",
-          "why": "Manualul confirmă că undele peristaltice ale ureterelor transportă urina în vezică. Nu precizează aici tipul fibrelor sau că acumularea urinei în bazinet declanșează undele. Mențiunea despre musculatura striată nu are susținere în pasajele consultate. Sursa: Sistemul urinar — Structuri anexe. Țesutul muscular."
+          "why": "Din pelvisul renal, urina trece în ureter. Undele peristaltice produse de mușchii din peretele ureterului împing urina spre vezică. Manualul nu descrie acești mușchi ca fiind striați. Sursa: Sistemul urinar — Rinichii, Structuri anexe."
         },
         {
           "letter": "B",
           "text": "calice mici și calice mari aflate în corticala rinichiului",
-          "why": "Calicele mici primesc urina la vârfurile piramidelor medulare și se unesc în calice mari, spre pelvisul renal. Sursa: Sistemul urinar — Rinichii."
+          "why": "Cortexul este regiunea externă a rinichiului. Calicele mici primesc urina la vârfurile piramidelor medulare și se unesc în calice mari, care se deschid în pelvisul renal. Sursa: Sistemul urinar — Rinichii, Figura 20.2."
         },
         {
           "letter": "C",
@@ -200,7 +200,7 @@
         {
           "letter": "A",
           "text": "arterele conțin țesut elastic în cantități scăzute și mușchi neted în cantități crescute",
-          "why": "Țesutul elastic apare în toate cele trei tunici arteriale și permite destinderea și revenirea peretelui. Manualul nu susține generalizarea privind cantitatea redusă. Sursa: Sistemul cardiovascular — Arterele."
+          "why": "Toate cele trei tunici arteriale conțin țesut elastic. Tunica medie conține și un strat gros de mușchi neted, iar în tunica externă predomină fibrele elastice și colagenul. Sursa: Sistemul cardiovascular — Arterele."
         },
         {
           "letter": "B",
@@ -215,7 +215,7 @@
         {
           "letter": "D",
           "text": "venulele leagă venele de capilare",
-          "why": "Tabelul arată că venulele leagă capilarele de vene. Sângele curge din capilare prin venule spre vene. D enumeră întâi venele, dar verbul „leagă” nu indică sensul fluxului. Excluderea din barem este discutabilă. Sursa: Sistemul cardiovascular — Tabelul 15.2, Arteriole, capilare și venule."
+          "why": "Prin unirea capilarelor se formează venulele. Sângele circulă din capilare prin venule spre vene. Sursa: Sistemul cardiovascular — Tabelul 15.2, Arteriole, capilare și venule."
         },
         {
           "letter": "E",
@@ -371,7 +371,7 @@
         {
           "letter": "E",
           "text": "artera aortă - presiune sanguină 120/80 mm Hg",
-          "why": "Aorta este principala arteră sistemică. Manualul dă aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă în descrierea măsurării presiunii la braț. Baremul aplică acest reper aortei. Sursa: Sistemul cardiovascular — Presiunea arterială și pulsul, Tipuri de circulație sanguină."
+          "why": "Aorta este principala arteră a circulației sistemice. Valorile de referință pentru presiunea arterială sunt aproximativ 120 mmHg în sistolă și 80 mmHg în diastolă. Sursa: Sistemul cardiovascular — Tipuri de circulație sanguină, Presiunea arterială și pulsul."
         }
       ]
     },
@@ -1098,7 +1098,7 @@
         {
           "letter": "A",
           "text": "reprezintă un mecanism primar al apărării organismului",
-          "why": "Manualul numește legarea specifică a antigenelor de către anticorpi un mecanism primar de apărare. Sursa: Sângele — Proteinele plasmatice."
+          "why": "Gamaglobulinele sunt anticorpi. Legarea lor specifică de antigene reprezintă un mecanism primar de apărare a organismului. Sursa: Sângele — Proteinele plasmatice."
         },
         {
           "letter": "B",
@@ -1108,7 +1108,7 @@
         {
           "letter": "C",
           "text": "se găsesc atât în plasmă, cât și în ser",
-          "why": "Gamaglobulinele sunt anticorpi din plasmă. Manualul menționează anticorpii din ser, inclusiv anti-B la grupa A. Aceste pasaje susțin C și contrazic afirmația din casetă potrivit căreia serul nu conține proteine. Sursa: Sângele — Plasma, Proteinele plasmatice, Grupele sanguine."
+          "why": "Gamaglobulinele sunt anticorpi din plasmă. Anticorpii se găsesc și în serul rămas după coagulare. De exemplu, serul persoanelor cu grupa A conține anticorpi anti-B. Sursa: Sângele — Proteinele plasmatice, Plasma, Grupele sanguine."
         },
         {
           "letter": "D",
@@ -1118,7 +1118,7 @@
         {
           "letter": "E",
           "text": "fagocitează microorganismele, la fel ca neutrofilele și macrofagele",
-          "why": "Anticorpii se leagă specific de antigene. Fagocitoza este realizată de celule precum neutrofilele. Sursa: Sângele — Proteinele plasmatice, Tipurile de globule albe."
+          "why": "Anticorpii se leagă specific de antigene. Neutrofilele și macrofagele sunt celulele care înglobează microorganismele prin fagocitoză. Sursa: Sângele — Proteinele plasmatice, Tipurile de globule albe."
         }
       ]
     },
