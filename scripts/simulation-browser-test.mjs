@@ -23,14 +23,21 @@ try{
  assert.equal(await page.locator('#sim-start').evaluate(node=>getComputedStyle(node).transitionDuration),'0s','Reduced motion removes control transitions');
  assert.equal(await page.locator('[data-allocation="1"]').textContent(),'35 întrebări');
  await page.route('**/assets/data/simulation/*.json',route=>route.fulfill({status:503,body:'Unavailable'}));
- await page.getByRole('button',{name:'Începe simularea',exact:true}).click();
+ await page.getByRole('button',{name:'Începe testul',exact:true}).click();
  await page.waitForSelector('#sim-builder-error:not([hidden])');assert.equal(await page.evaluate(()=>BBSimulationStore.list().length),0);
  await page.unroute('**/assets/data/simulation/*.json');
  const banks=[];page.on('request',req=>{if(req.url().includes('/assets/data/simulation/'))banks.push(req.url());});
- await page.getByRole('button',{name:'Începe simularea',exact:true}).click();
+ await page.getByRole('button',{name:'Începe testul',exact:true}).click();
  await page.waitForURL(/simulare.html\?test=/);await page.waitForSelector('.sim-question');
  assert.equal(new Set(banks).size,1,'Only the selected bank is loaded');
  const originalUrl=page.url(), originalId=new URL(originalUrl).searchParams.get('test');
+ await page.locator('#search-btn').focus();
+ await page.keyboard.press('Enter');
+ await page.waitForSelector('#palette-input:focus');
+ assert.equal(await page.locator('.lab').evaluate(n=>n.inert),true);
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('.lab').evaluate(n=>n.inert),false);
+ assert.equal(await page.locator('#search-btn').evaluate(n=>n===document.activeElement),true);
  await layouts('active');
  assert.equal(await page.locator('.sim-map a').count(),35);
  assert.equal(await page.locator('.sim-question').count(),10);
@@ -100,7 +107,7 @@ try{
      catch(error){if(error.name!=='QuotaExceededError')throw error;block=block.slice(block.length/2);}
    }
  });
- await tab.locator('#sim-select-all').click();await tab.locator('#sim-timed').check();await tab.locator('#sim-start').click();
+ await tab.locator('#sim-select-all').click();await tab.locator('#sim-duration').selectOption('60');await tab.locator('#sim-start').click();
  await tab.waitForSelector('.sim-question');
  assert.match(await tab.locator('#sim-storage-error').innerText(),/această filă/);
  const firstDraft=await tab.evaluate(()=>BBSimulationStore.list()[0]);
@@ -145,8 +152,8 @@ try{
  await p.goto(base+'testare.html');await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await p.getByRole('button',{name:'Selectează toate',exact:true}).click();
  const counts=await p.locator('[data-allocation]').allTextContents();assert.equal(counts.reduce((sum,s)=>sum+(parseInt(s)||0),0),35);
- await p.getByLabel('Cu limită de timp',{exact:true}).check();await p.locator('#sim-duration').selectOption('90');
- await offline.setOffline(true);await p.getByRole('button',{name:'Începe simularea',exact:true}).click();await p.waitForURL(/simulare.html/);await p.waitForSelector('.sim-question');
+ assert.equal(await p.locator('#sim-duration').inputValue(),'0');await p.locator('#sim-duration').selectOption('90');
+ await offline.setOffline(true);await p.getByRole('button',{name:'Începe testul',exact:true}).click();await p.waitForURL(/simulare.html/);await p.waitForSelector('.sim-question');
  const initial=await p.evaluate(()=>BBSimulationStore.list()[0]);assert.equal(initial.deadline-initial.startedAt,90*60000);
  await p.reload();await p.waitForSelector('.sim-question');assert.equal(await p.evaluate(()=>BBSimulationStore.list()[0].deadline),initial.deadline);
  // Use an already-expired saved deadline to exercise real automatic submission on reload.

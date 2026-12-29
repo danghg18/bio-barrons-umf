@@ -53,7 +53,7 @@
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
       // Only browse surfaces have scroll reveals. Reading and editable text remain steady.
-      const browse = qa('.lab-home-catalog .lab-bento-cat, .testing-chapter-row, .notebook-library-row');
+      const browse = qa('.lab-home-catalog .lab-bento-cat, .notebook-library-row');
       if (browse.length) ScrollTrigger.batch(browse, {start:'top 97%',once:true,onEnter:elements => {
         gsap.fromTo(elements,{opacity:.65,y:18},{opacity:1,y:0,duration:.65,stagger:.045,ease:'power2.out',clearProps:'opacity,transform'});
       }});

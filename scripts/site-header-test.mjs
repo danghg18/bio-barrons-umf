@@ -31,6 +31,16 @@ try{
   if(homepage) assert.equal(await page.locator('#bb-site-header .bb-header-cta').evaluate(n=>getComputedStyle(n).color),'rgb(255, 255, 255)',file+' CTA contrast');
   else assert.equal(await page.locator('#bb-site-header .bb-header-account span').isVisible(),false,file+' icon-only account');
   assert.ok(await page.locator('#bb-site-header .bb-header-account').getAttribute('aria-label'),file+' accessible account name');
+  if(file==='testare.html'||file==='nou/testare.html'){
+   const header=page.locator('#bb-site-header'),catalog=file.startsWith('nou/')?'lectii.html#lab-bento':'index.html#lab-bento';
+   assert.ok(await header.locator('a.bb-notes-library-toggle[href="notite.html"]').isVisible(),file+' desktop notebook link');
+   assert.deepEqual(await header.locator('.bm-primary-nav a:visible').evaluateAll(links=>links.map(a=>[a.textContent.trim(),a.getAttribute('href'),a.getAttribute('aria-current')])),
+    [['Lecții',catalog,null],['Testare','testare.html','page']],file+' study navigation');
+   assert.equal((await header.boundingBox()).width,1280,file+' desktop header at top');
+   await page.evaluate(()=>scrollTo(0,600));await page.locator('#bb-site-header.is-scrolled').waitFor();
+   assert.equal((await header.boundingBox()).width,1120,file+' compact desktop header');
+   await page.evaluate(()=>scrollTo(0,0));await page.locator('#bb-site-header:not(.is-scrolled)').waitFor();
+  }
   for(const width of [1440,1120,1000,775,390,320]){
    await page.setViewportSize({width,height:900});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' no overflow at '+width);

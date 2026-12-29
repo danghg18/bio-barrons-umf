@@ -94,7 +94,7 @@ try {
   await page.emulateMedia({media:'screen',reducedMotion:'no-preference'});
   await page.goto(base+'nou/testare.html');
   await page.getByLabel('Introducere în anatomie și fiziologie',{exact:true}).check();
-  await page.getByRole('button',{name:'Începe simularea',exact:true}).click();
+  await page.getByRole('button',{name:'Începe testul',exact:true}).click();
   await page.waitForURL(/\/nou\/simulare\.html\?test=/);
   await page.waitForSelector('.sim-question');
   assert.equal(await page.locator('.sim-question').count(),10,'Simulation loads shared banks from nested edition');

@@ -101,7 +101,7 @@ try {
   await check('mobile simulation map retains 44px targets without crowding the question area', async () => {
     await page.goto(base + 'testare.html');
     await page.getByLabel('Introducere în anatomie și fiziologie', {exact:true}).check();
-    await page.getByRole('button', {name:'Începe simularea',exact:true}).click();
+    await page.getByRole('button', {name:'Începe testul',exact:true}).click();
     await page.waitForSelector('.sim-question');
     for (const width of [390,320]) {
       await page.setViewportSize({width,height:900});

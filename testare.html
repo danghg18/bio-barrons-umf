@@ -22,107 +22,112 @@
 <link rel="stylesheet" href="assets/css/home.css?v=20260926-polish1">
 <script src="assets/js/light-mode.js?v=20260909-editorial1"></script>
 <link rel="stylesheet" href="assets/css/site-redesign.css?v=20260926-polish1">
-<link rel="stylesheet" href="assets/css/testing-analytics.css?v=20261008-testing1">
 <link rel="stylesheet" href="assets/css/accounts.css?v=20260926-polish1">
-<link rel="stylesheet" href="assets/css/simulation.css?v=20260930-personal1">
+<link rel="stylesheet" href="assets/css/testing-workspace.css?v=20261229-3">
+<link rel="stylesheet" href="assets/css/testing-catalog.css?v=20261229">
+<link rel="stylesheet" href="assets/css/testing-archive.css?v=20261229-4">
 <link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">
 <link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">
 <link rel="stylesheet" href="assets/css/site-header.css?v=20261002-header2">
 </head>
-<body class="lab-testing-page bm-browse bm-catalog softly-study">
+<body class="lab-testing-page bm-browse bm-catalog testing-workspace softly-study" data-progress="loading">
 
 <div class="lab">
 
 <a class="lab-skip" href="#lab-testing-catalog">Sari la teste</a>
 
-<header class="lab-topbar">
-  <div class="lab-topbar-inner">
-    <a class="lab-brand" href="index.html">
-      <div class="lab-brand-mark">
-        <img src="assets/logo-mark.svg" alt="" width="30" height="30">
-      </div>
-      <span class="lab-brand-name">BioMed</span>
-    </a>
-    <nav class="bm-primary-nav" aria-label="Navigare principală">
-      <a href="index.html#lab-bento">Lecții</a>
-      <a href="testare.html" aria-current="page">Testare</a>
-    </nav>
-    <div class="lab-topbar-actions">
-      <button class="lab-search-btn" id="search-btn" aria-label="Caută capitol sau termen" aria-haspopup="dialog" aria-expanded="false" title="Caută capitol sau termen">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span>Caută capitol, termen…</span>
-        <kbd>⌘K</kbd>
-      </button>
-    </div>
+<header class="lab-topbar"><div class="lab-topbar-inner">
+  <a class="lab-brand" href="index.html" aria-label="BioMed — pagina principală"><span class="lab-brand-mark"><img src="assets/logo-mark.svg" alt="" width="28" height="28"></span><span class="lab-brand-name">BioMed</span></a>
+  <nav class="bm-primary-nav" aria-label="Navigare principală"><a href="index.html#lab-bento">Lecții</a><a href="testare.html" aria-current="page">Testare</a></nav>
+  <div class="lab-topbar-actions">
+    <a href="notite.html" class="bb-notes-toggle bb-notes-library-toggle" aria-label="Notițe" title="Notițe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Notițe</span></a>
+    <button class="lab-search-btn" id="search-btn" type="button" aria-label="Caută capitol sau termen" aria-haspopup="dialog" aria-expanded="false" title="Caută (⌘K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
   </div>
-</header>
+</div></header>
 
 <main id="main-content">
-  <section class="testing-hero" aria-labelledby="testing-title">
-    <div class="testing-intro">
-      <h1 id="testing-title">Ce ai învățat,<br><span>pus în practică.</span></h1>
-      <p>Alege un capitol și exersează cu explicații la fiecare răspuns.</p>
-      <a class="pilot-button" href="#lab-testing-catalog">Alege un capitol <span aria-hidden="true">↓</span></a>
-      <a class="sim-intro-link" href="#simulation-builder">Simulare de 35 de întrebări <span aria-hidden="true">↗</span></a>
-      <span class="testing-availability" id="lab-testing-count">18 seturi disponibile · 1990 de grile</span>
-    </div>
-    <section class="testing-preview" aria-labelledby="testing-activity-title">
-      <div class="testing-preview-head"><h2 id="testing-activity-title">Progresul tău</h2><span>Toate capitolele</span></div>
-      <div id="testing-preview-summary" class="testing-preview-summary" aria-live="polite"></div>
-      <div class="testing-activity-head"><h3>Activitatea ta</h3><span>Ultimele 30 de zile</span></div>
-      <div id="testing-activity"><p class="analytics-loading">Se încarcă activitatea…</p></div>
-      <a class="analytics-more" href="statistici.html">Vezi toate statisticile <span aria-hidden="true">↗</span></a>
-    </section>
-  </section>
-  <p class="analytics-storage-note" id="analytics-storage-note" role="status" hidden></p>
-  <noscript><p class="analytics-storage-note">Activează JavaScript pentru a rezolva grilele și a vedea statisticile.</p></noscript>
-
-  <section id="lab-testing-catalog" class="lab-bento lab-testing-catalog" aria-labelledby="testing-catalog-title">
-    <div class="lab-section-head">
-      <div>
-        <h2 class="lab-h2" id="testing-catalog-title">Alege capitolul</h2>
+  <section id="lab-testing-catalog" aria-labelledby="testing-title">
+    <div class="margin">
+      <h1 id="testing-title">Grile pe <em>capitole</em></h1>
+      <span class="sr" id="lab-testing-count">18 seturi disponibile · 1990 de grile</span>
+      <div id="testing-preview-summary" aria-live="polite">
+        <a id="lifetime" href="statistici.html" hidden>
+          <span class="tally testing-progress-count"><strong data-distinct></strong> <span>din <b id="bank-size"></b> de grile parcurse</span></span>
+          <progress id="overall" aria-label="Grile distincte parcurse"></progress>
+        </a>
+        <p id="pending" role="status">Se încarcă progresul…</p>
+        <button id="try-again" hidden>Reîncearcă</button>
       </div>
-
+      <div id="detail">
+        <div id="testing-activity" hidden>
+          <a id="activity" href="statistici.html"></a>
+          <table class="sr"><caption>Verificări în ultimele 30 de zile</caption><tbody id="daily-table"></tbody></table>
+        </div>
+        <a id="sheet" href="#simulation-builder" hidden>
+          <span id="portion"></span>
+          <span id="tokens" aria-hidden="true"></span>
+        </a>
+      </div>
+      <nav class="shortcuts" aria-label="Testare">
+        <a id="quick-test" href="#simulation-builder">Test din capitole</a>
+        <a href="#archive">Simulări</a>
+        <a href="statistici.html">Statistici</a>
+      </nav>
+      <figure id="print" hidden><div id="layers"></div><figcaption></figcaption></figure>
     </div>
-
-    <div class="lab-bento-grid" id="testing-categories">
+    <div class="right">
+      <div id="catalog"><div class="lab-bento-grid" id="testing-categories">
 <section class="testing-category" aria-labelledby="testing-category-1"><div class="testing-category-head"><span>01</span><h3 id="testing-category-1">Bazele Anatomiei</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-1" data-chapter="1" href="grile_introducere_anatomie_fiziologie.html"><span class="lab-item-num">01</span><span class="testing-chapter-name"><span class="lab-item-title">Introducere în anatomie și fiziologie</span><span class="lab-item-tags">60 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-1" href="statistici.html?capitol=1" aria-label="Statistici: Introducere în anatomie și fiziologie">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-3" data-chapter="3" href="grile_celula.html"><span class="lab-item-num">03</span><span class="testing-chapter-name"><span class="lab-item-title">Celula și fiziologia celulară</span><span class="lab-item-tags">50 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-3" href="statistici.html?capitol=3" aria-label="Statistici: Celula și fiziologia celulară">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-2"><div class="testing-category-head"><span>02</span><h3 id="testing-category-2">Tegument, Oase &amp; Mușchi</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-6" data-chapter="6" href="grile_oasele_si_articulatiile.html"><span class="lab-item-num">06</span><span class="testing-chapter-name"><span class="lab-item-title">Oasele și articulațiile</span><span class="lab-item-tags">180 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-6" href="statistici.html?capitol=6" aria-label="Statistici: Oasele și articulațiile">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-8" data-chapter="8" href="grile_tesutul_muscular.html"><span class="lab-item-num">08</span><span class="testing-chapter-name"><span class="lab-item-title">Țesutul muscular</span><span class="lab-item-tags">155 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-8" href="statistici.html?capitol=8" aria-label="Statistici: Țesutul muscular">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-3"><div class="testing-category-head"><span>03</span><h3 id="testing-category-3">Sistem Nervos, Simțuri &amp; Endocrin</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-10" data-chapter="10" href="grile_tesutul_nervos.html"><span class="lab-item-num">10</span><span class="testing-chapter-name"><span class="lab-item-title">Țesutul nervos</span><span class="lab-item-tags">85 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-10" href="statistici.html?capitol=10" aria-label="Statistici: Țesutul nervos">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-11" data-chapter="11" href="grile_sistemul_nervos.html"><span class="lab-item-num">11</span><span class="testing-chapter-name"><span class="lab-item-title">Organizarea sistemului nervos</span><span class="lab-item-tags">100 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-11" href="statistici.html?capitol=11" aria-label="Statistici: Organizarea sistemului nervos">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-12" data-chapter="12" href="grile_organele_de_simt.html"><span class="lab-item-num">12</span><span class="testing-chapter-name"><span class="lab-item-title">Organele de simț</span><span class="lab-item-tags">100 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-12" href="statistici.html?capitol=12" aria-label="Statistici: Organele de simț">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-13" data-chapter="13" href="grile_sistemul_endocrin.html"><span class="lab-item-num">13</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul endocrin</span><span class="lab-item-tags">100 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-13" href="statistici.html?capitol=13" aria-label="Statistici: Sistemul endocrin">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-4"><div class="testing-category-head"><span>04</span><h3 id="testing-category-4">Sânge, Cardiovascular &amp; Imunitate</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-14" data-chapter="14" href="grile_sangele.html"><span class="lab-item-num">14</span><span class="testing-chapter-name"><span class="lab-item-title">Sângele</span><span class="lab-item-tags">80 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-14" href="statistici.html?capitol=14" aria-label="Statistici: Sângele">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-15" data-chapter="15" href="grile_sistemul_cardiovascular.html"><span class="lab-item-num">15</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul cardiovascular</span><span class="lab-item-tags">82 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-15" href="statistici.html?capitol=15" aria-label="Statistici: Sistemul cardiovascular">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-16" data-chapter="16" href="grile_sistemul_limfatic_si_imun.html"><span class="lab-item-num">16</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul limfatic și imun</span><span class="lab-item-tags">58 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-16" href="statistici.html?capitol=16" aria-label="Statistici: Sistemul limfatic și imun">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-5"><div class="testing-category-head"><span>05</span><h3 id="testing-category-5">Respirator, Digestiv &amp; Metabolism</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-17" data-chapter="17" href="grile_sistemul_respirator.html"><span class="lab-item-num">17</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul respirator</span><span class="lab-item-tags">160 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-17" href="statistici.html?capitol=17" aria-label="Statistici: Sistemul respirator">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-18" data-chapter="18" href="grile_sistemul_digestiv.html"><span class="lab-item-num">18</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul digestiv</span><span class="lab-item-tags">80 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-18" href="statistici.html?capitol=18" aria-label="Statistici: Sistemul digestiv">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-19" data-chapter="19" href="grile_metabolism_si_nutritie.html"><span class="lab-item-num">19</span><span class="testing-chapter-name"><span class="lab-item-title">Metabolism și nutriție</span><span class="lab-item-tags">60 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-19" href="statistici.html?capitol=19" aria-label="Statistici: Metabolism și nutriție">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-6"><div class="testing-category-head"><span>06</span><h3 id="testing-category-6">Sistemul Excretor &amp; Echilibru Intern</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-20" data-chapter="20" href="grile_sistemul_urinar.html"><span class="lab-item-num">20</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul urinar</span><span class="lab-item-tags">100 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-20" href="statistici.html?capitol=20" aria-label="Statistici: Sistemul urinar">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-7"><div class="testing-category-head"><span>07</span><h3 id="testing-category-7">Sistemul Reproducător</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-22" data-chapter="22" href="grile_sistemul_reproducator_masculin.html"><span class="lab-item-num">22</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul reproducător masculin</span><span class="lab-item-tags">69 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-22" href="statistici.html?capitol=22" aria-label="Statistici: Sistemul reproducător masculin">Statistici <span aria-hidden="true">→</span></a></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-23" data-chapter="23" href="grile_sistemul_reproducator_feminin.html"><span class="lab-item-num">23</span><span class="testing-chapter-name"><span class="lab-item-title">Sistemul reproducător feminin</span><span class="lab-item-tags">71 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-23" href="statistici.html?capitol=23" aria-label="Statistici: Sistemul reproducător feminin">Statistici <span aria-hidden="true">→</span></a></div></section><section class="testing-category" aria-labelledby="testing-category-8"><div class="testing-category-head"><span>08</span><h3 id="testing-category-8">Recapitulare asociativă</h3></div><div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-1000" data-chapter="1000" href="grile_asociative.html"><span class="lab-item-num">↔</span><span class="testing-chapter-name"><span class="lab-item-title">Grile asociative</span><span class="lab-item-tags">400 de grile</span></span><span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-1000" href="statistici.html?capitol=1000" aria-label="Statistici: Grile asociative">Statistici <span aria-hidden="true">→</span></a></div></section>
+    </div></div>
+      <div id="collections"></div>
     </div>
   </section>
-
-  <section class="sim-panel sim-builder" id="simulation-builder" aria-labelledby="simulation-title">
-    <div class="sim-heading"><div><h2 id="simulation-title">Simulare de antrenament · Biologie</h2><p>Alege capitolele pentru 35 de întrebări. Vezi nota după predare.</p></div><a href="#simulation-history">Istoricul simulărilor</a></div>
-    <form id="simulation-form">
-      <fieldset class="sim-chapters"><legend>Alege capitolele</legend><div class="sim-selection-tools"><span id="sim-selection-count" aria-live="polite">Niciun capitol selectat</span><button type="button" class="sim-link-button" id="sim-select-all">Selectează toate</button></div><div id="sim-chapter-list"></div></fieldset>
-      <div class="sim-config-footer"><div class="sim-timer-config"><label><input type="checkbox" id="sim-timed"> Cu limită de timp</label><label id="sim-duration-wrap" hidden>Durata de antrenament <select id="sim-duration"><option value="60">60 de minute</option><option value="90">90 de minute</option><option value="120">120 de minute</option></select></label></div><div class="sim-start"><p id="sim-allocation-summary" aria-live="polite">Bifează cel puțin un capitol.</p><button class="sim-primary" type="submit" id="sim-start" disabled>Începe simularea <span aria-hidden="true">↗</span></button></div></div>
+  <section id="simulation-builder" class="block" aria-labelledby="simulation-title">
+    <form id="simulation-form" autocomplete="off">
+      <h2 id="simulation-title">Test din <em>capitole</em><svg class="study-pencil" aria-hidden="true" viewBox="0 0 96 88" fill="none" stroke="#295343" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+          <path d="M4 78c17-8 39-1 48-6 7-5-7-10-24-3" stroke-width="1.6"/>
+          <g transform="rotate(-42 52 41)">
+            <path d="M9 33h73v16H9L-5 41z" fill="#ffefdb"/>
+            <path d="M10 33h58v16H10l3-4-3-4 3-4z" fill="#ffb7b2"/>
+            <path d="M14 37h54M14 45h54" stroke-width="1.2"/>
+            <path d="M68 33h7v16h-7z" fill="#d9e7d8"/>
+            <path d="M75 33h7q7 0 7 8t-7 8h-7z" fill="#dcd5ee"/>
+            <path d="m-5 41 6-3v6z" fill="#295343"/>
+          </g>
+        </svg></h2>
+      <div class="test-sheet">
+        <div class="section-top">
+          <span id="sim-allocation-summary"></span>
+          <span class="sr" id="sim-selection-count" aria-live="polite"></span>
+          <button id="sim-select-all" type="button">Selectează toate</button>
+        </div>
+        <div id="sim-chapter-list" class="check-list" role="group" aria-labelledby="simulation-title"></div>
+      </div>
+      <div class="test-controls">
+        <label class="duration">
+          <select id="sim-duration" name="minutes" aria-label="Durata testului">
+            <option value="0">Fără timp</option><option value="60">60 min</option>
+            <option value="90">90 min</option><option value="120">120 min</option>
+          </select>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+        <button type="submit" class="solid" id="sim-start" disabled>Începe testul <span aria-hidden="true">→</span></button>
+        <p id="sim-builder-error" role="alert" hidden></p>
+        <button id="sim-builder-export" type="button" hidden>Exportă testul</button>
+        <details class="sim-rules"><summary>Cum se calculează nota?</summary><p>Fiecare întrebare valorează 1 punct. Combinația exactă primește punctaj integral. Pentru o singură diferență față de barem primești 0,5 puncte dacă întrebarea are cel puțin două variante corecte; pentru două diferențe primești 0,25 puncte dacă are cel puțin trei variante corecte. În rest, punctajul este zero. Întrebările necompletate primesc zero.</p><p>Nota de antrenament = 10 × punctaj / 35, fără punct din oficiu. Folosim algoritmul documentat în <a href="https://cdn.umfcluj.ro/uploads/2023/08/Ghid-Admitere-2023-UMFDigital.pdf#page=16" target="_blank" rel="noopener noreferrer">ghidul UMF Cluj din 2023, pagina 18</a>, cu pondere egală pe întrebare. Verificare la 30 septembrie 2026: <a href="https://cdn.umfcluj.ro/uploads/2026/07/GHID-ADMITERE-2026.pdf#page=20" target="_blank" rel="noopener noreferrer">ghidul oficial 2026, paginile 19–20 (PDF 20–21)</a>, și regulamentul 2026 nu precizează tabelul punctajelor parțiale, ponderile întrebărilor sau conversia punctajului în nota finală. Formula de mai sus rămâne una de antrenament. Evaluează doar biologia; examenul de Medicină și Medicină Dentară include și chimie. Nu reprezintă nota examenului complet.</p></details>
+      </div>
     </form>
-    <p id="sim-builder-error" class="sim-notice" role="alert" hidden></p><button id="sim-builder-export" type="button" class="sim-secondary" hidden>Exportă testul</button>
-    <details class="sim-rules"><summary>Cum se calculează nota?</summary><p>Fiecare întrebare valorează 1 punct. Combinația exactă primește punctaj integral. Pentru o singură diferență față de barem primești 0,5 puncte dacă întrebarea are cel puțin două variante corecte; pentru două diferențe primești 0,25 puncte dacă are cel puțin trei variante corecte. În rest, punctajul este zero. Întrebările necompletate primesc zero.</p><p>Nota de antrenament = 10 × punctaj / 35, fără punct din oficiu. Folosim algoritmul documentat în <a href="https://cdn.umfcluj.ro/uploads/2023/08/Ghid-Admitere-2023-UMFDigital.pdf#page=16" target="_blank" rel="noopener">ghidul UMF Cluj din 2023, pagina 18</a>, cu pondere egală pe întrebare. Verificare la 30 septembrie 2026: <a href="https://cdn.umfcluj.ro/uploads/2026/07/GHID-ADMITERE-2026.pdf#page=20" target="_blank" rel="noopener">ghidul oficial 2026, paginile 19–20 (PDF 20–21)</a>, și regulamentul 2026 nu precizează tabelul punctajelor parțiale, ponderile întrebărilor sau conversia punctajului în nota finală. Formula de mai sus rămâne una de antrenament. Evaluează doar biologia; examenul de Medicină și Medicină Dentară include și chimie. Nu reprezintă nota examenului complet.</p></details>
-    <details class="sim-history" id="simulation-history"><summary>Istoricul simulărilor <span id="sim-history-count"></span></summary><p class="sim-muted">Pentru vizitatori, simulările rămân pe acest dispozitiv. Cu un cont, se sincronizează după conectarea la internet.</p><div id="sim-history-list"><p>Nu ai încă simulări. Prima va apărea aici.</p></div><button id="sim-history-more" type="button" class="sim-secondary" hidden>Arată mai multe</button></details>
+    <details id="simulation-history" open hidden>
+      <summary>Testele mele <span id="sim-history-count"></span></summary>
+      <div id="sim-history-list"></div>
+      <button id="sim-history-more" type="button" hidden>Arată mai multe</button>
+    </details>
   </section>
+  <section id="archive" class="block" aria-labelledby="archive-title"></section>
+  <noscript>Activează JavaScript pentru a configura un test și a vedea progresul.</noscript>
 </main>
 
-<footer class="lab-footer"><div class="pilot-footer-row"><a href="index.html">BioMed</a><span>Cu cont, progresul și istoricul se sincronizează. Fără cont, se păstrează pe dispozitiv.</span><a href="index.html#lab-tools">Despre platformă</a></div></footer>
-
-</div>
-
-<div id="palette" style="display:none" onclick="closePalette()">
-  <div class="lab-palette-overlay" style="position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,0.4);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;">
-    <div class="lab-palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" onclick="event.stopPropagation()">
-      <div class="lab-palette-input">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="palette-input" aria-label="Caută în lecții" aria-controls="palette-list" placeholder="Caută capitol, termen, hormon…" oninput="filterPalette(this.value)">
-        <span id="palette-title" class="lab-palette-title" hidden>Căutare în lecții</span>
-        <button class="lab-palette-close" type="button" aria-label="Închide căutarea" onclick="closePalette()">×</button>
-      </div>
-      <div class="lab-palette-list" id="palette-list" aria-live="polite"></div>
-      <div class="lab-palette-foot">
-        <span><kbd>↵</kbd> deschide</span>
-        <span><kbd>esc</kbd> închide</span>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script src="assets/js/chapters-data.js?v=20261009-asociative1"></script>
@@ -138,11 +143,10 @@
 <script src="assets/js/note-media.js"></script>
 <script src="assets/js/cloud-sync.js?v=20260930-personal1"></script>
 <script src="assets/js/search-text.js?v=20260928-umf1"></script>
+<script src="assets/js/testing-tools.js?v=20261229"></script>
 <script src="assets/js/home.js?v=20260930-personal1"></script>
 <script src="assets/js/site-redesign.js?v=20260911-accounts1"></script>
 <script src="assets/js/quiz-analytics.js?v=20261003-quiz-transfer1"></script>
-<script src="assets/js/analytics-charts.js?v=20260912-progress1"></script>
-<script src="assets/js/analytics-ui.js?v=20261008-testing1"></script>
 <script src="assets/js/account-ui.js?v=20260930-personal1"></script>
 <script src="assets/js/note-content.js"></script>
 <script src="assets/js/note-editor.js"></script>
@@ -150,10 +154,15 @@
 <script src="assets/js/simulation-core.js?v=20260930-personal1"></script>
 <script src="assets/js/simulation-store.js?v=20261228-simulation1"></script>
 <script src="assets/js/simulation-ui.js?v=20260926-local2"></script>
-<script src="assets/js/simulation-builder.js?v=20261228-simulation1"></script>
+<script src="nou/assets/vendor/gsap.min.js"></script>
+<script src="assets/js/testing-plates.js?v=20261229"></script>
+<script src="assets/js/testing-base.js?v=20261229"></script>
+<script src="assets/js/testing-catalog.js?v=20261229"></script>
+<script src="assets/js/simulation-builder.js?v=20261229"></script>
+<script src="assets/js/testing-progress.js?v=20261229"></script>
+<script src="assets/js/testing-archive.js?v=20261229-4"></script>
 <script src="assets/js/offline.js"></script>
 <script src="assets/js/site-header.js?v=softly-main1" defer></script>
-<script src="nou/assets/vendor/gsap.min.js" defer></script>
 <script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="nou/study.js?v=softly-main1" defer></script>
 </body>

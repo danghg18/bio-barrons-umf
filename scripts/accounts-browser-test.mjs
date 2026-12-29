@@ -78,7 +78,7 @@ try{
     await page.reload();await synced(page);await page.waitForFunction(()=>document.querySelector('[data-metric="attempts"]')?.textContent==='85');
     await page.goto(base+'testare.html');await page.waitForFunction(()=>document.body.dataset.analyticsReady==='true');
     assert.equal(await page.locator('#testing-preview-summary strong').innerText(),'85');
-    assert.match(await page.locator('#testing-quiz-12').locator('..').locator('.testing-row-progress').innerText(),/85\s*\/\s*100 verificate/);
+    assert.match(await page.locator('#testing-quiz-12').locator('..').locator('.testing-row-progress').getAttribute('aria-label'),/85 din 100 verificate/);
     assert.equal(await page.locator('#testing-stats-12').getAttribute('href'),'statistici.html?capitol=12','The catalog links to the detailed result');
     // A separate browser has only cloud answers, with no copied IndexedDB history.
     const second=await newPage({entry:'statistici.html?capitol=12'});
@@ -117,7 +117,7 @@ try{
     });
     await synced(page);await page.goto(base+'testare.html');await page.waitForFunction(()=>document.body.dataset.analyticsReady==='true');
     assert.equal(await page.locator('#testing-preview-summary strong').innerText(),'85','Restart preserves recovered coverage');
-    assert.match(await page.locator('#testing-quiz-12').locator('..').locator('.testing-row-progress').innerText(),/0\s*\/\s*100 verificate/,'The catalog reports the empty current traversal after restarting');
+    assert.match(await page.locator('#testing-quiz-12').locator('..').locator('.testing-row-progress').getAttribute('aria-label'),/0 din 100 verificate/,'The catalog reports the empty current traversal after restarting');
     assert.equal(await page.locator('#testing-stats-12').isVisible(),true,'Archived results remain reachable through statistics');
     const archivedReport=await page.evaluate(()=>BBQuizAnalytics.getReport({chapterNum:12,days:'all'}));
     const archivedRun=archivedReport.runs.find(run=>run.verified===85);

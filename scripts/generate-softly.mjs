@@ -48,7 +48,11 @@ await emit('sw.js', worker);
 
 const context = {self:{}};
 vm.runInNewContext(await readFile(new URL('assets/js/precache-manifest.js', root), 'utf8'), context);
-const assets = new Set(context.self.BIO_PRECACHE.assets.filter(path => !/\.html(?:[?#]|$)/.test(path) && path !== 'manifest.json' && !path.startsWith('nou/')).map(path => '../' + path));
+// The main testing page also uses Softly fonts and GSAP. Cache.addAll rejects
+// duplicate URLs, including aliases such as ../nou/assets/ and assets/.
+const assets = new Set(context.self.BIO_PRECACHE.assets
+  .filter(path => !/\.html(?:[?#]|$)/.test(path) && path !== 'manifest.json')
+  .map(path => path.startsWith('nou/') ? path.slice(4) : '../' + path));
 const queue = ['index.html', ...files.map(variant), 'manifest.json'];
 while (queue.length) {
   const path = queue.shift();

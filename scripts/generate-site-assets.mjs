@@ -142,7 +142,9 @@ function renderStudyShell(html) {
     '<link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">'
   ];
   const localScripts = [
-    '<script src="nou/assets/vendor/gsap.min.js" defer></script>',
+    // The testing catalog uses GSAP synchronously before mounting its components.
+    ...html.includes('<script src="nou/assets/vendor/gsap.min.js"></script>') ? [] :
+      ['<script src="nou/assets/vendor/gsap.min.js" defer></script>'],
     '<script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>',
     '<script src="nou/study.js?v=softly-main1" defer></script>'
   ];

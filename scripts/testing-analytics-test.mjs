@@ -28,19 +28,25 @@ async function capture(page, name) {
 }
 try {
   const context = await browser.newContext({serviceWorkers:'block', reducedMotion:'reduce'});
+  await context.addInitScript({path:resolve(root,'tests/supabase-mock.js')});
+  await context.route('https://**/*', route => route.abort('blockedbyclient'));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + 'testare.html');
-  assert.equal(await page.getByRole('link', {name:'Vezi toate statisticile', exact:true}).count(), 1, 'Testare must link its analytics preview to the full report');
   await page.waitForFunction(() => document.body.dataset.analyticsReady === 'true');
+  const report = page.locator('#testing-preview-summary').getByRole('link', {name:/Deschide statisticile/});
+  assert.equal(await report.count(), 1, 'Testare must link its analytics preview to the full report');
+  assert.equal(await report.getAttribute('href'), 'statistici.html');
+  assert.deepEqual(await page.locator('#overall').evaluate(el=>[el.value,el.max]), [0,1990]);
   assert.equal(await page.locator('.testing-chapter-row').count(), 18);
   assert.equal(await page.locator('.testing-chapter-row :disabled').count(), 0, 'All 18 quiz sets are published');
   assert.equal(await page.locator('#testing-quiz-8').getAttribute('href'), 'grile_tesutul_muscular.html');
-  assert.equal(await page.locator('#testing-activity .chart-no-data').isVisible(),true,'The restored activity preview honestly shows an empty history');
-  assert.equal(await page.locator('#testing-activity svg').count(),0,'No activity is invented for a fresh student');
+  assert.equal(await page.locator('#testing-activity').evaluate(el=>el.hidden),true,'No activity preview for an empty history');
+  assert.equal(await page.locator('#testing-activity .testing-activity-day.is-active').count(),0,'No activity is invented for a fresh student');
+  assert.deepEqual(await page.locator('#daily-table td').allTextContents(), Array(30).fill('0'));
   await capture(page, 'testing-empty');
-  await page.getByRole('link', {name:'Vezi toate statisticile', exact:true}).click();
+  await report.click();
   await page.waitForFunction(() => document.body.dataset.analyticsReady === 'true');
   assert.equal(new URL(page.url()).pathname, prefix + 'statistici.html');
   assert.equal(await page.locator('#analytics-period').inputValue(), 'all');
@@ -138,15 +144,17 @@ try {
       await page.waitForFunction(() => document.body.dataset.analyticsReady === 'true');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${file} overflows at ${width}`);
       if (file === 'testare.html') {
-        assert.equal(await page.locator('.testing-row-progress').first().isVisible(),true,`Current progress stays visible at ${width}`);
+        assert.equal(await page.locator('.testing-row-progress.stat:visible').count(),18,`Each set has a visible link to its current progress at ${width}`);
         assert.equal(await page.locator('.testing-row-first').count(),0,'Initial and corrected scores stay together in statistics');
         const activity = await page.evaluate(async () => ({
-          actual:[...document.querySelectorAll('#testing-activity tbody tr')].reduce((sum,row) => sum + Number(row.querySelector('td').textContent.replace(/[^0-9]/g,'')),0),
-          expected:(await BBQuizAnalytics.getReport({days:30})).daily.reduce((sum,day) => sum + day.attempts,0)
+          actual:[...document.querySelectorAll('#testing-activity tbody td')].map(cell => Number(cell.textContent)),
+          active:[...document.querySelectorAll('.testing-activity-day')].map(el=>el.classList.contains('is-active')),
+          expected:(await BBQuizAnalytics.getReport({chapterNum:null,days:30})).daily.map(day => day.attempts)
         }));
-        assert.ok(activity.expected>0,'Fixture has recent history for the restored activity preview');
-        assert.equal(activity.actual,activity.expected,'The activity preview uses real recent attempts');
-        assert.equal(await page.locator('#testing-activity .testing-activity-strip').isVisible(),true,'Calendar activity remains visible in the right-hand preview');
+        assert.ok(activity.expected.some(n=>n>0),'Fixture has recent history for the activity preview');
+        assert.deepEqual(activity.actual,activity.expected,'The activity preview uses actual attempts on each local day');
+        assert.deepEqual(activity.active,activity.expected.map(n=>n>0),'The chart and accessible table refer to the same dates');
+        assert.equal(await page.locator('#testing-activity .testing-activity-strip').isVisible(),true,'Calendar activity remains visible beside the catalog');
         assert.equal(await page.locator('.testing-activity-day').count(),30,'Quiet days keep their calendar position');
       }
       if (width === 1440 || width === 390) {
@@ -165,6 +173,8 @@ try {
   }
   assert.deepEqual(errors, []);
   const offlineContext = await browser.newContext({serviceWorkers:'allow'});
+  await offlineContext.addInitScript({path:resolve(root,'tests/supabase-mock.js')});
+  await offlineContext.route('https://**/*', route => route.abort('blockedbyclient'));
   const offline = await offlineContext.newPage();
   await offline.goto(base + 'testare.html');
   await offline.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()), null, {timeout:15000});

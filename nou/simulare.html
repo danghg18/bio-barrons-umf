@@ -32,22 +32,16 @@
 <link rel="stylesheet" href="../assets/css/site-header.css?v=20261002-header2">
 </head>
 <body class="bm-browse bm-simulation softly-study" data-asset-base="../" data-softly-source="simulare.html">
+<div class="lab">
 <a class="lab-skip" href="#main-content">Sari la conținut</a>
-<header class="lab-topbar">
-  <div class="lab-topbar-inner">
-    <a class="lab-brand" href="index.html">
-      <div class="lab-brand-mark">
-        <img src="../assets/logo-mark.svg" alt="" width="30" height="30">
-      </div>
-      <span class="lab-brand-name">BioMed</span>
-    </a>
-    <nav class="bm-primary-nav" aria-label="Navigare principală">
-      <a href="lectii.html#lab-bento">Lecții</a>
-      <a href="testare.html" aria-current="page">Testare</a>
-    </nav>
-    <div class="lab-topbar-actions"></div>
+<header class="lab-topbar"><div class="lab-topbar-inner">
+  <a class="lab-brand" href="index.html" aria-label="BioMed — pagina principală"><span class="lab-brand-mark"><img src="../assets/logo-mark.svg" alt="" width="28" height="28"></span><span class="lab-brand-name">BioMed</span></a>
+  <nav class="bm-primary-nav" aria-label="Navigare principală"><a href="lectii.html#lab-bento">Lecții</a><a href="testare.html" aria-current="page">Testare</a></nav>
+  <div class="lab-topbar-actions">
+    <a href="notite.html" class="bb-notes-toggle bb-notes-library-toggle" aria-label="Notițe" title="Notițe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Notițe</span></a>
+    <button class="lab-search-btn" id="search-btn" type="button" aria-label="Caută capitol sau termen" aria-haspopup="dialog" aria-expanded="false" title="Caută (⌘K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
   </div>
-</header>
+</div></header>
 <main class="sim-page" id="main-content" tabindex="-1">
   <div class="sim-page-heading"><a href="testare.html#simulation-builder">← Înapoi la Testare</a><h1>Simulare de biologie</h1><p id="sim-subtitle">Se încarcă testul…</p></div>
   <div class="sim-notice" id="sim-error" role="alert" hidden></div>
@@ -60,6 +54,7 @@
   <section class="sim-panel sim-unavailable" id="sim-unavailable" hidden><h2>Test indisponibil</h2><p>Acest test nu este salvat în browserul și contul curent sau folosește o versiune mai nouă.</p><a class="sim-secondary" href="testare.html#simulation-builder">Creează o simulare</a></section>
   <p class="sim-footnote">Antrenament de biologie · Reguli de punctaj din 2023, ponderi egale. Formula detaliată pentru admiterea 2026 nu este confirmată. <a href="testare.html#simulation-builder">Despre punctare</a></p>
 </main>
+</div>
 <dialog id="sim-confirm" class="sim-dialog" aria-labelledby="sim-confirm-title"><h2 id="sim-confirm-title">Predai testul?</h2><p id="sim-confirm-copy"></p><p>După predare, răspunsurile și nota rămân definitive.</p><div class="sim-dialog-actions"><button type="button" id="sim-cancel" class="sim-secondary" autofocus>Continuă testul</button><button type="button" id="sim-confirm-submit" class="sim-primary">Confirmă predarea</button></div></dialog>
 <script src="../assets/js/chapters-data.js"></script>
 <script src="../assets/js/quiz-index.js?v=20261009-asociative1"></script>
@@ -72,6 +67,9 @@
 <script src="../assets/js/auth-state.js"></script>
 <script src="../assets/js/note-media.js"></script>
 <script src="../assets/js/cloud-sync.js?v=20260930-personal1"></script>
+<script src="../assets/js/search-text.js?v=20260928-umf1"></script>
+<script src="../assets/js/testing-tools.js?v=20261229"></script>
+<script src="../assets/js/home.js?v=20260930-personal1"></script>
 <script src="../assets/js/site-redesign.js"></script>
 <script src="../assets/js/account-ui.js?v=20260930-personal1"></script>
 <script src="../assets/js/simulation-core.js?v=20260930-personal1"></script>

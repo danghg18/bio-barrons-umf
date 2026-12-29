@@ -4,31 +4,58 @@
   const core=window.BBSimulationCore, store=window.BBSimulationStore, ui=window.BBSimulationUI, storage=window.BBUserStorage;
   const $=id=>document.getElementById(id), entries=(window.BB_QUIZ_INDEX || []).filter(entry=>entry.bankUrl);
   let allocation=[], historyLimit=5, busy=false, failedRun=null;
-  $('sim-chapter-list').innerHTML=entries.map(entry=>'<label class="sim-chapter-row"><input type="checkbox" name="simulation-chapter" value="'+entry.chapterNum+'" aria-label="'+ui.html(entry.name)+'"><span>'+ui.html(entry.name)+'<small>'+entry.questions.length+' grile disponibile</small></span><span class="sim-allocation" data-allocation="'+entry.chapterNum+'"></span></label>').join('');
-  const chosen=()=>[...root.querySelectorAll('[name="simulation-chapter"]:checked')].map(input=>Number(input.value));
+  const { on, state, all, num, site }=BBTesting;
+  const eligible=new Map(entries.map(q=>[q.chapterNum,q]));
+  const inputsRoot=$('sim-chapter-list');
+  inputsRoot.innerHTML=all.filter(c=>eligible.has(c.id)).map(c=>
+    `<label class="choice${c.collection?' separate':''}">
+      <input type="checkbox" name="simulation-chapter" value="${c.id}" aria-label="${ui.html(c.name)}" aria-describedby="share-${c.id}">
+      <span class="choice-num" aria-hidden="true">${num(c)}</span><span>${ui.html(c.name)}</span>
+      <b class="sim-allocation" id="share-${c.id}" data-allocation="${c.id}"></b>
+    </label>`).join('');
+  const inputs=[...inputsRoot.querySelectorAll('input')];
+  const chosen=()=>inputs.filter(i=>i.checked).map(i=>Number(i.value));
   function configure() {
     const ids=chosen(), chapters=entries.filter(entry=>ids.includes(entry.chapterNum));
-    $('sim-selection-count').textContent=ids.length ? ids.length+' '+(ids.length===1?'capitol selectat':'capitole selectate') : 'Niciun capitol selectat';
-    $('sim-select-all').textContent=ids.length===entries.length?'Deselectează toate':'Selectează toate';
-    $('sim-duration-wrap').hidden=!$('sim-timed').checked;
-    try {allocation=core.allocate(chapters);$('sim-allocation-summary').textContent='35 de întrebări · repartizate între capitolele alese';}
-    catch(error){allocation=[];$('sim-allocation-summary').textContent=ids.length?error.message:'Bifează cel puțin un capitol.';}
-    root.querySelectorAll('[data-allocation]').forEach(node=>{const count=allocation.find(item=>item.chapterNum===Number(node.dataset.allocation))?.count;node.textContent=count?count+' '+(count===1?'întrebare':'întrebări'):'';});
+    $('sim-selection-count').textContent=ids.length ? ids.length+' '+(ids.length===1?'set selectat':'seturi selectate') : '';
+    $('sim-select-all').textContent=ids.length===inputs.length?'Deselectează toate':'Selectează toate';
+    $('sim-builder-error').hidden=true;
+    $('sim-allocation-summary').textContent=core.COUNT+' de grile';
+    try {allocation=ids.length ? core.allocate(chapters) : [];}
+    catch(error){allocation=[];$('sim-builder-error').hidden=false;$('sim-builder-error').textContent=error.message;}
+    root.querySelectorAll('[data-allocation]').forEach(node=>{
+      const count=allocation.find(item=>item.chapterNum===Number(node.dataset.allocation))?.count || 0;
+      node.dataset.count=count;
+      node.innerHTML=count ? count+'<span class="sr">'+(count===1?' întrebare':' întrebări')+'</span>' : '';
+    });
     $('sim-start').disabled=busy || !allocation.length;
+    state.selected=ids;
+    state.selection(allocation);
   }
+  state.select=ids=>{
+    for(const input of inputs)input.checked=ids.includes(+input.value);
+    configure();
+  };
+  state.toggle=id=>{
+    if(busy)return;
+    const input=inputs.find(item=>+item.value===id);
+    if(input){input.checked=!input.checked;configure();}
+  };
   function history() {
-    const runs=store.list();$('sim-history-count').textContent=runs.length?'('+runs.length+')':'';
+    const runs=store.list();
+    $('simulation-history').hidden=!runs.length;
+    $('sim-history-count').textContent=runs.length?'('+runs.length+')':'';
     $('sim-history-list').innerHTML=runs.slice(0,historyLimit).map(run=>{
       const names=[...new Set(run.questions.map(q=>q.chapterName))].join(', ');
       const expired=run.status==='active' && run.deadline!==null && Date.now()>=run.deadline;
       const state=run.status==='completed'?'Nota '+ui.number(run.result.grade):expired?'Timp expirat':'În desfășurare';
       const location=store.locationOf(run.id);
       if(location==='memory')return '<div class="sim-history-entry"><span>Simulare nesalvată · '+ui.html(names)+'</span><button type="button" class="sim-link-button" data-export-simulation="'+ui.html(run.id)+'">Exportă testul</button></div>';
-      return '<div class="sim-history-entry"><a class="sim-history-row" href="simulare.html?test='+encodeURIComponent(run.id)+'"><span><strong>'+new Date(run.startedAt).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'})+'</strong><small>'+ui.html(names)+'</small></span><span>'+state+(location==='tab'?' · Temporar în această filă':'')+'<small>'+(run.status==='completed'||expired?'Vezi rezultatul':'Continuă testul')+' <span aria-hidden="true">↗</span></small></span></a><button type="button" class="sim-link-button" data-delete-simulation="'+ui.html(run.id)+'" aria-label="Șterge simularea din '+ui.html(new Date(run.startedAt).toLocaleString('ro-RO'))+'">Șterge</button></div>';
-    }).join('') || '<p>Nu ai încă simulări. Prima va apărea aici.</p>';
+      return '<div class="sim-history-entry"><a class="sim-history-row" href="'+site('simulare.html?test=')+encodeURIComponent(run.id)+'"><span><strong>'+new Date(run.startedAt).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'})+'</strong><small>'+ui.html(names)+'</small></span><span>'+state+(location==='tab'?' · Temporar în această filă':'')+'<small>'+(run.status==='completed'||expired?'Vezi rezultatul':'Continuă testul')+' <span aria-hidden="true">↗</span></small></span></a><button type="button" class="sim-link-button" data-delete-simulation="'+ui.html(run.id)+'" aria-label="Șterge simularea din '+ui.html(new Date(run.startedAt).toLocaleString('ro-RO'))+'">Șterge</button></div>';
+    }).join('');
     $('sim-history-more').hidden=runs.length<=historyLimit;
   }
-  $('sim-history-list').addEventListener('click',async event=>{
+  on($('sim-history-list'),'click',async event=>{
     const download=event.target.closest('[data-export-simulation]');
     if(download)return ui.exportRun(store.get(download.dataset.exportSimulation));
     const button=event.target.closest('[data-delete-simulation]');
@@ -38,14 +65,23 @@
     try {await store.remove(button.dataset.deleteSimulation,owner);history();}
     catch(error){$('sim-builder-error').hidden=false;$('sim-builder-error').textContent=error.message;}
   });
-  $('simulation-form').addEventListener('change',configure);
-  $('sim-select-all').addEventListener('click',()=>{const all=chosen().length===entries.length;root.querySelectorAll('[name="simulation-chapter"]').forEach(input=>input.checked=!all);configure();});
-  $('sim-history-more').addEventListener('click',()=>{historyLimit+=5;history();});
-  $('simulation-form').addEventListener('submit',async event=>{
+  on(inputsRoot,'change',configure);
+  on($('sim-select-all'),'click',()=>{const all=chosen().length===entries.length;root.querySelectorAll('[name="simulation-chapter"]').forEach(input=>input.checked=!all);configure();});
+  on($('sim-history-more'),'click',()=>{historyLimit+=5;history();});
+  on($('simulation-form'),'submit',async event=>{
     event.preventDefault();if(busy || !allocation.length)return;
-    busy=true;const owner=storage.owner(), ids=chosen(), selectedAllocation=allocation, minutes=$('sim-timed').checked?Number($('sim-duration').value):0;
-    $('sim-start').disabled=true;$('sim-start').setAttribute('aria-busy','true');$('sim-start').firstChild.textContent='Se pregătește simularea… ';$('sim-builder-error').hidden=true;
+    if(!window.isSecureContext || !crypto.randomUUID || !navigator.locks?.request) {
+      $('sim-builder-error').hidden=false;
+      $('sim-builder-error').textContent='Deschide pagina prin HTTPS sau localhost pentru a salva testul.';
+      return;
+    }
+    const controls=[...inputs,$('sim-select-all'),$('sim-duration'),...document.querySelectorAll('[data-add]')];
+    controls.forEach(control=>control.disabled=true);
+    busy=true;const owner=storage.owner(), ids=chosen(), selectedAllocation=allocation, minutes=Number($('sim-duration').value);
+    $('sim-start').disabled=true;$('sim-start').setAttribute('aria-busy','true');$('sim-start').firstChild.textContent='Se pregătește testul… ';$('sim-builder-error').hidden=true;
     try {
+      await window.BBAuth?.ready;
+      if(owner!==storage.owner())return;
       const run=await ui.start(ids,minutes,selectedAllocation,owner);
       if(owner!==storage.owner())return;
       if(store.locationOf(run.id)==='memory'){
@@ -53,15 +89,16 @@
         throw new Error('Browserul nu a putut păstra testul nici temporar. Exportă-l înainte să închizi pagina. Verifică spațiul disponibil și permisiunile de stocare ale site-ului.');
       }
       failedRun=null;$('sim-builder-export').hidden=true;
-      location.href='simulare.html?test='+encodeURIComponent(run.id);
+      location.href=site('simulare.html?test=')+encodeURIComponent(run.id);
     } catch(error) { if(owner===storage.owner()){$('sim-builder-error').textContent=error.message;$('sim-builder-error').hidden=false;} }
-    finally {busy=false;$('sim-start').removeAttribute('aria-busy');$('sim-start').firstChild.textContent='Începe simularea ';$('sim-start').disabled=!allocation.length;history();}
+    finally {busy=false;controls.forEach(control=>control.disabled=false);$('sim-start').removeAttribute('aria-busy');$('sim-start').firstChild.textContent='Începe testul ';$('sim-start').disabled=!allocation.length;history();}
   });
-  $('sim-builder-export').addEventListener('click',()=>ui.exportRun(failedRun));
-  document.addEventListener('bb:cache-owner-change',()=>{failedRun=null;$('sim-builder-export').hidden=true;$('sim-builder-error').hidden=true;history();});
-  document.addEventListener('bb:cache-change',history);
-  document.addEventListener('bb:simulation-change',history);
+  on($('sim-builder-export'),'click',()=>ui.exportRun(failedRun));
+  on(document,'bb:cache-owner-change',()=>{state.select([]);$('sim-duration').value='0';failedRun=null;$('sim-builder-export').hidden=true;$('sim-builder-error').hidden=true;history();});
+  on(document,'bb:cache-change',history);
+  on(document,'bb:simulation-change',history);
   function openHistory() {if(location.hash==='#simulation-history')$('simulation-history').open=true;}
-  window.addEventListener('hashchange',openHistory);openHistory();
+  on(window,'hashchange',openHistory);openHistory();
+  on(window,'pageshow',history);
   configure();history();window.BBAuth?.ready.then(history);
 }());

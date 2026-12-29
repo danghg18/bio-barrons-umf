@@ -30,7 +30,7 @@ try{
  await page.goto(base+'simulation-upgrade.html');await page.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  released=true;await page.goto(base+'testare.html');await page.waitForSelector('[name="simulation-chapter"]');
  assert.equal(await page.evaluate(()=>!!window.__oldSimulationDependency),false);
- await page.getByLabel('Introducere în anatomie și fiziologie',{exact:true}).check();await page.getByRole('button',{name:'Începe simularea',exact:true}).click();await page.waitForURL(/simulare.html/);await page.waitForSelector('.sim-question');
+ await page.getByLabel('Introducere în anatomie și fiziologie',{exact:true}).check();await page.getByRole('button',{name:'Începe testul',exact:true}).click();await page.waitForURL(/simulare.html/);await page.waitForSelector('.sim-question');
  assert.equal(await page.evaluate(()=>!!window.__oldSimulationDependency),false);
  await page.evaluate(()=>{BBUserStorage.activate('upgrade-user');BBUserStorage.set('bb.simulation.v1:migration',{version:1,id:'migration',owner:'upgrade-user',status:'active'});BBUserStorage.hydrate({});});
  assert.equal(await page.evaluate(()=>Object.keys(BBUserStorage.snapshot().pending).some(key=>key.startsWith('bb.simulation.'))),true);

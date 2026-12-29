@@ -224,7 +224,7 @@ try {
     await page.getByRole('button', {name:'Selectează toate', exact:true}).click();
     assert.equal(await page.locator('[name="simulation-chapter"]:checked').count(), 18);
     assert.equal((await page.locator('[data-allocation]').allTextContents()).reduce((sum, value) => sum + (parseInt(value) || 0), 0), 35);
-    await page.getByRole('button', {name:'Începe simularea', exact:true}).click();
+    await page.getByRole('button', {name:'Începe testul', exact:true}).click();
     await page.waitForURL(/simulare.html\?test=/); await page.waitForSelector('.sim-question');
     const simulation = await page.evaluate(() => BBSimulationStore.list()[0]);
     assert.equal(simulation.questions.length, 35);

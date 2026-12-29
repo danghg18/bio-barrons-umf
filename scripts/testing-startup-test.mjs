@@ -30,31 +30,46 @@ try {
   for (const edition of ['', 'nou/']) {
     const name = edition ? 'softly' : 'classic';
     const context = await browser.newContext({serviceWorkers:'block', reducedMotion:'reduce'});
+    await context.addInitScript({path:resolve(root, 'tests/supabase-mock.js')});
+    await context.route('https://**/*', route => route.abort('blockedbyclient'));
     const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({width:1440,height:1000});
     let release;
     const gate = new Promise(resolve => { release = resolve; });
-    await page.route('**/analytics-ui.js*', async route => { await gate; await route.continue(); });
+    const script = '**/testing-base.js*';
+    const requested = page.waitForRequest(script);
+    await page.route(script, async route => { await gate; await route.continue(); });
     await page.goto(base + edition + 'testare.html', {waitUntil:'commit'});
+    await requested;
     await page.locator('#testing-quiz-1').waitFor();
     assert.equal(await page.locator('#lab-testing-catalog .lab-bento-cat').count(), 0, 'No legacy colored cards before analytics loads');
     assert.equal(await page.locator('.testing-chapter-row').count(), 18);
-    assert.equal(await page.locator('.testing-unstarted').first().innerText(), 'Se încarcă progresul…');
+    assert.deepEqual(await page.locator('.testing-unstarted').allInnerTexts(),Array(18).fill('Se încarcă progresul…'));
     await capture(page, `after-${name}-startup`);
     release();
     await page.waitForFunction(() => document.body.dataset.analyticsReady === 'true');
-    await page.unroute('**/analytics-ui.js*');
+    await page.unroute(script);
     const inventory = await page.evaluate(() => BB_QUIZ_INDEX.map(quiz => ({chapter:quiz.chapterNum,url:quiz.url,total:quiz.questions.length})));
+    assert.equal(inventory.length,18);
+    assert.deepEqual(await page.locator('.testing-chapter-row').evaluateAll(rows => rows.map(row=>Number(row.dataset.row))),
+      inventory.map(q=>q.chapter), 'Hydrated order matches the quiz registry');
     const staticPage = await context.newPage();
     await staticPage.route('**/*.js*', route => route.abort());
     await staticPage.goto(base + edition + 'testare.html');
     for(const quiz of inventory) {
       const row = staticPage.locator(`#testing-quiz-${quiz.chapter}`);
+      assert.equal(await row.isVisible(),true);
       assert.equal(await row.getAttribute('href'), quiz.url);
       assert.equal(await row.locator('.lab-item-tags').innerText(), `${quiz.total} de grile`);
+      assert.equal(await page.locator(`#testing-quiz-${quiz.chapter}`).getAttribute('href'), quiz.url);
+      assert.equal(await page.locator(`#testing-stats-${quiz.chapter}`).getAttribute('href'), 'statistici.html?capitol='+quiz.chapter);
     }
     await staticPage.close();
-    assert.equal(await page.locator('#testing-activity .chart-no-data').innerText(),'Nicio activitate');
+    assert.equal(await page.locator('#testing-activity').evaluate(el=>el.hidden),true,'No chart for a fresh account');
+    assert.equal(await page.locator('.testing-activity-day.is-active').count(),0);
+    assert.equal(await page.locator('#testing-preview-summary strong').innerText(),'0');
     await capture(page, `after-${name}-empty`);
     // Synthetic browser-test attempts only; no real account or remote project is touched.
     await page.evaluate(async () => {
@@ -64,16 +79,25 @@ try {
     await page.reload(); await page.waitForFunction(() => document.body.dataset.analyticsReady === 'true');
     assert.equal(await page.locator('.testing-activity-day').count(),30);
     assert.equal(await page.locator('.testing-activity-day.is-active').count(),1);
-    assert.match(await page.locator('.testing-activity-total').innerText(), /8 verificări/);
+    assert.equal(await page.locator('#testing-activity').isVisible(),true);
+    assert.match(await page.locator('#activity .days-label').innerText(), /8 verificări/);
     assert.equal(await page.locator('#testing-activity details, #testing-activity summary').count(),0,'The chart has no visible data disclosure');
-    assert.equal(await page.locator('.testing-activity-data tbody td').first().textContent(),'8');
-    assert.equal(await page.locator('.testing-activity-data').evaluate(node => getComputedStyle(node).clip),'rect(0px, 0px, 0px, 0px)','Daily data remains available to assistive technology only');
-    assert.equal(await page.locator('.testing-activity-data :is(a,button,[tabindex])').count(),0,'Hidden data has no focusable controls');
+    const table = page.locator('#testing-activity').getByRole('table');
+    assert.deepEqual(await table.locator('tbody td').allTextContents(),[...Array(29).fill('0'),'8'],'Days are chronological and include inactive days');
+    assert.equal(await table.evaluate(node => {
+      for (let el=node; el && el.id!=='testing-activity'; el=el.parentElement) {
+        const style=getComputedStyle(el);
+        if (style.position==='absolute' && (style.clipPath==='inset(50%)' || style.clip==='rect(0px, 0px, 0px, 0px)')) return true;
+      }
+      return false;
+    }),true,'Daily data remains available to assistive technology only');
+    assert.equal(await table.locator('a,button,[tabindex]').count(),0,'Hidden data has no focusable controls');
     for(const width of [1440,390,320]) {
       await page.setViewportSize({width,height:1000});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name} overflow at ${width}`);
       await capture(page, `after-${name}-test-fixture-${width}`);
     }
+    assert.deepEqual(errors,[]);
     await context.close();
   }
   console.log('Testing startup, static inventory, empty/real history projection, screen-reader data, and responsive classic/Softly passed.');

@@ -39,7 +39,7 @@ async function check(name, run) {
 async function contextAt(width) {
   const context = await browser.newContext({viewport:{width,height:900}, serviceWorkers:'block', reducedMotion:'reduce'});
   await context.route('**/assets/js/supabase-config.js*', route => route.fulfill({contentType:'text/javascript', body:"window.BB_SUPABASE_CONFIG = {url:'',publishableKey:''};"}));
-  await context.route('https://*.supabase.co/**', route => route.abort('blockedbyclient'));
+  await context.route('https://**/*', route => route.abort('blockedbyclient'));
   await context.addInitScript({path:resolve(root, 'tests/supabase-mock.js')});
   return context;
 }
@@ -137,14 +137,40 @@ try {
           assert.ok(await page.locator('#lab-bento').evaluate(node => { const box = node.getBoundingClientRect(); return box.top >= 0 && box.top < innerHeight; }), 'Hero action brings the catalog into view');
         }
         if (file === 'testare.html') {
-          assert.equal((await page.locator('#testing-title').innerText()).replace(/\s+/g,' '), 'Ce ai învățat, pus în practică.', 'The original testing introduction is retained');
-          assert.equal(await page.locator('#testing-activity').isVisible(), true, 'The real progress and activity panel is present');
-          const intro = await page.locator('.testing-intro').boundingBox(), preview = await page.locator('.testing-preview').boundingBox();
-          if (width > 700) assert.ok(preview.x >= intro.x + intro.width && preview.y < intro.y + intro.height, 'Testing preview sits beside the introduction');
-          else assert.ok(preview.y >= intro.y + intro.height, 'Testing preview stacks below the introduction on phones');
-          await page.locator('.testing-intro a[href="#lab-testing-catalog"]').click();
+          assert.equal((await page.locator('main > :first-child h1#testing-title').innerText()).replace(/\s+/g,' '), 'Grile pe capitole');
+          assert.equal(await page.locator('.testing-hero, #filter, #rhythm, #config-summary').count(), 0);
+          assert.equal(await page.locator('#testing-preview-summary #lifetime').isVisible(), true);
+          assert.equal(await page.locator('#testing-activity').evaluate(el=>el.hidden), true, 'No invented daily activity');
+          const preview = await page.locator('#testing-preview-summary').boundingBox();
+          const first = await page.locator('#catalog .testing-chapter-row').first().boundingBox();
+          assert.ok(first.y >= geometry.header.bottom && first.y + first.height <= 900, 'The first set is fully visible on entry');
+          if (width >= 1000) {
+            assert.ok(first.x > preview.x + preview.width && first.y <= 180, 'Progress sits to the left of the desktop catalog');
+            const rows = await page.locator('#catalog .testing-chapter-row').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().bottom));
+            assert.ok(rows.filter(bottom=>bottom<=800).length>=7, 'At least seven full chapters above 800 px');
+            assert.ok(Math.max(...rows)<=1800, 'Last chapter within one more desktop viewport');
+          } else {
+            assert.ok(first.y >= preview.y + preview.height, 'The first chapter follows the compact summary on narrow screens');
+          }
+          const shortcuts = page.locator('#lab-testing-catalog .shortcuts a');
+          assert.deepEqual(await shortcuts.evaluateAll(nodes => nodes.map(n=>n.getAttribute('href'))), ['#simulation-builder','#archive','statistici.html']);
+          assert.ok(await shortcuts.evaluateAll(nodes => nodes.every(node => {
+            const box=node.getBoundingClientRect();
+            return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && node.contains(document.elementFromPoint(box.x+box.width/2, box.y+box.height/2));
+          })), 'All shortcuts are directly reachable in the first viewport');
+          await page.locator('#quick-test').click();
+          assert.equal(new URL(page.url()).hash, '#simulation-builder');
+          assert.ok(await page.locator('#simulation-title').evaluate(node => {
+            const box=node.getBoundingClientRect();
+            return box.top>=document.querySelector('#bb-site-header').getBoundingClientRect().bottom && box.bottom<=innerHeight;
+          }), 'The test builder opens directly below the sticky header');
+          await page.locator('.lab-skip').focus();
+          await page.keyboard.press('Enter');
           assert.equal(new URL(page.url()).hash, '#lab-testing-catalog');
-          assert.ok(await page.locator('#lab-testing-catalog').evaluate(node => { const box = node.getBoundingClientRect(); return box.top >= 0 && box.top < innerHeight; }), 'Testing hero action brings chapters into view');
+          assert.ok(await page.locator('#testing-quiz-1').evaluate(node => {
+            const box=node.getBoundingClientRect();
+            return box.top>=document.querySelector('#bb-site-header').getBoundingClientRect().bottom && box.bottom<=innerHeight;
+          }), 'The skip link brings chapters back into view');
         }
         assert.deepEqual(errors, [], 'Page JavaScript must not throw');
       });
