@@ -5,7 +5,6 @@ import {loadSiteRegistry, publishedResources} from './site-registry.mjs';
 
 const root = new URL('../', import.meta.url);
 const check = process.argv.includes('--check');
-const version = '20261002-platform1';
 const registry = await loadSiteRegistry(root);
 const {chapters, resources} = publishedResources(registry);
 const files = [...new Set(['index.html', ...registry.BIO_SITE.pages.map(p => p.url), ...chapters.map(p => p.url), ...resources.map(p => p.url)])];
@@ -26,7 +25,7 @@ for (const file of files) {
   // A previously installed classic worker may still own the first nested navigation.
   // Give the two nesting-aware adapters fresh URLs before the Softly worker takes over.
   html = html.replace(/(src="\.\.\/assets\/js\/chapter-redesign\.js\?v=[^\"]+)/g, '$1-preview');
-  html = html.replace(/(src="\.\.\/assets\/js\/simulation-ui\.js)\?[^\"]+/g, `$1?v=${version}`);
+  html = html.replace(/(src="\.\.\/assets\/js\/simulation-ui\.js)\?[^\"]+/g, '$&-preview');
   html = html.replace(/<a\b[^>]*>/g, tag => /class="[^"]*lab-brand\b/.test(tag) ? tag : tag.replace(/href="index\.html/g, 'href="lectii.html'));
   html = html.replace(/<meta name="robots" content="[^"]+">/, '<meta name="robots" content="noindex,follow">');
   html = html.replace(/(<body class="[^"]*")/, '$1 data-asset-base="../" data-softly-source="' + file + '"');

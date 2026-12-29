@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="assets/css/accounts.css?v=20260926-polish1">
 <link rel="stylesheet" href="assets/css/testing-workspace.css?v=20261229-4">
 <link rel="stylesheet" href="assets/css/testing-catalog.css?v=20261229">
-<link rel="stylesheet" href="assets/css/testing-archive.css?v=20261229-4">
+<link rel="stylesheet" href="assets/css/testing-archive.css?v=20261229-umf1">
 <link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">
 <link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">
@@ -115,7 +115,7 @@
         <button type="submit" class="solid" id="sim-start" disabled>Începe testul <span aria-hidden="true">→</span></button>
         <p id="sim-builder-error" role="alert" hidden></p>
         <button id="sim-builder-export" type="button" hidden>Exportă testul</button>
-        <details class="sim-rules"><summary>Cum se calculează nota?</summary><p>Fiecare întrebare valorează 1 punct. Combinația exactă primește punctaj integral. Pentru o singură diferență față de barem primești 0,5 puncte dacă întrebarea are cel puțin două variante corecte; pentru două diferențe primești 0,25 puncte dacă are cel puțin trei variante corecte. În rest, punctajul este zero. Întrebările necompletate primesc zero.</p><p>Nota de antrenament = 10 × punctaj / 35, fără punct din oficiu. Folosim algoritmul documentat în <a href="https://cdn.umfcluj.ro/uploads/2023/08/Ghid-Admitere-2023-UMFDigital.pdf#page=16" target="_blank" rel="noopener noreferrer">ghidul UMF Cluj din 2023, pagina 18</a>, cu pondere egală pe întrebare. Verificare la 30 septembrie 2026: <a href="https://cdn.umfcluj.ro/uploads/2026/07/GHID-ADMITERE-2026.pdf#page=20" target="_blank" rel="noopener noreferrer">ghidul oficial 2026, paginile 19–20 (PDF 20–21)</a>, și regulamentul 2026 nu precizează tabelul punctajelor parțiale, ponderile întrebărilor sau conversia punctajului în nota finală. Formula de mai sus rămâne una de antrenament. Evaluează doar biologia; examenul de Medicină și Medicină Dentară include și chimie. Nu reprezintă nota examenului complet.</p></details>
+        <details class="sim-rules"><summary>Cum se calculează nota?</summary><p>Fiecare întrebare valorează 1 punct. Combinația exactă primește punctaj integral. Pentru o singură diferență față de barem primești 0,5 puncte dacă întrebarea are cel puțin două variante corecte; pentru două diferențe primești 0,25 puncte dacă are cel puțin trei variante corecte. În rest, punctajul este zero. Întrebările necompletate primesc zero.</p><p>Nota de antrenament = 10 × punctaj / numărul de grile, fără punct din oficiu. Testele din capitole au 35 de grile. În arhivă, ediția din 2023 are 25 de grile, iar celelalte au 35. Folosim algoritmul documentat în <a href="https://cdn.umfcluj.ro/uploads/2023/08/Ghid-Admitere-2023-UMFDigital.pdf#page=16" target="_blank" rel="noopener noreferrer">ghidul UMF Cluj din 2023, pagina 18</a>, cu pondere egală pe întrebare. Verificare la 30 septembrie 2026: <a href="https://cdn.umfcluj.ro/uploads/2026/07/GHID-ADMITERE-2026.pdf#page=20" target="_blank" rel="noopener noreferrer">ghidul oficial 2026, paginile 19–20 (PDF 20–21)</a>, și regulamentul 2026 nu precizează tabelul punctajelor parțiale, ponderile întrebărilor sau conversia punctajului în nota finală. Formula de mai sus rămâne una de antrenament. Evaluează doar biologia; examenul de Medicină și Medicină Dentară include și chimie. Nu reprezintă nota examenului complet.</p></details>
       </div>
     </form>
     <details id="simulation-history" open hidden>
@@ -151,16 +151,16 @@
 <script src="assets/js/note-content.js"></script>
 <script src="assets/js/note-editor.js"></script>
 <script src="assets/js/notes.js?v=20260926-polish1"></script>
-<script src="assets/js/simulation-core.js?v=20260930-personal1"></script>
-<script src="assets/js/simulation-store.js?v=20261228-simulation1"></script>
-<script src="assets/js/simulation-ui.js?v=20260926-local2"></script>
+<script src="assets/js/simulation-core.js?v=20261229-umf1"></script>
+<script src="assets/js/simulation-store.js?v=20261229-umf1"></script>
+<script src="assets/js/simulation-ui.js?v=20261229-umf1"></script>
 <script src="nou/assets/vendor/gsap.min.js"></script>
 <script src="assets/js/testing-plates.js?v=20261229"></script>
 <script src="assets/js/testing-base.js?v=20261229"></script>
 <script src="assets/js/testing-catalog.js?v=20261229"></script>
 <script src="assets/js/simulation-builder.js?v=20261229"></script>
 <script src="assets/js/testing-progress.js?v=20261229"></script>
-<script src="assets/js/testing-archive.js?v=20261229-4"></script>
+<script src="assets/js/testing-archive.js?v=20261229-umf1"></script>
 <script src="assets/js/offline.js"></script>
 <script src="assets/js/site-header.js?v=softly-main1" defer></script>
 <script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>

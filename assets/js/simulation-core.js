@@ -55,11 +55,44 @@
       deadline:minutes ? now + minutes * 60000 : null, minutes, allocation:clone(allocation),
       questions:shuffle(selected,random), answers:Array.from({length:COUNT},()=>[]), completedAt:null, result:null};
   }
+  // Different specialties keep separate attempts even when the biology papers coincide.
+  const archive = [
+    [2026, 5], [2026, 3], [2025, 5], [2025, 3, true],
+    [2024, 5], [2024, 3, true], [2023, 5, true]
+  ].flatMap(([year, month, shared]) => ['g','d'].map(code => {
+    const id = [year, month, code].join('-');
+    const storageKey = shared ? year + '-' + month + '-g' : id;
+    const specialty = code === 'g' ? 'Medicină generală' : 'Medicină dentară';
+    const monthName = month === 5 ? 'Mai' : 'Martie';
+    const title = monthName + ' ' + year + ' · ' + specialty;
+    const slug = code === 'g' ? 'generala' : 'dentara';
+    const pdf = 'https://platform.ginamed.ro/grile/subiecte-pdf/simulare-cluj-napoca-medicina-' +
+      slug + '-' + year + '-' + month + '-biologie-barrons-GinaMed.pdf';
+    return {id, year, monthName, specialty, title, pdf, count:year === 2023 ? 25 : 35,
+      storageKey, bankUrl:'assets/data/umf/' + storageKey + '.json'};
+  }));
+  function archiveEntry(id) { return archive.find(entry => entry.id === id); }
+  function createArchive(archiveId, bank, now, id) {
+    const entry = archiveEntry(archiveId);
+    if (!entry || bank.storageKey !== entry.storageKey || bank.version !== 1 ||
+        !Array.isArray(bank.questions) || bank.questions.length !== entry.count ||
+        !bank.questions.every((q,i) => q.number === i+1 && q.prompt && q.options?.length === 5 &&
+          q.options.every((o,j) => o.letter === 'ABCDE'[j] && o.text && o.why) &&
+          Array.isArray(q.correct) && /^[A-E]{1,4}$/.test(q.correct.join('')) &&
+          normalize(q.correct).join('') === q.correct.join(''))) {
+      throw new Error('Subiectul este incomplet. Reîncarcă pagina și încearcă din nou.');
+    }
+    const questions = clone(bank.questions).map(q => ({...q, chapterName:entry.title,
+      sourceKey:archiveId, sourceVersion:bank.version, sourceUrl:entry.pdf}));
+    return {version:1, scoringVersion:SCORING, id, archiveId, revision:0, status:'active',
+      startedAt:now, deadline:null, minutes:0, allocation:[], questions,
+      answers:questions.map(()=>[]), completedAt:null, result:null};
+  }
   function result(run) {
     const scores = run.questions.map((question,index) => scoreQuestion(question.correct,run.answers[index]));
     const points = scores.reduce((sum,score) => sum + score,0);
-    return {scores,points,grade:10 * points / COUNT,full:scores.filter(x=>x===1).length,
+    return {scores,points,grade:10 * points / scores.length,full:scores.filter(x=>x===1).length,
       partial:scores.filter(x=>x>0 && x<1).length,zero:scores.filter(x=>x===0).length};
   }
-  window.BBSimulationCore = {COUNT,SCORING,normalize,scoreQuestion,allocate,create,result};
+  window.BBSimulationCore = {COUNT,SCORING,normalize,scoreQuestion,allocate,create,archive,archiveEntry,createArchive,result};
 }());

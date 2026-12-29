@@ -170,6 +170,15 @@ for (const file of ['index.html', ...(registry.BIO_SITE.pages || []).map(p => p.
   }
   if (generated !== html) await emit(file, generated);
 }
+// The same edition registry drives both offline precaches and direct-file companions.
+const archiveContext = {window:{}};
+vm.runInNewContext(await readFile(new URL('assets/js/simulation-core.js', root), 'utf8'), archiveContext);
+const simulation = archiveContext.window.BBSimulationCore;
+for (const entry of simulation.archive) {
+  const bank = simulationBanks.get(entry.bankUrl) || JSON.parse(await readFile(new URL(entry.bankUrl, root), 'utf8'));
+  simulation.createArchive(entry.id, bank, 0, 'validation');
+  simulationBanks.set(entry.bankUrl, bank);
+}
 for (const [path, bank] of simulationBanks) {
   const json = JSON.stringify(bank, null, 2);
   await emit(path, json + '\n');

@@ -14,12 +14,12 @@
   }
   function setPosition() {
     const match=location.hash.match(/^#intrebarea-(\d+)$/), value=Number(match?.[1]);
-    current=Number.isInteger(value) && value>=1 && value<=35?value:1;page=Math.floor((current-1)/10);
+    current=Number.isInteger(value) && value>=1 && value<=run.questions.length?value:1;page=Math.floor((current-1)/10);
   }
   function controls() {
     if(!run)return;
     const done=run.status==='completed', answered=run.answers.filter(answer=>answer.length).length;
-    $('sim-progress').textContent=answered+' / 35 completate';
+    $('sim-progress').textContent=answered+' / '+run.questions.length+' completate';
     $('sim-submit').hidden=done;$('sim-submit').disabled=finishing;
     $('sim-map').innerHTML=run.questions.map((question,index)=>{
       const value=index+1, filled=run.answers[index].length>0;
@@ -28,6 +28,14 @@
     const end=done?run.completedAt:Date.now();
     $('sim-timer').textContent=!done && run.deadline!==null?'Rămas '+ui.duration(run.deadline-Date.now()):'Timp '+ui.duration(end-run.startedAt);
     $('sim-timer').classList.toggle('is-urgent',!done && run.deadline!==null && run.deadline-Date.now()<=300000);
+  }
+  function sourceLink(question) {
+    const entry=core.archiveEntry(run.archiveId);
+    if(entry) {
+      return '<a class="sim-source" target="_blank" rel="noopener noreferrer" href="'+entry.pdf+
+        '#page='+Number(question.pdfPage)+'">Subiect și barem · GinaMed (PDF) ↗</a>';
+    }
+    return '<a class="sim-source" href="'+ui.html(question.sourceUrl)+'#grila-'+question.number+'">Grila '+(question.sourceNumber || question.number)+' din capitol</a>';
   }
   function renderQuestions() {
     if(!run)return;
@@ -48,21 +56,22 @@
           : '';
         return '<div class="sim-option-wrap '+className+'"><label class="sim-option"><input type="checkbox" data-index="'+index+'" value="'+option.letter+'" '+(checked?'checked ':'')+(done||finishing?'disabled ':'')+(done?'aria-describedby="'+description+'" ':'')+'><span class="sim-letter" aria-hidden="true">'+option.letter+'</span><span>'+ui.html(option.text)+'</span></label>'+explanation+'</div>';
       }).join('');
-      return '<article class="sim-question" id="intrebarea-'+(index+1)+'" tabindex="-1"><div class="sim-question-head"><span>Întrebarea '+(index+1)+'</span><span>'+ui.html(question.chapterName)+'</span></div><fieldset><legend>'+ui.html(question.prompt)+'</legend><div class="sim-options">'+options+'</div></fieldset>'+(done?'<p class="sim-question-score">'+ui.number(run.result.scores[index],2)+' / 1 punct · Barem: '+ui.html(question.correct.join(', '))+' · Ai ales: '+ui.html(selected.join(', ')||'niciun răspuns')+'</p><a class="sim-source" href="'+ui.html(question.sourceUrl)+'#grila-'+question.number+'">Grila '+(question.sourceNumber || question.number)+' din capitol</a>':'')+'</article>';
+      return '<article class="sim-question" id="intrebarea-'+(index+1)+'" tabindex="-1"><div class="sim-question-head"><span>Întrebarea '+(index+1)+'</span><span>'+ui.html(question.chapterName)+'</span></div><fieldset><legend>'+ui.html(question.prompt)+'</legend><div class="sim-options">'+options+'</div></fieldset>'+(done?'<p class="sim-question-score">'+ui.number(run.result.scores[index],2)+' / 1 punct · Barem: '+ui.html(question.correct.join(', '))+' · Ai ales: '+ui.html(selected.join(', ')||'niciun răspuns')+'</p>'+sourceLink(question):'')+'</article>';
     }).join('');
-    $('sim-pagination').innerHTML=Array.from({length:4},(_,index)=>'<a class="sim-secondary" href="#intrebarea-'+(index*10+1)+'" '+(index===page?'aria-current="page"':'')+'>'+ (index*10+1)+'–'+Math.min(35,index*10+10)+'</a>').join('');
+    $('sim-pagination').innerHTML=Array.from({length:Math.ceil(run.questions.length/10)},(_,index)=>'<a class="sim-secondary" href="#intrebarea-'+(index*10+1)+'" '+(index===page?'aria-current="page"':'')+'>'+ (index*10+1)+'–'+Math.min(run.questions.length,index*10+10)+'</a>').join('');
     controls();
   }
   function renderResult() {
     const done=run?.status==='completed';$('sim-result').hidden=!done;
     if(!done){$('sim-result').replaceChildren();return;}
     const result=run.result;
-    $('sim-result').innerHTML='<div class="sim-grade-block"><div><p class="sim-kicker">Test predat</p><h2 id="sim-result-title">Nota de antrenament — Biologie</h2><p>Reguli din 2023 · Ponderi egale · Formula detaliată pentru 2026 neconfirmată</p></div><div class="sim-grade">'+ui.number(result.grade)+'<span>din 10</span></div></div><div class="sim-result-facts"><span><strong>'+ui.number(result.points)+'</strong> din 35 de puncte</span><span><strong>'+ui.duration(run.completedAt-run.startedAt)+'</strong> timp de lucru</span><span><strong>'+result.full+'</strong> integral</span><span><strong>'+result.partial+'</strong> parțial</span><span><strong>'+result.zero+'</strong> cu zero</span></div><div class="sim-result-actions"><button id="sim-repeat" type="button" class="sim-primary">Test nou cu aceleași capitole</button><a href="testare.html#simulation-history" class="sim-secondary">Istoricul simulărilor</a><button id="sim-result-export" type="button" class="sim-link-button">Exportă rezultatul</button></div>';
+    const ongoing=run.archiveId && store.list().some(item=>item.archiveId===run.archiveId && item.status==='active');
+    $('sim-result').innerHTML='<div class="sim-grade-block"><div><p class="sim-kicker">Test predat</p><h2 id="sim-result-title">Nota de antrenament — Biologie</h2><p>Reguli din 2023 · Ponderi egale · Formula detaliată pentru 2026 neconfirmată</p></div><div class="sim-grade">'+ui.number(result.grade)+'<span>din 10</span></div></div><div class="sim-result-facts"><span><strong>'+ui.number(result.points)+'</strong> din '+run.questions.length+' de puncte</span><span><strong>'+ui.duration(run.completedAt-run.startedAt)+'</strong> timp de lucru</span><span><strong>'+result.full+'</strong> integral</span><span><strong>'+result.partial+'</strong> parțial</span><span><strong>'+result.zero+'</strong> cu zero</span></div><div class="sim-result-actions"><button id="sim-repeat" type="button" class="sim-primary">' + (ongoing?'Continuă simularea':run.archiveId?'Refă simularea':'Test nou cu aceleași capitole') + '</button><a href="testare.html#simulation-history" class="sim-secondary">Istoricul simulărilor</a><button id="sim-result-export" type="button" class="sim-link-button">Exportă rezultatul</button></div>';
     $('sim-result-export').addEventListener('click',()=>ui.exportRun(run));
     $('sim-repeat').addEventListener('click',async()=>{
       const ticket=epoch, previous=run, button=$('sim-repeat');button.disabled=true;message('');
       try{
-        const next=await ui.start(previous.allocation.map(item=>item.chapterNum),previous.minutes,null,owner);
+        const next=previous.archiveId ? await ui.startArchive(previous.archiveId,owner) : await ui.start(previous.allocation.map(item=>item.chapterNum),previous.minutes,null,owner);
         if(ticket!==epoch)return;
         if(store.locationOf(next.id)==='memory')throw new Error('Browserul nu poate păstra testul nou nici temporar. Verifică spațiul disponibil și permisiunile de stocare ale site-ului.');
         location.href='simulare.html?test='+encodeURIComponent(next.id);
@@ -76,7 +85,13 @@
     if(!run){$('sim-questions').replaceChildren();$('sim-map').replaceChildren();$('sim-subtitle').textContent='';renderResult();persistence();return;}
     nextRevision=run.revision;setPosition();
     const names=[...new Set(run.questions.map(question=>question.chapterName))];
-    $('sim-subtitle').textContent='35 de întrebări · '+names.join(' · ');
+    $('sim-subtitle').textContent=run.questions.length+' de întrebări · '+names.join(' · ');
+    const entry=core.archiveEntry(run.archiveId);
+    const back=document.querySelector('.sim-page-heading a');
+    if(entry && back) {
+      back.href='testare.html#an-'+entry.year;
+      back.textContent='← Înapoi la simulări';
+    }
     renderResult();renderQuestions();persistence();tick();
     if(run.syncConflicts?.length)message('Au existat modificări concurente pe două dispozitive. Sunt afișate răspunsurile sincronizate; variantele sunt păstrate în exportul simulării. Poți verifica răspunsurile înainte de predare.');
   }
@@ -120,7 +135,7 @@
   $('sim-submit').addEventListener('click',async()=>{
     await queue;if(!run || run.status==='completed' || finishing)return;
     const unanswered=run.answers.filter(answer=>!answer.length).length;
-    $('sim-confirm-copy').textContent=unanswered?'Ai '+unanswered+' '+(unanswered===1?'întrebare fără răspuns. Aceasta primește':'întrebări fără răspuns. Acestea primesc')+' zero puncte.':'Ai răspuns la toate cele 35 de întrebări.';
+    $('sim-confirm-copy').textContent=unanswered?'Ai '+unanswered+' '+(unanswered===1?'întrebare fără răspuns. Aceasta primește':'întrebări fără răspuns. Acestea primesc')+' zero puncte.':'Ai răspuns la toate cele '+run.questions.length+' de întrebări.';
     $('sim-confirm-submit').disabled=false;$('sim-confirm').showModal();
   });
   $('sim-cancel').addEventListener('click',()=>$('sim-confirm').close());

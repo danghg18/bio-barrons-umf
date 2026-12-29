@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import {chromium} from 'playwright';
+const root=resolve(import.meta.dirname,'..'),prefix='/bio-barrons-umf/';
+const server=http.createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://local').pathname;if(!pathname.startsWith(prefix))throw Error();const file=resolve(root,pathname.slice(prefix.length)||'index.html');if(!file.startsWith(root+'/'))throw Error();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}${prefix}`;
+const browser=await chromium.launch();
+try {
+  if(process.env.BB_ARCHIVE_OUTPUT) await mkdir(process.env.BB_ARCHIVE_OUTPUT,{recursive:true});
+  const keys=JSON.parse(await readFile(resolve(root,'tests/umf-archive-keys.json'),'utf8'));
+  const ctx=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
+  const page=await ctx.newPage(), errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.setDefaultTimeout(15000);
+  await page.goto(base+'testare.html#archive');
+  await page.evaluate(()=>BBAuth.ready);
+  const papers=await page.evaluate(()=>BBSimulationCore.archive);
+  assert.equal(papers.length,14);
+  assert.equal(new Set(papers.map(p=>p.storageKey)).size,11);
+  assert.equal(await page.locator('#archive-error').count(),1);
+  assert.equal(await page.locator('[data-simulation] button').count(),14);
+  assert.equal(await page.locator('#archive select').count(),0);
+  for (const paper of papers) {
+    const bank=JSON.parse(await readFile(resolve(root,paper.bankUrl),'utf8'));
+    assert.equal(bank.storageKey,paper.storageKey);
+    assert.deepEqual(bank.questions.map(q=>q.correct.join('')),keys[paper.storageKey]);
+    for (const [i,q] of bank.questions.entries()) {
+      assert.equal(q.number,i+1);
+      assert.ok(q.pdfPage>=2 && q.pdfPage<=7);
+      assert.equal(q.options.map(o=>o.letter).join(''),'ABCDE');
+      for (const option of q.options) {
+        assert.match(option.why,/^.{18,} Sursa: [^0-9].+\.$/u);
+        assert.doesNotMatch(option.text,/urmează baremul|ginamed|Pagina \d+ din/i);
+      }
+    }
+    const check=await page.evaluate(({bank,id})=>{
+      const run=BBSimulationCore.createArchive(id,bank,500,'test');
+      run.answers=run.questions.map(q=>q.correct);
+      return [run.questions.length,run.deadline,run.startedAt,BBSimulationCore.result(run).grade];
+    },{bank,id:paper.id});
+    assert.deepEqual(check,[paper.count,null,500,10]);
+  }
+  async function layouts(state) {
+    for(const width of [1440,840,560,390,320]) {
+      await page.setViewportSize({width,height:940});
+      await page.evaluate(()=>document.fonts.ready);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),state+' overflow '+width);
+      if (process.env.BB_ARCHIVE_OUTPUT) {
+        const path=resolve(process.env.BB_ARCHIVE_OUTPUT,state+'-'+width+'.png');
+        if(state==='active'||state==='review') await page.screenshot({path});
+        else await page.locator('#archive').screenshot({path});
+      }
+    }
+  }
+  await layouts('archive');
+  await page.locator('#archive-tab-2023').click();
+  assert.equal(await page.evaluate(()=>BBSimulationStore.list().length),0);
+  const row=page.locator('[data-simulation="2023-5-g"]');
+  async function openPaper() {
+    await row.locator('button').click();
+    await page.waitForURL(/simulare\.html\?test=/);
+    await page.waitForSelector('#intrebarea-1');
+    return new URL(page.url()).searchParams.get('test');
+  }
+  async function finish() {
+    await page.locator('#sim-submit').click();
+    await page.locator('#sim-confirm-submit').click();
+    await page.waitForSelector('#sim-result:not([hidden])');
+  }
+  const id=await openPaper();
+  assert.equal(await page.locator('.sim-map a').count(),25);
+  assert.equal(await page.locator('#sim-pagination a').count(),3);
+  assert.equal(await page.locator('.sim-explanation').count(),0);
+  await page.waitForFunction(()=>/^Timp /.test(document.querySelector('#sim-timer').textContent) && document.querySelector('#sim-timer').textContent!=='Timp 0:00');
+  const start=await page.evaluate(()=>BBSimulationStore.list()[0].startedAt);
+  await layouts('active');
+  await page.locator('.sim-map a').last().click();
+  await page.waitForSelector('#intrebarea-25');
+  for(const letter of keys['2023-5-g'][24]) await page.locator('#intrebarea-25 input[value="'+letter+'"]').check();
+  await page.waitForFunction(()=>BBSimulationStore.list()[0].answers[24].length===2);
+  await page.reload();await page.waitForSelector('#intrebarea-25');
+  assert.equal(await page.locator('#intrebarea-25 input:checked').count(),2);
+  assert.equal(await page.evaluate(()=>BBSimulationStore.list()[0].startedAt),start);
+  await finish();
+  assert.match(await page.locator('.sim-grade').innerText(),/0,40/);
+  assert.equal(await page.locator('.bb-answer-reference').count(),25);
+  assert.match(await page.locator('.sim-source').last().getAttribute('href'),/generala-2023-5-.*\.pdf#page=\d/);
+  await layouts('review');
+  await page.locator('.sim-page-heading a').click();
+  await row.locator('a').waitFor();
+  assert.equal(await row.locator('a').textContent(),'Nota 0,40');
+  assert.equal(await page.locator('.archive-grade:visible').count(),1);
+  await layouts('graded');
+  const repeat=await openPaper();
+  assert.notEqual(repeat,id);
+  await page.locator('.sim-page-heading a').click();
+  await row.locator('a').waitFor();
+  assert.match(await row.innerText(),/Continuă/);
+  await row.locator('a').click();
+  await page.locator('#sim-repeat').click();
+  await page.waitForURL(url=>url.searchParams.get('test')===repeat);
+  await page.waitForSelector('#intrebarea-1');
+  await finish();
+  await page.locator('.sim-page-heading a').click();
+  await row.locator('a').waitFor();
+  assert.equal(await row.locator('a').textContent(),'Nota 0,00');
+  assert.equal(await page.locator('.sim-history-row').count(),2);
+  assert.equal(await page.evaluate(id=>BBSimulationStore.get(id).result.grade,id),0.4);
+  await page.evaluate(()=>{BBUserStorage.activate('alice');BBUserStorage.activate('bob');});
+  assert.equal(await page.locator('.archive-grade:visible').count(),0);
+  // The old grade and a second tab must not produce an extra draft.
+  await page.goto(base+'nou/testare.html#an-2026');
+  await page.evaluate(()=>BBAuth.ready);
+  const fromNested=await page.evaluate(async()=>{
+    const start=()=>BBSimulationUI.startArchive('2026-3-g',BBUserStorage.owner());
+    const [a,b]=await Promise.all([start(),start()]);
+    return [a.id,b.id,a.questions.length];
+  });
+  assert.equal(fromNested[0],fromNested[1]);
+  assert.equal(fromNested[2],35);
+  await page.locator('[data-simulation="2026-3-g"] button').click();
+  await page.waitForURL(/nou\/simulare\.html\?test=/);
+  await page.waitForSelector('#intrebarea-1');
+  assert.equal(new URL(page.url()).searchParams.get('test'),fromNested[0]);
+  await ctx.close();
+  const offline=await browser.newContext(), p=await offline.newPage();
+  await p.goto(base+'testare.html#archive');
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await offline.setOffline(true);
+  await p.locator('[data-simulation="2026-5-d"] button').click();
+  await p.waitForSelector('#intrebarea-1');
+  assert.equal(await p.locator('.sim-map a').count(),35);
+  await p.reload();await p.waitForSelector('#intrebarea-1');
+  await offline.close();
+  assert.deepEqual(errors,[]);
+  console.log('PASS 14 papers, source and key integrity, elapsed time, last question, resume, retake, grade, history, account isolation and offline access.');
+} finally {await browser.close();await new Promise(done=>server.close(done));}

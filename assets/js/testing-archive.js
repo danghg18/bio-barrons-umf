@@ -1,27 +1,30 @@
-/* The archive lists sessions only. Selecting a year never starts an attempt. */
+/* Browsing years does not start the clock. Each specialty has its own history. */
 (() => {
   'use strict';
-  const { $, $$, on, cleanup } = BBTesting;
+  const { $, $$, on, cleanup, icon, site } = BBTesting;
   const root = $('#archive');
-  const sessions = [
-    [2026, 'Mai'], [2026, 'Martie'],
-    [2025, 'Mai'], [2025, 'Martie'],
-    [2024, 'Mai'], [2024, 'Martie'],
-    [2023, 'Mai']
-  ];
-  const specialties = ['Medicină generală', 'Medicină dentară'];
-  const years = [...new Set(sessions.map(([year]) => year))];
+  const { archive, archiveEntry } = BBSimulationCore;
+  const store = BBSimulationStore, ui = BBSimulationUI;
+  const years = [...new Set(archive.map(entry => entry.year))];
   const fromHash = () => years.findIndex(year => location.hash === '#an-' + year);
   let current = Math.max(0, fromHash());
 
   function panel(year, i) {
-    const months = sessions.filter(([y]) => y === year);
+    const papers = archive.filter(entry => entry.year === year);
+    const months = [...new Set(papers.map(entry => entry.monthName))];
     return `<div role="tabpanel" id="an-${year}" aria-labelledby="archive-tab-${year}"
         tabindex="0" ${i === current ? '' : 'hidden'}>
-      ${months.map(([,month]) => `<div class="archive-month">
+      ${months.map(month => `<div class="archive-month">
         <h3 id="archive-${year}-${month}">${month}<span class="sr"> ${year}</span></h3>
         <ul aria-labelledby="archive-${year}-${month}">
-          ${specialties.map(name => `<li data-simulation>${name}</li>`).join('')}
+          ${papers.filter(entry => entry.monthName === month).map(entry => `
+            <li data-simulation="${entry.id}">
+              <button type="button" class="archive-start">
+                <span class="archive-name">${entry.specialty}</span>
+                <span class="archive-action"><span></span> ${icon('out')}</span>
+              </button>
+              <a class="archive-grade" hidden></a>
+            </li>`).join('')}
         </ul>
       </div>`).join('')}
     </div>`;
@@ -31,10 +34,7 @@
   root.innerHTML = `
     <div class="archive-heading">
       <h2 id="archive-title">Simulări din <em>anii trecuți</em></h2>
-      <span class="archive-status">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-        În pregătire
-      </span>
+      <p class="archive-status">Biologie · UMF Cluj</p>
     </div>
     <div class="archive-file">
       <div class="t-tabs" role="tablist" aria-label="Anul simulării">
@@ -46,7 +46,81 @@
           aria-selected="${i === current}" tabindex="${i === current ? 0 : -1}">${year}</button>`).join('')}
       </div>
       <div class="archive-panels">${years.map(panel).join('')}</div>
+    </div>
+    <div class="archive-info">
+      <p>Cronometrul pornește automat, fără limită de timp. <span id="archive-storage"></span></p>
+      <p id="archive-error" role="alert" hidden></p>
     </div>`;
+
+  const items = $$('[data-simulation]',root);
+  const error = $('#archive-error',root);
+  const runUrl = run => site('simulare.html?test=') + encodeURIComponent(run.id);
+  let busy = false;
+  function refresh() {
+    const runs = store.list();
+    for (const item of items) {
+      const entry = archiveEntry(item.dataset.simulation);
+      const attempts = runs.filter(run => run.archiveId === entry.id);
+      const active = attempts.find(run => run.status === 'active');
+      const last = attempts.filter(run => run.status === 'completed')
+        .sort((a,b) => b.completedAt - a.completedAt)[0];
+      const action = active ? 'Continuă' : last ? 'Refă' : 'Începe';
+      const button = $('button',item);
+      button.disabled = busy || window.BBAuth?.getState().initialized === false;
+      button.setAttribute('aria-label',action + ' · ' + entry.title + ' · ' + entry.count + ' de grile');
+      $('.archive-action span',item).textContent = action + ' · ' + entry.count + ' grile';
+      const grade = $('a',item);
+      grade.hidden = !last;
+      if (last) {
+        grade.href = runUrl(last);
+        grade.textContent = 'Nota ' + ui.number(last.result.grade);
+        grade.setAttribute('aria-label',entry.title + ' · ' + grade.textContent + ' · Vezi ultima corectare');
+      } else {
+        grade.removeAttribute('href');
+        grade.removeAttribute('aria-label');
+        grade.textContent = '';
+      }
+    }
+    const signedIn = BBUserStorage.owner() !== 'guest';
+    $('#archive-storage',root).textContent = signedIn ?
+      'Încercările se sincronizează cu contul tău.' : 'Autentifică-te pentru a păstra istoricul și pe alte dispozitive.';
+  }
+
+  on(root,'click',async event => {
+    const button = event.target.closest('.archive-start');
+    if (!button || busy) return;
+    const id = button.closest('[data-simulation]').dataset.simulation;
+    const owner = BBUserStorage.owner();
+    error.hidden = true;
+    busy = true;
+    button.setAttribute('aria-busy','true');
+    refresh();
+    try {
+      await window.BBAuth?.ready;
+      if (owner !== BBUserStorage.owner()) return;
+      const run = await ui.startArchive(id,owner);
+      if (owner !== BBUserStorage.owner()) return;
+      if (store.locationOf(run.id) === 'memory') {
+        throw new Error('Simularea nu a putut fi salvată. Verifică spațiul disponibil și permisiunile browserului.');
+      }
+      location.href = runUrl(run);
+    } catch (reason) {
+      if (owner === BBUserStorage.owner()) {
+        error.textContent = reason.message;
+        error.hidden = false;
+      }
+    } finally {
+      busy = false;
+      button.removeAttribute('aria-busy');
+      refresh();
+    }
+  });
+  on(document,'bb:cache-owner-change',()=>{error.hidden=true;refresh();});
+  on(document,'bb:cache-change',refresh);
+  on(document,'bb:simulation-change',refresh);
+  on(window,'pageshow',refresh);
+  window.BBAuth?.ready.then(refresh);
+  refresh();
 
   const bar = $('.t-tabs', root);
   const pill = $('.t-tabs-pill', bar);

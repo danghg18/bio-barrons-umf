@@ -89,7 +89,7 @@ export function renderPublicMetadata(source,file,registry,quizIndex) {
  let description;
  if(file==='index.html') description=`Biologie pentru admiterea la UMF Cluj ${year}: ${chapters.length} lecții publicate, ${quizzes.length} seturi și ${quizzes.reduce((n,q)=>n+q.questions.length,0)} de grile. Acces gratuit.`;
  else if(file==='testare.html') description=`${quizzes.length} seturi cu ${quizzes.reduce((n,q)=>n+q.questions.length,0)} de grile de biologie pentru UMF Cluj ${year}, cu verificare și explicații. Acces gratuit.`;
- else if(file==='simulare.html') description=`Antrenament de biologie cu 35 de întrebări și notă orientativă. Formula detaliată de admitere pentru ${year} nu este confirmată.`;
+ else if(file==='simulare.html') description=`Antrenament de biologie cu 25 sau 35 de întrebări și notă orientativă. Formula detaliată de admitere pentru ${year} nu este confirmată.`;
  else if(chapter) description=`${chapter.name}: lecție de biologie pentru pregătirea admiterii la UMF Cluj ${year}, după manualul Barron’s. Acces gratuit.`;
  else if(quiz) description=`${quiz.questions.length} de grile pentru ${quiz.name}, cu baremul cărții și explicații pentru fiecare variantă. Pregătire UMF Cluj ${year}.`;
  if(description) {

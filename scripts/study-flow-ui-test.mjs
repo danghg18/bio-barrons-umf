@@ -68,7 +68,7 @@ try{
  assert.equal(await archive.getByRole('tab',{selected:true}).textContent(),'2025');
  assert.equal(await archive.getByRole('tabpanel').count(),1);
  assert.deepEqual(await archive.getByRole('tabpanel').locator('h3').allTextContents(),['Mai 2025','Martie 2025']);
- assert.deepEqual(await archive.getByRole('tabpanel').locator('ul').first().locator('li').allTextContents(),['Medicină generală','Medicină dentară']);
+ assert.deepEqual(await archive.getByRole('tabpanel').locator('ul').first().locator('.archive-name').allTextContents(),['Medicină generală','Medicină dentară']);
  assert.deepEqual(await archive.getByRole('tabpanel').locator('.archive-month').evaluateAll(months=>months.map(month=>{
   const [left,right]=Array.from(month.querySelectorAll('li'),item=>item.getBoundingClientRect());
   return !month.querySelector('.archive-flower')?.getClientRects().length && left.width>0 && right.width>0 &&

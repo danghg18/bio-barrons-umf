@@ -6,8 +6,8 @@
   const prefix = 'bb.simulation.v1:';
   function valid(run) {
     return run && !run.deleted && run.version === 1 && run.scoringVersion === core.SCORING && typeof run.id === 'string' &&
-      ['active','completed'].includes(run.status) && Array.isArray(run.questions) && run.questions.length === core.COUNT &&
-      Array.isArray(run.answers) && run.answers.length === core.COUNT;
+      ['active','completed'].includes(run.status) && Array.isArray(run.questions) && run.questions.length === (run.archiveId ? core.archiveEntry(run.archiveId)?.count : core.COUNT) &&
+      Array.isArray(run.answers) && run.answers.length === run.questions.length;
   }
   function get(id) {
     const run = storage.get(prefix + id);
@@ -62,7 +62,7 @@
         run.status = 'completed'; run.result = core.result(run);
         run.submissionId = crypto.randomUUID();
       } else if (operation.type === 'answer') {
-        if (!Number.isInteger(operation.index) || operation.index < 0 || operation.index >= core.COUNT) throw new Error('Întrebarea nu este validă.');
+        if (!Number.isInteger(operation.index) || operation.index < 0 || operation.index >= run.questions.length) throw new Error('Întrebarea nu este validă.');
         run.answers[operation.index] = core.normalize(operation.selected);
         run.answerEdits ||= {};
         const previous = run.answerEdits[operation.index];

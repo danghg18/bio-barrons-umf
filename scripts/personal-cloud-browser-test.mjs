@@ -79,6 +79,24 @@ try{
  await mobile.goto(base+'testare.html');await synced(mobile);await mobile.evaluate(()=>BBQuizAnalytics.ready);
  console.log('PASS actual offline traversal and correction round synchronize without rewriting initial results');
 
+ // Transfer a real archive paper, edit it on the phone and verify the desktop grade.
+ const paper=await desktop.evaluate(()=>BBSimulationUI.startArchive('2023-5-g',BBUserStorage.owner()));
+ await synced(desktop);await refresh(mobile);
+ const resumed=await mobile.evaluate(()=>BBSimulationUI.startArchive('2023-5-g',BBUserStorage.owner()));
+ assert.equal(resumed.id,paper.id);
+ assert.equal(resumed.startedAt,paper.startedAt);
+ assert.equal(resumed.deadline,null);
+ await edit(mobile,paper.id,0,paper.questions[0].correct);
+ await mobile.evaluate(id=>{
+   const run=BBSimulationStore.get(id);
+   return BBSimulationStore.update(id,run.revision,BBUserStorage.owner(),{type:'finish'});
+ },paper.id);
+ await synced(mobile);await refresh(desktop);
+ assert.equal((await simulation(desktop,paper.id)).result.grade,0.4);
+ assert.equal(await desktop.locator('[data-simulation="2023-5-g"] .archive-grade').textContent(),'Nota 0,40');
+ assert.equal(await desktop.locator('[data-simulation="2023-5-d"] .archive-grade').textContent(),'');
+ console.log('PASS archive resume across devices and latest grade after cloud hydration');
+
  const run=await desktop.evaluate(()=>BBSimulationUI.start([3],60,null,BBUserStorage.owner()));
  await synced(desktop);await refresh(mobile);assert.equal((await simulation(mobile,run.id)).deadline,run.deadline,'Timed simulation deadline survives device transfer');
  await Promise.all([offline(desktop,true),offline(mobile,true)]);

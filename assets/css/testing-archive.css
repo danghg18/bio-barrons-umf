@@ -101,10 +101,10 @@
   scroll-margin-top:110px;
   border-radius:8px;
 }
-#archive [role="tabpanel"]:focus-visible {outline-offset:-2px}
+#archive [role="tabpanel"]:focus-visible {outline-offset:3px}
 #archive .archive-month {
   display:grid;
-  grid-template-columns:23% minmax(0,1fr);
+  grid-template-columns:19% minmax(0,1fr);
   align-items:center;
   padding-block:12px;
 }
@@ -163,3 +163,54 @@
   #archive .archive-file {filter:none}
   #archive .archive-panels {box-shadow:none}
 }
+
+#archive .archive-month li {display:flex;flex-direction:column;align-items:flex-start}
+#archive .archive-start {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  width:100%;
+  border:0;
+  background:transparent;
+  border-radius:14px;
+  padding:10px;
+  margin-left:-10px;
+  gap:6px;
+  font:inherit;
+  text-align:left;
+  color:var(--ink);
+  transition:background .16s ease;
+}
+#archive .archive-start:hover,#archive .archive-start:focus-visible {background:var(--tint)}
+#archive .archive-action {display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--green)}
+#archive .archive-action svg {width:16px;height:16px}
+#archive .archive-grade {
+  margin:2px 0 4px;
+  padding:5px 10px;
+  background:var(--tint);
+  border-radius:20px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--green);
+  font-variant-numeric:tabular-nums;
+}
+#archive .archive-grade:hover {text-decoration:underline}
+#archive .archive-info {grid-column:2;margin:22px 4px 0;color:#465f54;font-size:14px;line-height:1.55}
+#archive .archive-info p {margin:0}
+#archive #archive-error {margin-top:8px;color:#942f25}
+@media(max-width:999px) {
+  #archive .archive-month {grid-template-columns:1fr;gap:6px}
+  #archive .archive-start {padding:8px;margin-left:-8px}
+}
+@media(max-width:560px) {
+  #archive .archive-info {margin:20px 8px 0;font-size:13px}
+  #archive .archive-heading {flex-wrap:wrap}
+  #archive .archive-start {gap:4px}
+  #archive .archive-action {font-size:13px}
+  #archive .archive-action svg {flex-shrink:0}
+}
+@media(max-width:370px) {
+  #archive .archive-action svg {display:none}
+}
+@media(prefers-reduced-motion:reduce) {#archive .archive-start {transition:none}}
