@@ -7,7 +7,7 @@ import {extname, resolve, sep} from 'node:path';
 import vm from 'node:vm';
 import {chromium} from 'playwright';
 
-const root = resolve(import.meta.dirname, '..'), prefix = '/bio-barrons-umf/';
+const root = resolve(process.env.BB_PAGES_ROOT || resolve(import.meta.dirname, '..')), prefix = '/bio-barrons-umf/';
 const manifest = 'assets/js/precache-manifest.js';
 const source = {self:{}};
 vm.runInNewContext(await readFile(resolve(root,manifest),'utf8'), source);
@@ -41,7 +41,7 @@ const server = http.createServer(async (req,res) => {
     const next = stage !== 'first';
     if (next && first.assets.includes(exact)) downloads.push(exact);
     let body;
-    if (relative === manifest) body = 'self.BIO_PRECACHE=' + JSON.stringify(next ? second : first) + ';';
+    if (relative === manifest) body = 'self.BIO_PRECACHE=' + JSON.stringify(stage === 'missing' ? {...second, integrity:undefined} : next ? second : first) + ';';
     else if (stage === 'broken' && exact === lesson) body = 'partial release with HTTP 200';
     else if (next && changed.has(exact)) body = changed.get(exact);
     else body = await readFile(file);
@@ -94,6 +94,9 @@ try {
   assert.equal(await version(reader),false);
   assert.equal(await version(simulation),false);
 
+  stage = 'missing';
+  assert.equal(await update(),'redundant','An unverified manifest must not replace an installed release');
+  assert.equal(await version(reader),false);
   stage = 'broken';
   assert.equal(await update(),'redundant','A mismatched response must reject the entire release');
   assert.ok(!(await reader.evaluate(() => caches.keys())).includes(second.cacheName));

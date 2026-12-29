@@ -5,7 +5,6 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadSiteRegistry, publishedResources } from './site-registry.mjs';
 import { renderPublicMetadata } from './public-metadata.mjs';
-import { renderLoadingSlots } from './loading-slots.mjs';
 import { buildNotebookSections } from './notebook-sections.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -140,14 +139,14 @@ function renderStudyShell(html) {
   const localStyles = [
     '<link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>',
     '<link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">',
-    '<link rel="stylesheet" href="nou/study.css?v=20261229-slots1">'
+    '<link rel="stylesheet" href="nou/study.css?v=20261229-slots2">'
   ];
   const localScripts = [
     // The testing catalog uses GSAP synchronously before mounting its components.
     ...html.includes('<script src="nou/assets/vendor/gsap.min.js"></script>') ? [] :
       ['<script src="nou/assets/vendor/gsap.min.js" defer></script>'],
     '<script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>',
-    '<script src="nou/study.js?v=softly-main1" defer></script>'
+    '<script src="nou/study.js?v=20261229-slots2" defer></script>'
   ];
   return html
     .replace(/<link\b[^>]*(?:fonts\.(?:googleapis|gstatic)\.com|href="nou\/(?:assets\/Outfit-Regular\.ttf|(?:study|transitions)\.css)[^"]*")[^>]*>\n?/g, '')
@@ -157,10 +156,13 @@ function renderStudyShell(html) {
     .replace(/<body class="([^"]*)"/, (_, classes) => '<body class="' + classes.replace(/ softly-study\b/g, '') + ' softly-study"')
     .replace(/(src="assets\/js\/site-header\.js)\?[^"]+"/, '$1?v=softly-main1"')
     .replace(/(src="assets\/js\/account-ui\.js)\?[^"]+"/, '$1?v=20261229-slots1"')
+    .replace(/(src="assets\/js\/simulation-player\.js)\?[^"]+"/, '$1?v=20261229-slots2"')
+    .replace(/(src="assets\/js\/analytics-ui\.js)\?[^"]+"/, '$1?v=20261229-slots2"')
     .replace('</body>', [...localScripts, '</body>'].join('\n'));
 }
 
 // The quiz-topic-only validator never needs a browser or a search index.
+const { renderLoadingSlots } = await import('./loading-slots.mjs');
 const { buildCatalogSearch, renderCatalogSearch } = await import('./catalog-search-index.mjs');
 const catalogSearch = await buildCatalogSearch(chapters, root);
 await emit(catalogSearch.path, catalogSearch.content);

@@ -38,7 +38,8 @@ async function install() {
   const names = await caches.keys();
   const sourceName = previous.active || await legacyName(names);
   const source = sourceName && names.includes(sourceName) ? await open(sourceName) : null;
-  if (integrity && (integrity.length !== ASSETS.length || integrity.some(hash => !/^sha256-[A-Za-z0-9+/]{43}=$/.test(hash)))) {
+  if (!Array.isArray(integrity) || !ASSETS.length || integrity.length !== ASSETS.length ||
+      integrity.some(hash => !/^sha256-[A-Za-z0-9+/]{43}=$/.test(hash))) {
     throw Error('Incomplete offline manifest');
   }
   const target = await open(CACHE);
@@ -46,7 +47,7 @@ async function install() {
   try {
     await batches(ASSETS, async url => {
       const expected = digests.get(url);
-      if (source && expected) {
+      if (source) {
         const response = await source.match(url, {ignoreVary:true});
         if (response?.ok) {
           const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
@@ -57,7 +58,7 @@ async function install() {
         }
       }
       missing.push(new Request(url, {
-        credentials:'omit', cache:'reload', redirect:'error', priority:'low', integrity:expected || ''
+        credentials:'omit', cache:'reload', redirect:'error', priority:'low', integrity:expected
       }));
     });
     if (missing.length) await target.addAll(missing);

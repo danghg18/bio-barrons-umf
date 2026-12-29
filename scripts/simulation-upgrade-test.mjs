@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import http from 'node:http';
 import {extname,resolve,sep} from 'node:path';
@@ -13,13 +14,15 @@ const oldAssets=[...retired,'assets/js/user-storage.js?v=20260930-personal1','as
  'assets/js/simulation-player.js?v=20261229-arhiva2','assets/js/simulation-player.js?v=20261229-save1',
  'assets/js/simulation-builder.js?v=20260930-personal1','assets/js/simulation-player.js?v=20260930-personal1','assets/js/simulation-player.js?v=inline-source1'];
 const cacheName='biologie-atlas-simulation-upgrade-old';let released=false;
+const marker = file => 'window.__oldSimulationDependency=true;';
+const integrity = oldAssets.map(url => 'sha256-' + createHash('sha256').update(marker(url.split('?')[0])).digest('base64'));
 const server=http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,'http://local'),relative=url.pathname.slice(prefix.length),file=resolve(root,relative);
  if(!url.pathname.startsWith(prefix)||!file.startsWith(root+sep))throw Error();
  let body;
  if(relative==='simulation-upgrade.html')body='<html><body>Previous installation</body></html>';
- else if(relative==='assets/js/precache-manifest.js')body='self.BIO_PRECACHE='+JSON.stringify({cacheName,assets:oldAssets})+';';
- else if(!released&&oldAssets.includes(relative+url.search))body='window.__oldSimulationDependency=true;';
+ else if(relative==='assets/js/precache-manifest.js')body='self.BIO_PRECACHE='+JSON.stringify({cacheName,assets:oldAssets,integrity})+';';
+ else if(!released&&oldAssets.includes(relative+url.search))body=marker(file);
  else body=await readFile(file);
  res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
 }catch{res.writeHead(404);res.end();}});

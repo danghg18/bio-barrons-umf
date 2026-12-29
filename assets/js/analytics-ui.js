@@ -288,7 +288,11 @@
         document.querySelectorAll('.testing-unstarted').forEach(node => { node.textContent = 'Progres indisponibil'; });
         put('testing-activity', '<p class="analytics-loading">Activitatea nu a putut fi încărcată.</p>');
       }
-      note.textContent = 'Statisticile nu au putut fi încărcate. Reîncarcă pagina pentru a încerca din nou. Grilele rămân disponibile din Testare.';
+      note.textContent = 'Statisticile nu au putut fi încărcate. Grilele rămân disponibile din Testare. ';
+      const retry = document.createElement('button');
+      retry.type = 'button'; retry.className = 'bb-loading-retry'; retry.textContent = 'Reîncearcă';
+      retry.addEventListener('click', () => { retry.disabled = true; refresh(); });
+      note.append(retry);
     } finally { if (ownRequest === requestId) document.body.dataset.analyticsReady = 'true'; }
   }
   if (isReport) {

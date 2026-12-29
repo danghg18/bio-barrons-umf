@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import http from 'node:http';
 import {readFile, readdir} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
@@ -8,6 +9,8 @@ const root = resolve(import.meta.dirname, '..'), prefix = '/bio-barrons-umf/';
 const oldAssets = JSON.parse(await readFile(resolve(root,'tests/ui-polish-old-assets.json'),'utf8'));
 const oldCache = 'biologie-atlas-ui-polish-previous';
 let released = false, upgradeWorker = false;
+const marker = file => extname(file) === '.css' ? ':root{--bb-stale-ui:stale;}' : 'window.__stalePolishAsset=true;';
+const integrity = oldAssets.map(url => 'sha256-' + createHash('sha256').update(marker(url.split('?')[0])).digest('base64'));
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url,'http://local'), relative = url.pathname.slice(prefix.length);
@@ -15,8 +18,8 @@ const server = http.createServer(async (req,res) => {
     if (!url.pathname.startsWith(prefix) || !file.startsWith(root+sep)) throw Error();
     let body;
     if (relative === 'polish-upgrade.html') body = '<html><body>Previous installation</body></html>';
-    else if (!upgradeWorker && relative === 'assets/js/precache-manifest.js') body = 'self.BIO_PRECACHE='+JSON.stringify({cacheName:oldCache,assets:oldAssets})+';';
-    else if (!released && oldAssets.includes(relative+url.search)) body = extname(file) === '.css' ? ':root{--bb-stale-ui:stale;}' : 'window.__stalePolishAsset=true;';
+    else if (!upgradeWorker && relative === 'assets/js/precache-manifest.js') body = 'self.BIO_PRECACHE='+JSON.stringify({cacheName:oldCache,assets:oldAssets,integrity})+';';
+    else if (!released && oldAssets.includes(relative+url.search)) body = marker(file);
     else body = await readFile(file);
     res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'})[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});
     res.end(body);

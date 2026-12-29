@@ -85,6 +85,7 @@
   async function watchForUpdates() {
     if (!('serviceWorker' in navigator)) return;
     const registration = await navigator.serviceWorker.register('sw.js', {updateViaCache:'none'});
+    if (!registration || typeof registration.update !== 'function') return;
     const interval = 15 * 60 * 1000;
     let lastCheck = Date.now();
     function check(force) {
@@ -97,6 +98,44 @@
     document.addEventListener('visibilitychange', () => check(false));
     addEventListener('online', () => check(true));
   }
+
+  // Account/notes replace their slots during DOMContentLoaded. The async
+  // owners signal startup before reading any data, even on a slow device.
+  function recoverMissingSlot() {
+    const initial = q('[data-loading-slot]');
+    if (!initial) return;
+    const type = initial.dataset.loadingSlot;
+    const slot = type === 'summary' ? q('#pending') : initial;
+    function missing() {
+      if (!slot?.isConnected || slot.hidden) return false;
+      if (type === 'run') return q('#sim-workspace[hidden]:not([data-player-mounted])') && q('#sim-result[hidden]');
+      if (type === 'report') return q('#analytics-report-content[hidden]') &&
+        (!body.hasAttribute('data-analytics-ready') || (!window.BBAnalyticsCharts && body.dataset.analyticsReady !== 'true'));
+      if (type === 'summary') return q('#lifetime[hidden]') && !body.hasAttribute('data-analytics-ready');
+      return type === 'account' || type === 'notes';
+    }
+    if (!missing()) return;
+    if (type === 'summary') body.dataset.progress = 'error';
+    else slot.removeAttribute('data-loading-slot');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'bb-loading-retry';
+    retry.textContent = 'Reîncearcă';
+    slot.replaceChildren('Datele nu s-au putut încărca. ', retry);
+    retry.addEventListener('click', () => {
+      if (!missing()) return;
+      // Preserve the student's selected chapters and duration in a live builder.
+      const progress = type === 'summary' && window.BBTesting && q('script[src*="/testing-progress.js"]');
+      if (!progress) return location.reload();
+      retry.disabled = true;
+      const script = document.createElement('script');
+      script.src = progress.src;
+      script.onload = script.onerror = () => { retry.disabled = false; script.remove(); };
+      document.head.append(script);
+    });
+  }
+
+  addEventListener('load', recoverMissingSlot, {once:true});
 
   function init() {
     previewLinks(); navigationPill(); accountMotion(); motion();

@@ -447,22 +447,24 @@ try {
   const upgradeContext = await browser.newContext();
   const upgradePage = await newPage(upgradeContext);
   await upgradePage.goto(`${base}index.html`, { waitUntil:'load' });
+  // A fresh context starts with no registrations. Use the actual v16
+  // installation created by the page: unregistering while it installs can
+  // strand navigator.serviceWorker.ready with no active registration.
+  await upgradePage.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, {timeout:30000});
   await upgradePage.evaluate(async () => {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(registrations.map(registration => registration.unregister()));
-    await caches.delete('biologie-atlas-v16');
-    await navigator.serviceWorker.register('sw.js');
-    await navigator.serviceWorker.ready;
-    await caches.open('biologie-atlas-v16');
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration?.active !== navigator.serviceWorker.controller ||
+        !(await caches.keys()).includes('biologie-atlas-v16')) throw Error('Legacy worker did not install v16');
+    window.previousController = navigator.serviceWorker.controller;
     await caches.open('unrelated-site-cache');
   });
   serveLegacyWorker = false;
-  await upgradePage.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    await registration.update();
-    if (registration.installing) await new Promise(resolve => registration.installing.addEventListener('statechange', event => event.target.state === 'activated' && resolve()));
-  });
-  await upgradePage.waitForFunction(async () => !(await caches.keys()).includes('biologie-atlas-v16'));
+  await upgradePage.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
+  await upgradePage.waitForFunction(() => {
+    const controller = navigator.serviceWorker.controller;
+    return controller?.state === 'activated' && controller !== window.previousController;
+  }, null, {timeout:60000});
+  if (await upgradePage.evaluate(async () => (await caches.keys()).includes('biologie-atlas-v16'))) errors.push('service worker retained obsolete v16');
   if (!await upgradePage.evaluate(async () => (await caches.keys()).includes('unrelated-site-cache'))) errors.push('service worker deleted an unrelated origin cache');
   await upgradeContext.setOffline(true);
   const sourceMap = JSON.parse(await readFile(join(root, 'data/quiz-source-map.json'), 'utf8'));

@@ -328,3 +328,14 @@ body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] {
 @media print, (scripting:none) {
   .softly-study [data-loading-slot="account"] {display:none}
 }
+body.softly-study .bb-loading-retry {
+  display:inline-block;
+  min-height:44px;
+  padding:0 10px;
+  border:0;
+  background:transparent;
+  font:inherit;
+  color:var(--softly-green);
+  text-decoration:underline;
+  cursor:pointer;
+}

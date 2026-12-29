@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import http from 'node:http';
 import {extname, resolve, sep} from 'node:path';
@@ -36,6 +37,8 @@ const cacheName='biologie-atlas-upgrade-test-old';
 // Use the real cache-first worker, with the old release's exact asset URLs.
 // Marker bodies make any reuse of the incompatible cached scripts observable.
 let released=false;
+const marker = file => 'window.__staleQuizAsset=true;';
+const integrity = oldAssets.map(url => 'sha256-' + createHash('sha256').update(marker(url.split('?')[0])).digest('base64'));
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
 const server=http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,'http://localhost'), relative=url.pathname.slice(prefix.length);
@@ -43,8 +46,8 @@ const server=http.createServer(async(req,res)=>{try{
  if(!url.pathname.startsWith(prefix)||!file.startsWith(root+sep))throw Error();
  let body;
  if(relative==='upgrade-test.html')body='<html><body>Previous installation</body></html>';
- else if(relative==='assets/js/precache-manifest.js')body='self.BIO_PRECACHE='+JSON.stringify({cacheName,assets:oldAssets})+';';
- else if(!released&&oldAssets.includes(relative+url.search))body='window.__staleQuizAsset=true;';
+ else if(relative==='assets/js/precache-manifest.js')body='self.BIO_PRECACHE='+JSON.stringify({cacheName,assets:oldAssets,integrity})+';';
+ else if(!released&&oldAssets.includes(relative+url.search))body=marker(file);
  else body=await readFile(file);
  res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
 }catch{res.writeHead(404);res.end();}});

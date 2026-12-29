@@ -223,6 +223,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   window.addEventListener('pageshow',()=>{if(run)refresh();});
   window.addEventListener('beforeunload',event=>{if(run && store.locationOf(run.id)==='memory'){event.preventDefault();event.returnValue='';}});
+  if (store && core && ui) $('sim-workspace').dataset.playerMounted='true';
   setInterval(tick,1000);
   Promise.resolve(window.BBAuth?.ready).then(()=>storage.simulationsReady()).then(refresh);
 }());

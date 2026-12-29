@@ -161,11 +161,8 @@ async function exercise(browser, url, edition, mobile) {
   try {
     await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
     await page.goto(url);
-    await page.evaluate(async()=>{
-      await navigator.serviceWorker.register('./sw.js');
-      await navigator.serviceWorker.ready;
-    });
-    await page.waitForFunction(()=>navigator.serviceWorker.controller);
+    await page.evaluate(async()=>{ await navigator.serviceWorker.register('./sw.js'); });
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:60000});
     await ctx.setOffline(true);
     await page.reload();
     await page.waitForSelector('.fs-app');
