@@ -56,6 +56,26 @@ async function ready(page, file) {
 const representatives = new Set(['index.html','testare.html','celula_si_fiziologia_celulara.html','sistemul_nervos.html','sistemul_renal_complet.html','sistemul_reproducator_masculin.html','grile_celula.html','glosar.html','cont.html','statistici.html']);
 async function capture(page, name, width) { await page.screenshot({path:resolve(output, name + '-' + width + '.png')}); }
 
+async function checkHomepageLayout(page, width) {
+  const [copy, title, demo, prompt, plate, choices] = await Promise.all([
+    '.pilot-hero-copy', '#pilot-hero-title', '.pilot-hero > .pilot-demo', '#prompt', '#plate', '.pilot-demo .choices'
+  ].map(selector => page.locator(selector).boundingBox()));
+  const overlapsVertically = (a,b) => Math.min(a.y + a.height, b.y + b.height) > Math.max(a.y, b.y);
+  for (const box of [copy, title, demo, prompt, plate, choices]) {
+    assert.ok(box && box.width > 0 && box.height > 0 && box.x >= -1 && box.x + box.width <= width + 1,
+      'Homepage content stays in bounds at ' + width + 'px: ' + JSON.stringify(box));
+  }
+  if (width > 740) {
+    assert.ok(demo.x >= copy.x + copy.width - 1 && demo.x >= title.x + title.width - 1 && overlapsVertically(title, demo),
+      'The title stays on the left and the demo on the right at ' + width + 'px');
+  } else {
+    assert.ok(demo.y >= copy.y + copy.height - 1, 'The mobile exercise follows the introduction');
+    assert.ok(prompt.y + prompt.height <= Math.min(plate.y, choices.y) + 1, 'The prompt precedes the figure and choices');
+    assert.ok(plate.x + plate.width <= choices.x + 1 && overlapsVertically(plate, choices),
+      'The mobile figure sits to the left of the options at ' + width + 'px');
+  }
+}
+
 try {
   for (const width of [1440,768,390,320]) {
     const context = await contextAt(width);
@@ -127,11 +147,9 @@ try {
           const chapters = page.locator('#lab-bento a.lab-item');
           assert.equal(await chapters.count(), lessons.length, 'Homepage lists every published chapter');
           assert.deepEqual(await chapters.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), [...lessons]);
-          assert.equal(await page.locator('#pilot-demo-question').isVisible(), true, 'The working demo is visible in the homepage introduction');
+          assert.ok(await page.locator('#pilot-demo-question[data-question="rsp-121"]').isVisible(), 'The respiratory demo is visible in the homepage introduction');
           assert.equal(await page.locator('#pilot-demo-question input').count(), 5, 'All demo answers remain available');
-          const copy = await page.locator('.pilot-hero-copy').boundingBox(), demo = await page.locator('.pilot-hero > .pilot-demo').boundingBox();
-          if (width > 900) assert.ok(demo.x >= copy.x + copy.width && demo.y < copy.y + copy.height, 'Desktop demo sits beside the introduction');
-          else assert.ok(demo.y >= copy.y + copy.height, 'Narrow layouts stack the full demo below the introduction');
+          await checkHomepageLayout(page, width);
           await page.locator('.pilot-hero-copy a[href="#lab-bento"]').click();
           assert.equal(new URL(page.url()).hash, '#lab-bento', 'The hero links directly to the chapter catalog');
           assert.ok(await page.locator('#lab-bento').evaluate(node => { const box = node.getBoundingClientRect(); return box.top >= 0 && box.top < innerHeight; }), 'Hero action brings the catalog into view');
@@ -178,16 +196,38 @@ try {
     console.log('Checked all ' + pages.length + ' public pages at ' + width + 'px.');
     await context.close();
   }
+  await check('Homepage switches layout between 740 and 741px', async () => {
+    const context = await contextAt(741);
+    try {
+      const page = await context.newPage();
+      await ready(page, 'index.html');
+      await checkHomepageLayout(page, 741);
+      await page.setViewportSize({width:740, height:900});
+      await checkHomepageLayout(page, 740);
+    } finally { await context.close(); }
+  });
   for (const width of [1440,390]) {
     const context = await contextAt(width), page = await context.newPage();
     page.setDefaultTimeout(15000);
     await check('Homepage demo and visible resume at ' + width, async () => {
       await ready(page, 'index.html');
-      assert.equal(await page.locator('#pilot-demo-question').isVisible(), true);
-      for (const letter of ['B','C','E']) await page.locator('#pilot-demo-question input[value="' + letter + '"]').check();
-      await page.locator('#pilot-demo-check').click();
-      assert.match(await page.locator('#pilot-demo-feedback').textContent(), /Corect/);
-      assert.equal(await page.evaluate(() => BBUserStorage.get('bb.quiz.sistem-nervos.v1')), null, 'Demo does not create quiz progress');
+      const form = page.locator('#pilot-demo-question[data-question="rsp-121"]');
+      const submit = form.locator('#pilot-demo-check');
+      const feedback = form.locator('#pilot-demo-feedback[role="status"]');
+      const choose = letter => form.locator(`.pilot-demo-option:has(input[value="${letter}"])`).click();
+      assert.ok(await form.isVisible());
+      assert.ok(await submit.isDisabled());
+      await choose('A');
+      await submit.click();
+      assert.equal(await feedback.innerText(), 'Incorect', 'A partial answer must fail');
+      assert.equal(await form.locator('[data-state="missed"]').count(), 3);
+      await submit.click();
+      assert.equal(await form.locator('input:checked').count(), 0);
+      assert.ok(await submit.isDisabled());
+      for (const letter of 'ABCD') await choose(letter);
+      await submit.click();
+      assert.equal(await feedback.innerText(), 'Corect');
+      assert.deepEqual(await page.evaluate(() => ['bb.quiz.sistemul-respirator.v1','bb.quiz.sistem-nervos.v1'].map(key => BBUserStorage.get(key))), [null,null], 'Demo does not create quiz progress');
       assert.equal((await page.evaluate(() => BBAuth.perform('login','ana@example.test','Test-password-123!'))).ok, true);
       await page.waitForFunction(() => BBCloudSync.getState().status === 'synced');
       await page.evaluate(() => BBStudyState.recordVisit(3,'membrana'));

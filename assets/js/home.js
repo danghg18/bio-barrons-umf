@@ -1,37 +1,4 @@
-/* ── CANONICAL CATALOG STATE ── */
-function syncChapterCatalog(){
-  const byNumber=new Map(CHAPTERS.map(chapter=>[Number(chapter.num),chapter]));
-  document.querySelectorAll('.lab-home-catalog .lab-item').forEach(function(item){
-    const number=Number(item.querySelector('.lab-item-num')?.textContent.trim());
-    const chapter=byNumber.get(number);
-    if(!chapter){item.remove();return;}
-    const title=item.querySelector('.lab-item-title');
-    const icon=item.querySelector('.lab-item-emoji');
-    if(title)title.textContent=chapter.name;
-    if(icon)icon.textContent=chapter.icon;
-    if(chapter.done&&chapter.url&&item.tagName==='BUTTON'){
-      const link=document.createElement('a');
-      link.className=item.className.replace('lab-item-soon','lab-item-done');
-      link.href=chapter.url;
-      while(item.firstChild)link.appendChild(item.firstChild);
-      const status=link.querySelector('.lab-item-soon-mark');
-      if(status){status.className='lab-item-done-mark';status.textContent='Disponibil';}
-      item.replaceWith(link);
-    }else if(!chapter.done){
-      const status=item.querySelector('.lab-item-soon-mark');
-      if(status)status.textContent='În pregătire';
-    }
-  });
-  document.querySelectorAll('.lab-home-catalog .lab-bento-cat').forEach(function(group){
-    const numbers = new Set(Array.from(group.querySelectorAll('.lab-item-num'), node => Number(node.textContent.trim())));
-    const records = CHAPTERS.filter(chapter => numbers.has(Number(chapter.num)));
-    const label=group.querySelector('.lab-bento-cat-ring-inner');
-    if(!records.length)return;
-    const done=records.filter(chapter=>chapter.done&&chapter.url).length;
-    if(label)label.textContent=done+' din '+records.length+' lecții disponibile';
-  });
-}
-
+/* The catalog is generated from CHAPTERS. Only study state is personal. */
 const LESSON_SECTIONS=new Map();
 
 function loadLessonSections(chapter){
@@ -54,48 +21,22 @@ function loadLessonSections(chapter){
   return request;
 }
 
-function ensureProgressStatus(item){
-  let statuses=item.querySelector('.lab-item-statuses');
-  if(statuses)return statuses;
-  statuses=document.createElement('span');
-  statuses.className='lab-item-statuses';
-  const availability=item.querySelector('.lab-item-done-mark');
-  if(availability){
-    availability.replaceWith(statuses);
-    availability.classList.add('lab-item-availability');
-    statuses.appendChild(availability);
+function syncStudyProgress(){
+  const study=window.BBStudyState;
+  const inventory=window.BB_STUDY_SECTIONS;
+  if(!study || !inventory)return;
+  const visit=study.getState().lastVisited;
+  for(const chapter of CHAPTERS){
+    const item=document.getElementById('lectia-'+chapter.num);
+    if(!item || !chapter.done || !chapter.url)continue;
+    const sections=inventory[chapter.num] || [];
+    const progress=study.getLessonProgress(chapter.num,sections);
+    const resume=!progress.isComplete && visit?.chapterNum===chapter.num && sections.includes(visit.sectionId);
+    item.href=chapter.url+(resume?'#'+encodeURIComponent(visit.sectionId):'');
+    item.classList.toggle('is-complete',progress.isComplete);
+    const status=item.querySelector('.lab-item-progress');
+    status.textContent=progress.isComplete?'Completă':progress.completed?'În progres · '+progress.completed+'/'+progress.total:'';
   }
-  const progress=document.createElement('span');
-  progress.className='lab-item-progress';
-  statuses.appendChild(progress);
-  return statuses;
-}
-
-async function syncStudyProgress(){
-  if(!window.BBStudyState)return;
-  await Promise.all(CHAPTERS.filter(function(chapter){return chapter.done&&chapter.url;}).map(async function(chapter){
-    const item=Array.from(document.querySelectorAll('.lab-bento-items .lab-item')).find(function(candidate){
-      return Number(candidate.querySelector('.lab-item-num')?.textContent.trim())===chapter.num;
-    });
-    if(!item)return;
-    const sections=await loadLessonSections(chapter);
-    const progress=window.BBStudyState.getLessonProgress(chapter.num,sections.filter(function(section){
-      return !section.isHome;
-    }).map(function(section){return section.id;}));
-    const statuses=ensureProgressStatus(item);
-    const label=statuses.querySelector('.lab-item-progress');
-    if(!label)return;
-    if(progress.isComplete){
-      label.textContent='Completă';
-      label.className='lab-item-progress is-complete';
-    }else if(progress.completed>0){
-      label.textContent='În progres · '+progress.completed+'/'+progress.total;
-      label.className='lab-item-progress';
-    }else{
-      label.textContent='';
-      label.className='lab-item-progress';
-    }
-  }));
 }
 
 let continueGeneration = 0;
@@ -107,6 +48,7 @@ async function syncContinueCard(){
   const visit=state&&state.lastVisited;
   const chapter=visit&&CHAPTERS.find(function(entry){return entry.num===Number(visit.chapterNum)&&entry.done&&entry.url;});
   if(!chapter||typeof visit.sectionId!=='string'||!visit.sectionId){card.hidden=true;return;}
+  card.hidden=true;
   const sections=await loadLessonSections(chapter);
   if (generation !== continueGeneration) return;
   const section=sections.find(function(entry){return entry.id===visit.sectionId;});
@@ -178,11 +120,27 @@ function syncTestingCatalog(){
   if(count)count.textContent=quizzes.length+' seturi disponibile · '+(window.BB_QUIZ_INDEX||[]).filter(entry=>quizzes.some(q=>q.resource.url===entry.url)).reduce((sum,entry)=>sum+entry.questions.length,0)+' de grile';
 }
 
-syncChapterCatalog();
 syncTestingCatalog();
-document.querySelectorAll('.lab-home-catalog .lab-item-done-mark').forEach(function (status) { status.textContent = 'Disponibil'; });
-syncStudyHomepage();
-if(window.BBStudyState&&typeof window.BBStudyState.subscribe==='function')window.BBStudyState.subscribe(syncStudyHomepage);
+const lessonCatalog=document.querySelector('.lab-home-catalog');
+if(lessonCatalog){
+  syncStudyHomepage();
+  window.BBStudyState?.subscribe(syncStudyHomepage);
+  window.addEventListener('pageshow', event=>{
+    // A cached document can still hold the state from before the lesson was opened.
+    if(event.persisted)document.dispatchEvent(new CustomEvent('bb:cache-change',{
+      detail:{reason:'pageshow',key:'bb.study.v1'}
+    }));
+  });
+  lessonCatalog.addEventListener('click', event=>{
+    const item=event.target.closest('a[data-lesson]');
+    if(!item || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    try{history.replaceState({...history.state, lessonFocus:item.id},'');}catch{}
+  });
+  if(performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+    const previous=document.getElementById(history.state?.lessonFocus);
+    if(lessonCatalog.contains(previous))previous.focus({preventScroll:true});
+  }
+}
 
 /* ── SEARCH IN PUBLISHED LESSONS ── */
 const SEARCHABLE_CHAPTERS = CHAPTERS.filter(c => c.done && c.url);

@@ -3,58 +3,85 @@
 
   function setupQuestionDemo() {
     const form = document.getElementById('pilot-demo-question');
-    const question = window.BB_NERVOUS_QUIZ?.questions.find(item => item.id === 'sn-058');
-    if (!form || !question) return;
-    const legend = form.querySelector('legend');
-    legend.textContent = question.prompt;
+    if (!form) return;
+    const question = window.BB_QUIZ?.questions.find(item => item.id === form.dataset.question);
+    const prompt = form.querySelector('#prompt');
     const options = form.querySelector('.pilot-demo-options');
-    question.options.forEach(option => {
+    const feedback = form.querySelector('#pilot-demo-feedback');
+    const check = form.querySelector('#pilot-demo-check');
+    const caption = check?.querySelector('span');
+    if (!question || !prompt || !options || !feedback || !caption || options.childElementCount) return;
+
+    // This example never creates an attempt or updates the student's progress.
+    prompt.textContent = question.prompt;
+    const boxes = question.options.map(({letter, text}) => {
       const label = document.createElement('label');
       label.className = 'pilot-demo-option';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.name = 'demo-answer';
-      input.value = option.letter;
-      const text = document.createElement('span');
-      text.textContent = option.letter + '. ' + option.text;
-      label.append(input, text);
+      label.innerHTML = '<input type="checkbox" name="demo-answer">' +
+        '<svg viewBox="0 0 18 18" aria-hidden="true">' +
+        '<path class="check" pathLength="1" d="m4 9 3.2 3.3L14 5.8"/>' +
+        '<path class="cross" d="m5.5 5.5 7 7m0-7-7 7"/>' +
+        '<path class="plus" d="M5 9h8M9 5v8"/></svg><span></span>';
+      const input = label.querySelector('input');
+      input.value = letter;
+      label.querySelector('span').textContent = letter + '. ' + text;
       options.append(label);
+      return input;
     });
-    const feedback = document.getElementById('pilot-demo-feedback');
-    const check = document.getElementById('pilot-demo-check');
-    let checked = false;
+    const key = new Set(question.correct);
+    const descriptions = {right:'corect', wrong:'greșit', missed:'răspuns corect omis'};
+    let reviewed = false;
+    let animation;
+    const media = window.gsap?.matchMedia();
+    media?.add('(prefers-reduced-motion: no-preference)', () => {
+      animation = window.gsap.timeline({paused:true, defaults:{
+        ease:'power3.out', clearProps:'transform,opacity', immediateRender:false
+      }})
+        .fromTo(caption, {y:3, opacity:.2}, {y:0, opacity:1, duration:.16}, 0)
+        .fromTo(feedback, {y:4, opacity:0}, {y:0, opacity:1, duration:.21}, 0);
+      return () => { animation = null; };
+    });
+
+    function sync() {
+      check.disabled = !reviewed && !boxes.some(box => box.checked);
+    }
+    form.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (checked) {
+      if (reviewed) {
+        animation?.progress(1).pause();
         form.reset();
-        options.querySelectorAll('label').forEach(label => { label.className = 'pilot-demo-option'; });
-        options.querySelectorAll('input').forEach(input => { input.disabled = false; });
-        feedback.hidden = true;
-        check.textContent = 'Verifică';
-        checked = false;
-        return;
-      }
-      const selected = [...options.querySelectorAll('input:checked')].map(input => input.value);
-      feedback.hidden = false;
-      if (!selected.length) {
-        feedback.textContent = 'Alege cel puțin un răspuns.';
-        return;
-      }
-      const correct = selected.length === question.correct.length && selected.every(letter => question.correct.includes(letter));
-      const explanations = [];
-      options.querySelectorAll('input').forEach(input => {
-        const isCorrect = question.correct.includes(input.value);
-        input.closest('label').classList.add(isCorrect ? (input.checked ? 'is-correct' : 'is-missed') : input.checked ? 'is-extra' : 'is-neutral');
-        if (input.checked && !isCorrect) {
-          const explanation = question.options.find(option => option.letter === input.value)?.why;
-          if (explanation) explanations.push(explanation);
+        for (const box of boxes) {
+          box.disabled = false;
+          box.removeAttribute('aria-label');
+          delete box.parentElement.dataset.state;
         }
-        input.disabled = true;
-      });
-      const answerList = new Intl.ListFormat('ro', {type:'conjunction'}).format(question.correct);
-      feedback.textContent = correct ? 'Corect. Răspunsurile sunt ' + answerList + '.' : 'Răspunsurile corecte sunt ' + answerList + '. ' + explanations.join(' ');
-      check.textContent = 'Încearcă din nou';
-      checked = true;
+        reviewed = false;
+        feedback.textContent = '';
+        feedback.classList.remove('incorrect');
+        caption.textContent = 'Verifică';
+        sync();
+        boxes[0].focus({preventScroll:true});
+        return;
+      }
+      if (!boxes.some(box => box.checked)) return;
+      const correct = boxes.every(box => box.checked === key.has(box.value));
+      reviewed = true;
+      for (const box of boxes) {
+        const label = box.parentElement;
+        const state = key.has(box.value) ? (box.checked ? 'right' : 'missed') : (box.checked ? 'wrong' : '');
+        if (state) {
+          label.dataset.state = state;
+          box.setAttribute('aria-label', label.textContent + ', ' + descriptions[state]);
+        }
+        box.disabled = true;
+      }
+      feedback.textContent = correct ? 'Corect' : 'Incorect';
+      feedback.classList.toggle('incorrect', !correct);
+      caption.textContent = 'Reîncearcă';
+      animation?.restart();
     });
   }
 

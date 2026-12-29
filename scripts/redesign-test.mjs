@@ -74,16 +74,60 @@ try {
   await capture('home-account');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#pilot-account-toggle').evaluate(node=>node===document.activeElement),true);
-  assert.equal(await page.locator('#pilot-demo-question').isVisible(), true, 'Homepage presents the working demo alongside its introduction');
-  assert.match(await page.locator('#pilot-demo-question label').nth(1).textContent(), /^B\./, 'Options must identify the letters used in feedback');
-  await page.locator('#pilot-demo-question input[value="B"]').check();
-  await page.locator('#pilot-demo-question input[value="C"]').check();
-  await page.locator('#pilot-demo-question input[value="E"]').check();
-  await page.locator('#pilot-demo-check').click();
-  assert.match(await page.locator('#pilot-demo-feedback').textContent(), /Corect/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('bb.quiz.sistem-nervos.v1')), null, 'Demo must not change quiz progress');
+  const demo = page.locator('#pilot-demo-question[data-question="rsp-121"]');
+  const checkDemo = demo.locator('#pilot-demo-check');
+  const feedback = demo.locator('#pilot-demo-feedback[role="status"]');
+  const answer = letter => demo.locator(`.pilot-demo-option input[value="${letter}"]`);
+  assert.ok(await demo.isVisible(), 'Homepage presents the respiratory quiz alongside its introduction');
+  const question = await page.evaluate(() => {
+    const item = window.BB_QUIZ.questions.find(q => q.id === 'rsp-121');
+    return {prompt:item.prompt, labels:item.options.map(o => o.letter + '. ' + o.text)};
+  });
+  assert.equal(await demo.locator('#prompt').textContent(), question.prompt);
+  assert.equal(await demo.getAttribute('aria-labelledby'), 'prompt');
+  assert.equal(await demo.locator('fieldset').getAttribute('aria-labelledby'), 'prompt');
+  assert.deepEqual(await demo.locator('label.pilot-demo-option').allTextContents(), question.labels, 'Each option includes its letter and original text');
+  assert.equal(await demo.getByRole('checkbox').count(), 5);
+  assert.ok(await checkDemo.isDisabled(), 'Empty submissions are disabled');
+  await answer('A').press('Space');
+  assert.ok(await checkDemo.isEnabled());
+  await page.keyboard.press('Tab');
+  assert.ok(await answer('B').evaluate(node => node === document.activeElement), 'Keyboard order follows the printed letters');
+  await answer('E').press('Space');
+  await page.keyboard.press('Tab');
+  assert.ok(await checkDemo.evaluate(node => node === document.activeElement));
+  await page.keyboard.press('Enter');
+  assert.equal(await feedback.innerText(), 'Incorect');
+  assert.equal(await demo.locator('input:disabled').count(), 5);
+  for (const [letter, state, description] of [
+    ['A','right','corect'], ['B','missed','răspuns corect omis'], ['E','wrong','greșit']
+  ]) {
+    assert.equal(await answer(letter).evaluate(node => node.parentElement.dataset.state), state);
+    assert.equal(await answer(letter).getAttribute('aria-label'), question.labels['ABCDE'.indexOf(letter)] + ', ' + description);
+  }
+  assert.equal(await checkDemo.innerText(), 'Reîncearcă');
+  await checkDemo.press('Enter');
+  assert.equal(await feedback.textContent(), '');
+  assert.equal(await demo.locator('input:is(:checked,:disabled,[aria-label]), .pilot-demo-option[data-state]').count(), 0, 'Retry clears answers and accessible review annotations');
+  assert.ok(await answer('A').evaluate(node => node === document.activeElement), 'Retry restores focus to the first option');
+  assert.equal(await checkDemo.innerText(), 'Verifică');
+  assert.ok(await checkDemo.isDisabled());
+  for (const letter of 'ABCD') await answer(letter).press('Space');
+  await checkDemo.click();
+  assert.equal(await feedback.innerText(), 'Corect');
+  assert.equal(await demo.locator('[data-state="right"]').count(), 4);
+  assert.deepEqual(await page.evaluate(() => ['bb.quiz.sistemul-respirator.v1','bb.quiz.sistem-nervos.v1'].map(key => localStorage.getItem(key))), [null,null], 'Demo must not change quiz progress');
   await page.locator('#lab-bento').scrollIntoViewIfNeeded();
   await capture('catalog-desktop');
+  const plate = demo.locator('a#plate');
+  assert.equal(await plate.getAttribute('href'), 'sistemul_respirator.html#anatomie');
+  assert.match(await plate.getAttribute('aria-label'), /Sistemul respirator/i);
+  assert.deepEqual(await plate.locator('img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1934,1333]);
+  await plate.press('Enter');
+  await page.waitForURL(base + 'sistemul_respirator.html#anatomie');
+  await page.waitForSelector('#page-anatomie.active figure[data-source-figure="17.1"]');
+  await page.goBack();
+  assert.ok(await demo.isVisible(), 'Back returns to the homepage demo');
   await page.goto(base+'index.html?design=member');
   await page.locator('#pilot-account-toggle').click();
   await capture('home-account-member');

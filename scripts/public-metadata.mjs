@@ -21,9 +21,6 @@ function replaceElements(source,className,render) {
   for(const node of elements(source,className).reverse()) source=source.slice(0,node.start)+render(node)+source.slice(node.end);
   return source;
 }
-function inner(source,className,value) {
- return replaceElements(source,className,node=>node.open+value+`</${node.tag}>`);
-}
 function metadata(source,kind,name,value) {
  const tag=`<meta ${kind}="${name}" content="${escape(value)}">`;
  const pattern=new RegExp(`<meta\\s+${kind}="${name}"[^>]*>`,'i');
@@ -52,30 +49,32 @@ function testingCatalog(source,registry,quizzes) {
  return replaceElements(source,'lab-bento-grid',node=>node.open+'\n'+html+'\n    </'+node.tag+'>');
 }
 
+function lessonCatalog(source, registry) {
+ const groups = new Map();
+ for (const chapter of registry.CHAPTERS) {
+   if (!groups.has(chapter.cat)) groups.set(chapter.cat, []);
+   groups.get(chapter.cat).push(chapter);
+ }
+ const html = [...groups].map(([category, chapters], index) => {
+   const rows = chapters.map(({num, name, done, url}) => {
+     const label = `<span class="lab-item-num">${String(num).padStart(2,'0')}</span><span class="lab-item-title">${escape(name)}</span>`;
+     if (!done || !url) return `<button class="lab-item lab-item-soon" type="button" disabled>${label}<span class="sr-only">În pregătire</span></button>`;
+     return `<a class="lab-item lab-item-done" id="lectia-${num}" data-lesson="${num}" href="${escape(url)}">${label}<span class="lab-item-progress sr-only"></span><svg class="lesson-check" viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><circle cx="10" cy="10" r="9"/><path pathLength="1" d="m5.9 10.1 2.8 2.8 5.6-6"/></svg></a>`;
+   }).join('\n          ');
+   return `<section class="lesson-group" aria-labelledby="group-${index}">
+        <h3 id="group-${index}">${escape(category)}</h3>
+        <div class="lab-bento-items">
+          ${rows}
+        </div>
+      </section>`;
+ }).join('\n      ');
+ return replaceElements(source,'lesson-groups',node=>node.open+'\n      '+html+'\n    </'+node.tag+'>');
+}
+
 function catalog(source,registry,quizzes,testing) {
- if(testing) source=testingCatalog(source,registry,quizzes);
- const byNumber=new Map(registry.CHAPTERS.map(c=>[c.num,c]));
- source=replaceElements(source,'lab-bento-cat',group=>{
-   const numbers=elements(group.body,'lab-item').map(node=>Number(node.body.match(/class="lab-item-num"[^>]*>(\d+)/)?.[1]));
-   const records=numbers.map(n=>byNumber.get(n));
-   if(records.some(c=>!c)) throw new Error('Catalog contains an unregistered chapter');
-   const available=records.filter(c=>c.done&&c.url&&(!testing||quizzes.some(q=>q.chapterNum===c.num))).length;
-   let body=inner(group.body,'lab-bento-cat-ring-inner',`${available} din ${records.length} ${testing?(records.length===1?'test disponibil':'teste disponibile'):'lecții disponibile'}`);
-   body=replaceElements(body,'lab-item',node=>{
-     const num=Number(node.body.match(/class="lab-item-num"[^>]*>(\d+)/)?.[1]);
-     const chapter=byNumber.get(num), quiz=quizzes.find(q=>q.chapterNum===num);
-     const published=chapter.done&&chapter.url&&(!testing||quiz);
-     let content=inner(node.body,'lab-item-title',escape(chapter.name));
-     if(testing) content=inner(content,'lab-item-tags',published?`${quiz.questions.length} de grile`:'Test în pregătire');
-     const status=testing?(published?'Rezolvă':'În curând'):(published?'Disponibil':'În pregătire');
-     for(const name of ['lab-item-done-mark','lab-item-soon-mark']) content=replaceElements(content,name,n=>`<${n.tag} class="${published?'lab-item-done-mark':'lab-item-soon-mark'}">${status}</${n.tag}>`);
-     let opening=node.open.replace(/^<\w+/,published?'<a':'<button').replace(/\s(?:href|type|disabled)(?:="[^"]*")?/g,'').replace(/lab-item-(?:done|soon)(?=[\s"])/,published?'lab-item-done':'lab-item-soon');
-     opening=opening.replace(/>$/,published?` href="${escape(testing?quiz.url:chapter.url)}">`:' type="button" disabled>');
-     return opening+content+(published?'</a>':'</button>');
-   });
-   return group.open+body+`</${group.tag}>`;
- });
- if(testing) source=source.replace(/(<span\b[^>]*id="lab-testing-count"[^>]*>)[\s\S]*?(<\/span>)/,`$1${quizzes.length} seturi disponibile · ${quizzes.reduce((n,q)=>n+q.questions.length,0)} de grile$2`);
+ if(!testing) return lessonCatalog(source,registry);
+ source=testingCatalog(source,registry,quizzes);
+ source=source.replace(/(<span\b[^>]*id="lab-testing-count"[^>]*>)[\s\S]*?(<\/span>)/,`$1${quizzes.length} seturi disponibile · ${quizzes.reduce((n,q)=>n+q.questions.length,0)} de grile$2`);
  return source;
 }
 
