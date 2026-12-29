@@ -47,7 +47,7 @@ function testingCatalog(source,registry,quizzes) {
    if(!quiz) return `<div class="testing-chapter-row is-unavailable"><button type="button" class="lab-item lab-item-soon" data-chapter="${chapter.num}" disabled>${content}<span class="testing-start">În curând</span></button></div>`;
    return `<div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-${chapter.num}" data-chapter="${chapter.num}" href="${escape(quiz.url)}">${content}<span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-${chapter.num}" href="statistici.html?capitol=${chapter.num}" aria-label="Statistici: ${escape(chapter.name)}">Statistici <span aria-hidden="true">→</span></a></div>`;
   }).join('');
-  return `<section class="testing-category" aria-labelledby="testing-category-${groupNumber}"><div class="testing-category-head"><span>${String(groupNumber).padStart(2,'0')}</span><h3 id="testing-category-${groupNumber}">${escape(category)}</h3></div>${rows}</section>`;
+  return `<section class="testing-category" aria-labelledby="testing-category-${groupNumber}"><div class="testing-category-head"><span>${String(groupNumber).padStart(2,'0')}</span><h2 id="testing-category-${groupNumber}">${escape(category)}</h2></div>${rows}</section>`;
  }).join('');
  return replaceElements(source,'lab-bento-grid',node=>node.open+'\n'+html+'\n    </'+node.tag+'>');
 }

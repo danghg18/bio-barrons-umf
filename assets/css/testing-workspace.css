@@ -24,7 +24,7 @@ body.testing-workspace .sim-rules a{display:inline-flex;align-items:center;min-h
 body.testing-workspace main :is(h1,h2,h3){font-family:var(--face);font-weight:500}
 #testing-title,#simulation-title,#archive-title{line-height:1.13;letter-spacing:-.035em}
 :where(#main-content) :is(h1,h2){font-size:28px}
-:where(#main-content) h3{font-size:18px;letter-spacing:-.018em}
+:where(#main-content) h3,#catalog .testing-category-head h2{font-size:18px;letter-spacing:-.018em}
 :where(#main-content) :is(b,strong,h4){font-weight:500}
 :where(#main-content) :focus-visible{outline:3px solid #197459;outline-offset:2px;border-radius:4px}
 body.testing-workspace :is(.lab-item.start,.lab-item.start:hover){background:none;border:none;padding:8px 0 8px 4px;box-shadow:none;min-height:44px}

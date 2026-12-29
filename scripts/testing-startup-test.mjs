@@ -58,6 +58,12 @@ try {
     const staticPage = await context.newPage();
     await staticPage.route('**/*.js*', route => route.abort());
     await staticPage.goto(base + edition + 'testare.html');
+    for (const catalog of [staticPage, page]) {
+      const groups = catalog.locator('#catalog .testing-category');
+      assert.equal(await catalog.locator('main h1#testing-title').count(), 1);
+      assert.ok(await groups.count() > 0);
+      assert.equal(await groups.locator('h2').count(), await groups.count(), 'Every chapter group follows the page title at level two');
+    }
     for(const quiz of inventory) {
       const row = staticPage.locator(`#testing-quiz-${quiz.chapter}`);
       assert.equal(await row.isVisible(),true);
