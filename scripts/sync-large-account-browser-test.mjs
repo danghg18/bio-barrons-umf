@@ -39,13 +39,28 @@ try {
     const lesson=await open('sistemul_nervos.html');
     const quiz=await open('grile_sangele.html');
     await quiz.evaluate(async()=>{await BBQuizAnalytics.ready;await BBQuizAnalytics.getReport({days:'all'});});
-    await quiz.evaluate(()=>BBCloudSync.retry());
+    // The tabs share local storage but each mock has its own cloud in
+    // sessionStorage. Finish the initial metadata uploads in both before
+    // counting changes. retry() may only enqueue a read if a sync is running.
+    async function refresh(page) {
+      await page.evaluate(()=>{
+        window.__refreshed=false;
+        document.addEventListener('bb:cloud-hydrated',()=>{window.__refreshed=true;},{once:true});
+        return BBCloudSync.retry();
+      });
+      await page.waitForFunction(()=>window.__refreshed && BBCloudSync.isHydrated() &&
+        BBCloudSync.getState().status==='synced' && !Object.keys(BBUserStorage.snapshot().pending).length,
+        null,{timeout:30000});
+    }
+    await refresh(lesson);
+    await refresh(quiz);
     await lesson.evaluate(()=>{
       window.__recordEvents=0;
       window.__recordKeys={};
       window.addEventListener('storage',event=>{if(event.key?.startsWith('bb.user-record.v1:')){window.__recordEvents++;window.__recordKeys[event.key]=(window.__recordKeys[event.key]||0)+1;}});
     });
-    await quiz.evaluate(async()=>{await BBCloudSync.retry();await BBCloudSync.retry();});
+    await refresh(quiz);
+    await refresh(quiz);
     // A cross-page message runs after the storage tasks queued by those retries.
     const events=await lesson.evaluate(()=>({count:window.__recordEvents,keys:window.__recordKeys}));
     assert.ok(events.count<10,'Unchanged refreshes must not flood the lesson with 1,000 storage events: '+JSON.stringify(events));

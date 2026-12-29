@@ -31,7 +31,11 @@ async function synced(page){await page.waitForFunction(()=>window.BBCloudSync?.g
 async function logout(page){assert.equal((await page.evaluate(()=>BBAuth.perform('logout'))).ok,true);await page.waitForFunction(()=>!BBAuth.getState().user);}
 async function newPage({mock=true,blockedStorage=false,mobile=false,serviceWorkers='block',entry=''}={}){
   const context=await browser.newContext({hasTouch:mobile,viewport:mobile?{width:390,height:844}:{width:1440,height:900},serviceWorkers,reducedMotion:'reduce'});
-  await context.route('**/assets/js/supabase-config.js*',route=>route.fulfill({contentType:'text/javascript',body:"window.BB_SUPABASE_CONFIG = {url:'',publishableKey:''};"}));
+  // Keep the bytes of all precached responses intact. Disable the live SDK
+  // at the client boundary before any page script runs, including offline.
+  await context.addInitScript(()=>Object.defineProperty(window,'BB_SUPABASE_CONFIG',{
+    get:()=>({url:'',publishableKey:''}),set(){}
+  }));
   await context.route('https://*.supabase.co/**',route=>route.abort('blockedbyclient'));
   if(mock)await context.addInitScript({path:resolve(root,'tests/supabase-mock.js')});
   if(blockedStorage)await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('Storage blocked','SecurityError');}}));
@@ -610,7 +614,7 @@ try{
   await test('notebooks retain private notes without redundant links offline under the Pages subpath',async()=>{
     const {page,context,errors}=await newPage({serviceWorkers:'allow',entry:'notite.html'});await login(page);
     await page.evaluate(time=>BBUserStorage.set('note:3:membrana',{chapter_num:3,section_id:'membrana',body:'Notiță disponibilă offline.',created_at:time,updated_at:time}),time);await synced(page);
-    await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:60000});await page.reload();
     assert.equal(await page.evaluate(()=>!!navigator.serviceWorker.controller),true);
     await page.evaluate(()=>__mock.offline(true));await context.setOffline(true);
     await page.goto(base+'notite.html?capitol=3#nota-membrana');await page.waitForSelector('.nb-entry .bb-note-body');

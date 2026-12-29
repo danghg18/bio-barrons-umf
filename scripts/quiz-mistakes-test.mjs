@@ -11,7 +11,11 @@ const server=http.createServer(async(req,res)=>{try{const path=new URL(req.url,'
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();const base=`http://127.0.0.1:${server.address().port}${prefix}`;
 async function context(options={}) {
  const ctx=await browser.newContext({serviceWorkers:'block',...options});
- await ctx.route('**/assets/js/supabase-config.js*',route=>route.fulfill({contentType:'text/javascript',body:"window.BB_SUPABASE_CONFIG={url:'',publishableKey:''};"}));
+ // Keep the bytes of all precached responses intact. Disable the live SDK
+ // at the client boundary before any page script runs, including offline.
+ await ctx.addInitScript(()=>Object.defineProperty(window,'BB_SUPABASE_CONFIG',{
+   get:()=>({url:'',publishableKey:''}),set(){}
+ }));
  await ctx.route('https://*.supabase.co/**',route=>route.abort());
  return ctx;
 }
@@ -125,7 +129,7 @@ try {
  }
  // Fully verified cached answers can begin their first correction while offline.
  const offlineCtx=await context({serviceWorkers:'allow'}),offline=await offlineCtx.newPage();offline.on('pageerror',e=>errors.push(e.stack));await offline.goto(base+'grile_celula.html');
- await offline.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;});await offline.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await offline.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');});await offline.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:60000});
  await offline.evaluate(()=>{const answers={};for(const [i,q] of BB_QUIZ.questions.entries()){const correct=i!==0;answers[q.id]={selected:correct?q.correct:q.correct.length>1?[q.correct[0]]:[q.options.find(o=>!q.correct.includes(o.letter)).letter],verified:true,correct,contentRevision:q.contentRevision||0};}BBUserStorage.set(BB_QUIZ.storageKey,{version:BB_QUIZ.version,questions:answers});});
  await offlineCtx.setOffline(true);await offline.goto(base+'grile_celula.html?mod=greseli');await offline.waitForSelector('body[data-quiz-mode="mistakes"] #grila-61');await offlineCtx.close();
  assert.deepEqual(errors,[]);await ctx.close();
