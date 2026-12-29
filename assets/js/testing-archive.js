@@ -11,11 +11,11 @@
 
   function panel(year, i) {
     const papers = archive.filter(entry => entry.year === year);
-    const months = [...new Set(papers.map(entry => entry.monthName))];
+    const sessions = [...new Map(papers.map(entry => [entry.monthName, entry])).values()];
     return `<div role="tabpanel" id="an-${year}" aria-labelledby="archive-tab-${year}"
         tabindex="0" ${i === current ? '' : 'hidden'}>
-      ${months.map(month => `<div class="archive-month">
-        <h3 id="archive-${year}-${month}">${month}<span class="sr"> ${year}</span></h3>
+      ${sessions.map(({monthName:month, kind}) => `<div class="archive-month">
+        <h3 id="archive-${year}-${month}">${kind}<span class="archive-date"> ${month}<span class="sr"> ${year}</span></span></h3>
         <ul aria-labelledby="archive-${year}-${month}">
           ${papers.filter(entry => entry.monthName === month).map(entry => `
             <li data-simulation="${entry.id}">
@@ -33,11 +33,11 @@
   root.setAttribute('aria-labelledby', 'archive-title');
   root.innerHTML = `
     <div class="archive-heading">
-      <h2 id="archive-title">Simulări din <em>anii trecuți</em></h2>
+      <h2 id="archive-title">Subiecte din <em>anii trecuți</em></h2>
       <p class="archive-status">Biologie · UMF Cluj</p>
     </div>
     <div class="archive-file">
-      <div class="t-tabs" role="tablist" aria-label="Anul simulării">
+      <div class="t-tabs" role="tablist" aria-label="Anul subiectelor">
         <span class="t-tabs-pill" aria-hidden="true">
           <svg viewBox="0 0 106 48" preserveAspectRatio="none"><path fill="currentColor" d="M0 48Q9 48 9 37V18Q9 0 27 0H79Q97 0 97 18V37Q97 48 106 48Z"/></svg>
         </span>
@@ -102,7 +102,7 @@
       const run = await ui.startArchive(id,owner);
       if (owner !== BBUserStorage.owner()) return;
       if (store.locationOf(run.id) === 'memory') {
-        throw new Error('Simularea nu a putut fi salvată. Verifică spațiul disponibil și permisiunile browserului.');
+        throw new Error('Testul nu a putut fi salvat. Verifică spațiul disponibil și permisiunile browserului.');
       }
       location.href = runUrl(run);
     } catch (reason) {

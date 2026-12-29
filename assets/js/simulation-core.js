@@ -56,19 +56,26 @@
       questions:shuffle(selected,random), answers:Array.from({length:COUNT},()=>[]), completedAt:null, result:null};
   }
   // Different specialties keep separate attempts even when the biology papers coincide.
+  const sessions = {
+    7: {kind:'Admitere', monthName:'Iulie', filePrefix:'admitere'},
+    5: {kind:'Simulare', monthName:'Mai', filePrefix:'simulare'},
+    3: {kind:'Presimulare', monthName:'Martie', filePrefix:'simulare'}
+  };
   const archive = [
-    [2026, 5], [2026, 3], [2025, 5], [2025, 3, true],
-    [2024, 5], [2024, 3, true], [2023, 5, true]
+    [2026, 7], [2026, 5], [2026, 3],
+    [2025, 7], [2025, 5], [2025, 3, true],
+    [2024, 7], [2024, 5], [2024, 3, true],
+    [2023, 7, true], [2023, 5, true]
   ].flatMap(([year, month, shared]) => ['g','d'].map(code => {
     const id = [year, month, code].join('-');
     const storageKey = shared ? year + '-' + month + '-g' : id;
     const specialty = code === 'g' ? 'Medicină generală' : 'Medicină dentară';
-    const monthName = month === 5 ? 'Mai' : 'Martie';
-    const title = monthName + ' ' + year + ' · ' + specialty;
+    const {kind, monthName, filePrefix} = sessions[month];
+    const title = kind + ' · ' + monthName + ' ' + year + ' · ' + specialty;
     const slug = code === 'g' ? 'generala' : 'dentara';
-    const pdf = 'https://platform.ginamed.ro/grile/subiecte-pdf/simulare-cluj-napoca-medicina-' +
+    const pdf = 'https://platform.ginamed.ro/grile/subiecte-pdf/' + filePrefix + '-cluj-napoca-medicina-' +
       slug + '-' + year + '-' + month + '-biologie-barrons-GinaMed.pdf';
-    return {id, year, monthName, specialty, title, pdf, count:year === 2023 ? 25 : 35,
+    return {id, year, kind, monthName, specialty, title, pdf, count:year === 2023 ? 25 : 35,
       storageKey, bankUrl:'assets/data/umf/' + storageKey + '.json'};
   }));
   function archiveEntry(id) { return archive.find(entry => entry.id === id); }

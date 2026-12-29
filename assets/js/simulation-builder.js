@@ -46,12 +46,12 @@
     $('simulation-history').hidden=!runs.length;
     $('sim-history-count').textContent=runs.length?'('+runs.length+')':'';
     $('sim-history-list').innerHTML=runs.slice(0,historyLimit).map(run=>{
-      const names=[...new Set(run.questions.map(q=>q.chapterName))].join(', ');
+      const names=core.archiveEntry(run.archiveId)?.title || [...new Set(run.questions.map(q=>q.chapterName))].join(', ');
       const expired=run.status==='active' && run.deadline!==null && Date.now()>=run.deadline;
       const state=run.status==='completed'?'Nota '+ui.number(run.result.grade):expired?'Timp expirat':'În desfășurare';
       const location=store.locationOf(run.id);
-      if(location==='memory')return '<div class="sim-history-entry"><span>Simulare nesalvată · '+ui.html(names)+'</span><button type="button" class="sim-link-button" data-export-simulation="'+ui.html(run.id)+'">Exportă testul</button></div>';
-      return '<div class="sim-history-entry"><a class="sim-history-row" href="'+site('simulare.html?test=')+encodeURIComponent(run.id)+'"><span><strong>'+new Date(run.startedAt).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'})+'</strong><small>'+ui.html(names)+'</small></span><span>'+state+(location==='tab'?' · Temporar în această filă':'')+'<small>'+(run.status==='completed'||expired?'Vezi rezultatul':'Continuă testul')+' <span aria-hidden="true">↗</span></small></span></a><button type="button" class="sim-link-button" data-delete-simulation="'+ui.html(run.id)+'" aria-label="Șterge simularea din '+ui.html(new Date(run.startedAt).toLocaleString('ro-RO'))+'">Șterge</button></div>';
+      if(location==='memory')return '<div class="sim-history-entry"><span>Test nesalvat · '+ui.html(names)+'</span><button type="button" class="sim-link-button" data-export-simulation="'+ui.html(run.id)+'">Exportă testul</button></div>';
+      return '<div class="sim-history-entry"><a class="sim-history-row" href="'+site('simulare.html?test=')+encodeURIComponent(run.id)+'"><span><strong>'+new Date(run.startedAt).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'})+'</strong><small>'+ui.html(names)+'</small></span><span>'+state+(location==='tab'?' · Temporar în această filă':'')+'<small>'+(run.status==='completed'||expired?'Vezi rezultatul':'Continuă testul')+' <span aria-hidden="true">↗</span></small></span></a><button type="button" class="sim-link-button" data-delete-simulation="'+ui.html(run.id)+'" aria-label="Șterge testul din '+ui.html(new Date(run.startedAt).toLocaleString('ro-RO'))+'">Șterge</button></div>';
     }).join('');
     $('sim-history-more').hidden=runs.length<=historyLimit;
   }
@@ -61,7 +61,7 @@
     const button=event.target.closest('[data-delete-simulation]');
     if(!button)return;
     const owner=storage.owner();
-    if(!window.confirm('Ștergi această simulare și răspunsurile ei din cont și de pe dispozitivele sincronizate? Celelalte simulări, grilele, statisticile și notițele rămân neschimbate.'))return;
+    if(!window.confirm('Ștergi acest test și răspunsurile lui din cont și de pe dispozitivele sincronizate? Celelalte teste, grilele, statisticile și notițele rămân neschimbate.'))return;
     try {await store.remove(button.dataset.deleteSimulation,owner);history();}
     catch(error){$('sim-builder-error').hidden=false;$('sim-builder-error').textContent=error.message;}
   });

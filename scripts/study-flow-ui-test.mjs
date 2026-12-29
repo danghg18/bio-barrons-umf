@@ -61,19 +61,19 @@ try{
  assert.equal(new URL(page.url()).hash,'#archive');
  const archive=page.locator('#archive');
  assert.deepEqual(await archive.getByRole('tab').allTextContents(),['2026','2025','2024','2023']);
- assert.equal(await archive.locator('[data-simulation]').count(),14);
+ assert.equal(await archive.locator('[data-simulation]').count(),22);
  await archive.getByRole('tab',{name:'2026'}).focus();
  await page.keyboard.press('ArrowRight');
  assert.equal(new URL(page.url()).hash,'#an-2025');
  assert.equal(await archive.getByRole('tab',{selected:true}).textContent(),'2025');
  assert.equal(await archive.getByRole('tabpanel').count(),1);
- assert.deepEqual(await archive.getByRole('tabpanel').locator('h3').allTextContents(),['Mai 2025','Martie 2025']);
+ assert.deepEqual(await archive.getByRole('tabpanel').locator('h3').allTextContents(),['Admitere Iulie 2025','Simulare Mai 2025','Presimulare Martie 2025']);
  assert.deepEqual(await archive.getByRole('tabpanel').locator('ul').first().locator('.archive-name').allTextContents(),['Medicină generală','Medicină dentară']);
  assert.deepEqual(await archive.getByRole('tabpanel').locator('.archive-month').evaluateAll(months=>months.map(month=>{
   const [left,right]=Array.from(month.querySelectorAll('li'),item=>item.getBoundingClientRect());
   return !month.querySelector('.archive-flower')?.getClientRects().length && left.width>0 && right.width>0 &&
    left.right<=right.left && right.right<=innerWidth && Math.abs(left.top-right.top)<1;
- })),[true,true],'On mobile both 2025 sessions show the specialties side by side without flowers');
+ })),[true,true,true],'On mobile all 2025 sessions show the specialties side by side without flowers');
  assert.equal(await page.locator('#testing-preview-summary strong').innerText(),'0','Selection and archive browsing must not create progress');
  await page.goto(base+'statistici.html');await ready();
  assert.equal(await page.locator('#analytics-onboarding').isVisible(),true);

@@ -74,13 +74,13 @@
   }
   async function startArchive(archiveId, owner) {
     const entry = core.archiveEntry(archiveId);
-    if (!entry) throw new Error('Simularea nu este disponibilă.');
+    if (!entry) throw new Error('Subiectul nu este disponibil.');
     if (!window.isSecureContext || !crypto.randomUUID || !navigator.locks?.request) {
-      throw new Error('Deschide pagina prin HTTPS sau localhost pentru a salva simularea.');
+      throw new Error('Deschide pagina prin HTTPS sau localhost pentru a salva testul.');
     }
     await waitForHistory(owner);
     function activeRun() {
-      if (window.BBUserStorage.owner() !== owner) throw new Error('S-a schimbat contul. Redeschide simularea.');
+      if (window.BBUserStorage.owner() !== owner) throw new Error('S-a schimbat contul. Redeschide testul.');
       return store.list().find(run => run.archiveId === archiveId && run.status === 'active');
     }
     const current = activeRun();

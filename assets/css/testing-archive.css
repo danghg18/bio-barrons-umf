@@ -104,12 +104,19 @@
 #archive [role="tabpanel"]:focus-visible {outline-offset:3px}
 #archive .archive-month {
   display:grid;
-  grid-template-columns:19% minmax(0,1fr);
+  grid-template-columns:max(19%,116px) minmax(0,1fr);
   align-items:center;
   padding-block:12px;
 }
 #archive .archive-month + .archive-month {border-top:1px solid var(--line)}
 #archive .archive-month h3 {font-size:18px;color:var(--green);font-weight:500;line-height:1.2}
+#archive .archive-date {
+  display:block;
+  margin-top:5px;
+  font-size:14px;
+  font-weight:400;
+  color:#686868;
+}
 #archive .archive-month ul {
   padding:0;
   margin:0;
@@ -209,6 +216,7 @@
 #archive #archive-error {margin-top:8px;color:#942f25}
 @media(max-width:999px) {
   #archive .archive-month {grid-template-columns:1fr;gap:6px}
+  #archive .archive-date {display:inline;margin-left:6px;font-size:13px}
   #archive .archive-start {padding:8px;margin-left:-8px}
 }
 @media(max-width:560px) {
