@@ -220,3 +220,111 @@ body.softly-study.bb-chapter-redesign.bm-reader .lab-topbar{
  margin:12px auto 0!important;
  top:12px!important;
 }
+
+/* Keep all static links in the single row the shared header will occupy. */
+body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] {
+  margin:0 auto!important;
+  min-height:72px!important;
+  height:72px!important;
+}
+@media (max-width:999px) {
+  body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] {
+    height:64px!important;min-height:64px!important;width:100%!important;
+  }
+  body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] .lab-topbar-inner {
+    display:flex!important;justify-content:space-between!important;gap:4px!important;
+    padding:0 12px!important;height:63px!important;min-height:63px!important;
+  }
+  body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] .bm-primary-nav {
+    position:static!important;gap:0;transform:none!important;
+  }
+}
+@media (max-width:460px) {
+  body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] .lab-brand-name {display:none!important}
+  body.softly-study.bm-browse:not(.bb-site-shell) [data-loading-header] .bm-primary-nav a {padding-inline:6px!important}
+}
+
+/* Reuse the live grid, column widths and row heights before testing-base mounts. */
+#catalog #testing-categories {display:block}
+#catalog #testing-categories .row {display:grid;column-gap:4px;border:0}
+#catalog #testing-categories .num {justify-self:center}
+#catalog #testing-categories .stat::before {content:"";width:14px}
+@media (min-width:1300px) {#catalog #testing-categories .row {column-gap:7px}}
+@media (max-width:799px) {#catalog #testing-categories .row {column-gap:5px}}
+@media (max-width:375px) {#catalog #testing-categories .row {column-gap:2px}}
+
+/* Generated loading slots. Native content and focus targets stay in flow.
+   Static shapes add no animation, timer, overlay or extra stylesheet request. */
+.softly-study [data-loading-slot="report"] {display:none}
+@media screen and (scripting:enabled) and (forced-colors:none) {
+  .softly-study {--bb-placeholder:#e1e3da}
+  .softly-study:not([data-analytics-ready="true"]) [data-loading-slot="report"]:has(+ #analytics-report-content[hidden]) {
+    display:block;
+    padding:30px 24px;
+    background:var(--softly-sage);
+    border-radius:24px;
+    min-height:202px;
+  }
+  .softly-study :is([data-loading-slot="account"],[data-loading-slot="notes"],[data-loading-slot="run"],[data-loading-slot="report"],.quiz-practice-loading),
+  .softly-study figure[data-image-loading] .bb-image-loading {
+    color:var(--softly-muted);
+    font-size:14px;
+    line-height:1.5;
+    margin:0;
+  }
+  .softly-study [data-loading-slot="account"] {padding:26px 24px;min-height:180px}
+  .softly-study [data-loading-slot="run"] {display:block}
+  .softly-study :is([data-loading-slot="account"],[data-loading-slot="notes"],[data-loading-slot="run"],[data-loading-slot="report"],.quiz-practice-loading)::after,
+  .softly-study #bb-account-content[aria-busy="true"]::after,
+  .softly-study figure[data-image-loading] .bb-image-loading::after {
+    content:"";
+    display:block;
+    max-width:32rem;
+    height:10px;
+    margin:16px 0 42px;
+    border-radius:12px;
+    background:var(--bb-placeholder);
+    box-shadow:0 20px var(--bb-placeholder),0 40px var(--bb-placeholder);
+  }
+  .softly-study :is([data-loading-slot="report"],[data-loading-slot="account"])::after {
+    --bb-placeholder:#cbd9cf;
+    max-width:20rem;
+    height:15px;
+    box-shadow:0 28px var(--bb-placeholder),0 56px var(--bb-placeholder);
+    margin-bottom:60px;
+  }
+  /* Testing reserves the exact height of #lifetime while analytics is pending.
+     Totals and links remain visible, even before the catalog script starts. */
+  .softly-study[data-progress="loading"] [data-loading-slot="summary"] #pending {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:10px;
+    margin:0;
+    min-height:54px;
+    font-size:0;
+  }
+  .softly-study[data-progress="loading"] #pending::before,
+  .softly-study[data-progress="loading"] #pending::after,
+  .softly-study[data-progress="loading"] #lab-testing-catalog .fraction::after {
+    content:"";
+    display:block;
+    border-radius:12px;
+    height:6px;
+    background:var(--bb-placeholder);
+  }
+  .softly-study[data-progress="loading"] #pending::before {width:75%;height:15px}
+  .softly-study[data-progress="loading"] #lab-testing-catalog .fraction {position:relative}
+  .softly-study[data-progress="loading"] #lab-testing-catalog .fraction::after {
+    position:absolute;
+    inset:calc(100% + 3px) 0 auto;
+    height:4px;
+    pointer-events:none;
+  }
+}
+@media screen and (max-width:799px) {
+  .softly-study[data-progress="loading"] [data-loading-slot="summary"] #pending {min-height:44px}
+}
+@media print, (scripting:none) {
+  .softly-study [data-loading-slot="account"] {display:none}
+}

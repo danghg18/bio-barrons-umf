@@ -95,6 +95,7 @@
       if (volatile) text += ' Stocarea locală nu este disponibilă. Exportă copia înainte de a închide pagina.';
       const exportHome = volatile ? urgentTools : backupTools;
       if (exportButton.parentElement !== exportHome) exportHome.append(exportButton);
+      content.setAttribute('aria-busy', String(state.configured && !state.initialized && !state.user && navigator.onLine !== false));
       status.textContent = text;
       status.dataset.status = navigator.onLine === false ? 'offline' : sync?.status || 'idle';
       retry.hidden = !state.user || !['error', 'offline'].includes(sync?.status);

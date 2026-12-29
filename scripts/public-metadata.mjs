@@ -40,11 +40,12 @@ function testingCatalog(source,registry,quizzes) {
   groupNumber++;
   const rows=chapters.map(chapter=>{
    const quiz=quizzes.find(item=>item.chapterNum===chapter.num);
-   const content=`<span class="lab-item-num">${escape(chapter.shortLabel || String(chapter.num).padStart(2,'0'))}</span><span class="testing-chapter-name"><span class="lab-item-title">${escape(chapter.name)}</span><span class="lab-item-tags">${quiz ? quiz.questions.length + ' de grile' : 'Test în pregătire'}</span></span>`;
-   if(!quiz) return `<div class="testing-chapter-row is-unavailable"><button type="button" class="lab-item lab-item-soon" data-chapter="${chapter.num}" disabled>${content}<span class="testing-start">În curând</span></button></div>`;
-   return `<div class="testing-chapter-row is-unstarted"><a class="lab-item lab-item-done" id="testing-quiz-${chapter.num}" data-chapter="${chapter.num}" href="${escape(quiz.url)}">${content}<span class="testing-start">Rezolvă <span aria-hidden="true">↗</span></span></a><div class="testing-row-progress"><span class="testing-unstarted">Se încarcă progresul…</span></div><a class="testing-stats-link" id="testing-stats-${chapter.num}" href="statistici.html?capitol=${chapter.num}" aria-label="Statistici: ${escape(chapter.name)}">Statistici <span aria-hidden="true">→</span></a></div>`;
+   const number=`<span class="num">${escape(chapter.shortLabel || String(chapter.num).padStart(2,'0'))}</span>`;
+   const content=`<span class="name lab-item-title">${escape(chapter.name)}</span><span class="sr"><span class="lab-item-tags">${quiz ? quiz.questions.length + ' de grile' : 'Test în pregătire'}</span></span>`;
+   if(!quiz) return `<div class="row testing-chapter-row is-unavailable">${number}<button type="button" class="start lab-item lab-item-soon" data-chapter="${chapter.num}" disabled>${content}</button><span class="stat">În curând</span></div>`;
+   return `<div class="row testing-chapter-row is-unstarted">${number}<a class="start lab-item lab-item-done" id="testing-quiz-${chapter.num}" data-chapter="${chapter.num}" href="${escape(quiz.url)}">${content}</a><a class="stat testing-stats-link" id="testing-stats-${chapter.num}" href="statistici.html?capitol=${chapter.num}" aria-label="Statistici: ${escape(chapter.name)}"><span class="fraction">${quiz.questions.length} grile</span></a><span class="testing-unstarted sr">Se încarcă progresul…</span></div>`;
   }).join('');
-  return `<section class="testing-category" aria-labelledby="testing-category-${groupNumber}"><div class="testing-category-head"><span>${String(groupNumber).padStart(2,'0')}</span><h2 id="testing-category-${groupNumber}">${escape(category)}</h2></div>${rows}</section>`;
+  return `<section class="group testing-category" aria-labelledby="testing-category-${groupNumber}"><h2 id="testing-category-${groupNumber}">${escape(category)}</h2><div class="items">${rows}</div></section>`;
  }).join('');
  return replaceElements(source,'lab-bento-grid',node=>node.open+'\n'+html+'\n    </'+node.tag+'>');
 }

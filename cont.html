@@ -22,13 +22,13 @@
 <link rel="stylesheet" href="assets/css/accounts.css?v=20260926-polish1">
 <link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">
-<link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">
+<link rel="stylesheet" href="nou/study.css?v=20261229-slots1">
 <link rel="stylesheet" href="assets/css/site-header.css?v=20261002-header2">
 </head>
 <body class="bm-browse softly-study">
 <div class="lab">
 <a class="lab-skip" href="#main-content">Sari la conținut</a>
-<header class="lab-topbar"><div class="lab-topbar-inner">
+<header class="lab-topbar" data-loading-header><div class="lab-topbar-inner">
 <a class="lab-brand" href="index.html" aria-label="BioMed — pagina principală"><span class="lab-brand-mark"><img src="assets/logo-mark.svg" alt="" width="32" height="32"></span><span class="lab-brand-name">BioMed</span></a>
 <nav class="bm-primary-nav" aria-label="Navigare principală"><a href="index.html#lab-bento">Lecții</a><a href="testare.html">Testare</a></nav>
 <div class="lab-topbar-actions"></div>
@@ -38,7 +38,7 @@
 <h1>Contul tău de studiu</h1>
 <p>Progresul lecțiilor, grilele și notițele te însoțesc pe dispozitivele pe care te autentifici.</p>
 </header>
-<div class="bb-account-shell" id="bb-account-mount"></div>
+<div class="bb-account-shell" id="bb-account-mount"><p id="pilot-account-panel" data-loading-slot="account" role="status">Se deschide contul…</p></div>
 <a class="bb-account-return" href="index.html">Înapoi la lecții</a>
 <noscript><p>Activează JavaScript pentru a te autentifica sau a reseta parola. Poți consulta lecțiile fără cont.</p></noscript>
 </main>
@@ -55,7 +55,7 @@
 <script src="assets/js/auth-state.js?v=20260911-accounts1"></script>
 <script src="assets/js/note-media.js"></script>
 <script src="assets/js/cloud-sync.js?v=20260930-personal1"></script>
-<script src="assets/js/account-ui.js?v=20260930-personal1"></script>
+<script src="assets/js/account-ui.js?v=20261229-slots1"></script>
 <script src="assets/js/site-header.js?v=softly-main1" defer></script>
 <script src="nou/assets/vendor/gsap.min.js" defer></script>
 <script src="nou/assets/vendor/ScrollTrigger.min.js" defer></script>

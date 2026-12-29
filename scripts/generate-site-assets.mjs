@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { loadSiteRegistry, publishedResources } from './site-registry.mjs';
 import { renderPublicMetadata } from './public-metadata.mjs';
+import { renderLoadingSlots } from './loading-slots.mjs';
 import { buildNotebookSections } from './notebook-sections.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -139,7 +140,7 @@ function renderStudyShell(html) {
   const localStyles = [
     '<link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>',
     '<link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">',
-    '<link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">'
+    '<link rel="stylesheet" href="nou/study.css?v=20261229-slots1">'
   ];
   const localScripts = [
     // The testing catalog uses GSAP synchronously before mounting its components.
@@ -155,6 +156,7 @@ function renderStudyShell(html) {
     .replace(/<meta name="theme-color" content="[^"]+">/, '<meta name="theme-color" content="#FDFCF8">')
     .replace(/<body class="([^"]*)"/, (_, classes) => '<body class="' + classes.replace(/ softly-study\b/g, '') + ' softly-study"')
     .replace(/(src="assets\/js\/site-header\.js)\?[^"]+"/, '$1?v=softly-main1"')
+    .replace(/(src="assets\/js\/account-ui\.js)\?[^"]+"/, '$1?v=20261229-slots1"')
     .replace('</body>', [...localScripts, '</body>'].join('\n'));
 }
 
@@ -167,6 +169,7 @@ await emit(catalogSearch.path, catalogSearch.content);
 for (const file of ['index.html', ...(registry.BIO_SITE.pages || []).map(p => p.url), ...chapters.map(c => c.url), ...resources.map(r => r.url)]) {
   const html = await readFile(new URL(file, root), 'utf8');
   let generated = renderStudyShell(renderPublicMetadata(html, file, registry, quizIndex));
+  generated = renderLoadingSlots(generated, file);
   generated = renderCatalogSearch(generated, catalogSearch.url)
     // The light-only stylesheet is authoritative. Retiring a legacy preference
     // must not stall parsing while the stylesheets ahead of it are in flight.

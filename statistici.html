@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/accounts.css?v=20260926-polish1">
 <link rel="preload" href="nou/assets/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="nou/transitions.css?v=20261002-platform1">
-<link rel="stylesheet" href="nou/study.css?v=20261002-catalog1">
+<link rel="stylesheet" href="nou/study.css?v=20261229-slots1">
 <link rel="stylesheet" href="assets/css/site-header.css?v=20261002-header2">
 </head>
 <body class="bm-browse bm-analytics softly-study">
@@ -36,7 +36,7 @@
 
 <a class="lab-skip" href="#main-content">Sari la statistici</a>
 
-<header class="lab-topbar">
+<header class="lab-topbar" data-loading-header>
   <div class="lab-topbar-inner">
     <a class="lab-brand" href="index.html">
       <div class="lab-brand-mark">
@@ -71,10 +71,11 @@
     <button type="button" id="analytics-tab-istoric" role="tab" aria-selected="false" aria-controls="analytics-panel-istoric" data-analytics-tab="istoric" tabindex="-1">Istoric</button>
   </nav>
   <p class="analytics-storage-note" id="analytics-storage-note" role="status" hidden></p>
-  <div id="analytics-report-content">
+  <p data-loading-slot="report" role="status">Se încarcă statisticile…</p>
+  <div id="analytics-report-content" hidden>
     <section id="analytics-panel-rezumat" class="statistics-panel" role="tabpanel" aria-labelledby="analytics-tab-rezumat" tabindex="0">
       <section id="analytics-onboarding" class="analytics-onboarding" hidden></section>
-      <section id="analytics-metrics" aria-label="Parcurgerea curentă"><p class="analytics-loading">Se încarcă statisticile…</p></section>
+      <section id="analytics-metrics" aria-label="Parcurgerea curentă"></section>
       <section id="analytics-evolution" class="statistics-frame"><div class="statistics-surface">
         <div class="statistics-section-head"><div><h2 id="accuracy-title">Evoluția rezultatelor</h2><p>Rezultatele înregistrate, inclusiv corectările.</p></div><div id="analytics-period-summary"><label class="statistics-period" id="analytics-period-field" for="analytics-period">Perioadă<select id="analytics-period" name="perioada"><option value="7">Ultimele 7 zile</option><option value="30">Ultimele 30 de zile</option><option value="all" selected>Tot istoricul</option></select></label></div></div>
         <div id="analytics-accuracy"></div>
@@ -138,7 +139,7 @@
 <script src="assets/js/quiz-analytics.js?v=20261003-quiz-transfer1"></script>
 <script src="assets/js/analytics-charts.js?v=20260912-progress1"></script>
 <script src="assets/js/analytics-ui.js?v=20260930-personal1"></script>
-<script src="assets/js/account-ui.js?v=20260930-personal1"></script>
+<script src="assets/js/account-ui.js?v=20261229-slots1"></script>
 <script src="assets/js/note-content.js"></script>
 <script src="assets/js/note-editor.js"></script>
 <script src="assets/js/notes.js?v=20260926-polish1"></script>
