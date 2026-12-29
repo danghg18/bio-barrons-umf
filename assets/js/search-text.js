@@ -4,11 +4,12 @@
   function normalize(value) {
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
   }
+  const alphabet = Object.create(null);
   function indexText(text) {
     let normalized = '';
     const starts = [], ends = [];
     for (let i = 0; i < text.length; i++) {
-      const chunk = normalize(text[i]);
+      const chunk = alphabet[text[i]] ??= normalize(text[i]);
       if (!chunk || (chunk === ' ' && normalized.endsWith(' '))) {
         if (ends.length) ends[ends.length - 1] = i + 1;
         continue;
@@ -98,5 +99,5 @@
     }
     return matches;
   }
-  window.BBSearchText = { normalize, index, find, collect: (query, options) => find(index(document), query, options) };
+  window.BBSearchText = { normalize, indexText, index, find, collect: (query, options) => find(index(document), query, options) };
 })();

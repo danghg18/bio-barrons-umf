@@ -33,6 +33,9 @@ const page = await context.newPage();
 page.setDefaultTimeout(5000);
 const fixture = '<p id="multiword-fixture">RegMultiȚesut <strong>membrană</strong>\n plasmatică susține transportul <em>activ</em> de sodiu la 100%.</p><p>RegSeparate</p><p>MissingTerm</p>';
 try {
+  // The fixture only exists in intercepted lesson HTML. Exercise the fallback
+  // when a cached index is unreadable, including the two legacy lesson routes.
+  await page.route('**/assets/data/catalog-search.json*', route => route.fulfill({body:'{broken'}));
   for(const file of ['celula_si_fiziologia_celulara.html', 'sistemul_renal_complet.html', 'sistemul_reproducator_masculin.html']){
     await page.route('**/' + file + '*', async route => {
       const response = await route.fetch();

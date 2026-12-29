@@ -33,6 +33,17 @@ const context = await browser.newContext({serviceWorkers: 'block', viewport: {wi
 const page = await context.newPage();
 page.setDefaultTimeout(6000);
 const failures = [];
+const indexRoute = '**/assets/data/catalog-search.json*';
+function observeSearchLoads(tab){
+  const loads = [];
+  tab.on('request', request => {
+    if(request.resourceType() !== 'fetch') return;
+    const url = new URL(request.url());
+    const file = url.pathname.split('/').pop();
+    if(expectedLessonUrls.includes(file) || file === 'catalog-search.json') loads.push(file);
+  });
+  return loads;
+}
 async function check(name, fn) { try { await fn(); console.log('PASS', name); } catch (error) { failures.push(name + ': ' + error.message); console.error('FAIL', name, error.message); } }
 async function query(value) {
   await page.locator('#palette-input').fill(value);
@@ -40,9 +51,35 @@ async function query(value) {
   await page.waitForTimeout(250);
 }
 try {
+  const loads = observeSearchLoads(page);
   await page.goto(base);
+  await check('Continue uses a generated title and does not request lesson text', async () => {
+    await page.evaluate(() => BBStudyState.recordVisit(3,'membrana'));
+    await page.locator('#lab-continue').waitFor();
+    assert.equal(await page.locator('#lab-continue-link').getAttribute('href'), 'celula_si_fiziologia_celulara.html#membrana');
+    assert.match(await page.locator('#lab-continue-section').innerText(), /membrana/i);
+    assert.deepEqual(loads, []);
+  });
   await page.locator('#search-btn').click();
   await query('celul');
+  await check('one lazy index preserves every passage, title and section in source order', async () => {
+    assert.deepEqual(loads, ['catalog-search.json']);
+    for (const url of expectedLessonUrls) {
+      const html = await readFile(join(root, url), 'utf8');
+      const identical = await page.evaluate(({url, html}) => {
+        const chapter = SEARCHABLE_CHAPTERS.find(c => c.url === url);
+        const built = SEARCH_INDEX.chapters.get(url);
+        const original = buildChapterSearchEntries(chapter, html);
+        return built.length === original.length && built.every((entry, i) =>
+          entry.sectionId === original[i].sectionId && entry.sectionTitle === original[i].sectionTitle &&
+          entry.text === original[i].text && entry.indexed.normalized === original[i].indexed.normalized);
+      }, {url,html});
+      assert.ok(identical, url);
+    }
+    await query('țesut nervos');
+    assert.deepEqual(loads, ['catalog-search.json']);
+    await query('celul');
+  });
   await mkdir(root + 'tmp/home-search', {recursive: true});
   await page.screenshot({path: root + 'tmp/home-search/desktop.png'});
   await check('chapters start collapsed with small independent result lists', async () => {
@@ -116,6 +153,19 @@ try {
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     assert.equal(await page.locator('#search-btn').evaluate(el => el === document.activeElement), true);
   });
+  await check('preview resolves the same index from its nested base', async () => {
+    const preview = await context.newPage();
+    try {
+      const previewLoads = observeSearchLoads(preview);
+      await preview.goto(base+'nou/lectii.html');
+      await preview.locator('#search-btn').click();
+      await preview.locator('#palette-input').fill('ADH');
+      await preview.waitForSelector('[data-url="sistemul_renal_complet.html"][data-hit]', {state:'attached'});
+      assert.deepEqual(previewLoads, ['catalog-search.json']);
+    } finally { await preview.close(); }
+  });
+  // Simulate an interrupted update where both the index and one HTML page are absent.
+  await page.route(indexRoute, route => route.abort());
   await page.route('**/celula_si_fiziologia_celulara.html', route => route.abort());
   await page.goto(base);
   await page.locator('#search-btn').click();
@@ -139,10 +189,12 @@ try {
       await offlinePage.evaluate(() => navigator.serviceWorker.ready);
       await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller);
       await offlineContext.setOffline(true);
+      const offlineLoads = observeSearchLoads(offlinePage);
       await offlinePage.reload();
       await offlinePage.locator('#search-btn').click();
       await offlinePage.locator('#palette-input').fill('ADH');
       await offlinePage.waitForSelector('[data-url="sistemul_renal_complet.html"][data-hit]', {state:'attached'});
+      assert.deepEqual(offlineLoads, ['catalog-search.json']);
     } finally { await offlineContext.close(); }
   });
   assert.deepEqual(failures, []);

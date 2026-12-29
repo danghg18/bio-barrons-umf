@@ -158,10 +158,16 @@ function renderStudyShell(html) {
     .replace('</body>', [...localScripts, '</body>'].join('\n'));
 }
 
+// The quiz-topic-only validator never needs a browser or a search index.
+const { buildCatalogSearch, renderCatalogSearch } = await import('./catalog-search-index.mjs');
+const catalogSearch = await buildCatalogSearch(chapters, root);
+await emit(catalogSearch.path, catalogSearch.content);
+
 // Reconcile public metadata and the study shell before hashing HTML.
 for (const file of ['index.html', ...(registry.BIO_SITE.pages || []).map(p => p.url), ...chapters.map(c => c.url), ...resources.map(r => r.url)]) {
   const html = await readFile(new URL(file, root), 'utf8');
   let generated = renderStudyShell(renderPublicMetadata(html, file, registry, quizIndex));
+  generated = renderCatalogSearch(generated, catalogSearch.url);
   // Every lesson receives the same generated inventory before progress UI starts.
   if (lessonFiles.has(file) && !generated.includes('src="assets/js/study-sections.js"')) {
     generated = generated.replace(/(<script src="assets\/js\/chapter-redesign\.js[^"\n]*"><\/script>)/,
@@ -217,6 +223,7 @@ for (const entry of ['index.html', ...(registry.BIO_SITE.pages || []).map(item =
 
 // The local SDK redistributes its third-party license notices with the bundle.
 remember('assets/js/vendor/supabase.LICENSE.txt');
+remember(catalogSearch.url);
 for (const path of simulationBanks.keys()) { remember(path); remember(path + '.js'); }
 
 while (queue.length) {

@@ -49,7 +49,10 @@ async function syncContinueCard(){
   const chapter=visit&&CHAPTERS.find(function(entry){return entry.num===Number(visit.chapterNum)&&entry.done&&entry.url;});
   if(!chapter||typeof visit.sectionId!=='string'||!visit.sectionId){card.hidden=true;return;}
   card.hidden=true;
-  const sections=await loadLessonSections(chapter);
+  // The notebook inventory also contains old redirects. Only resume a study route.
+  const routes=window.BB_STUDY_SECTIONS?.[chapter.num];
+  const titles=window.BB_NOTEBOOK_SECTIONS?.[chapter.num];
+  const sections=routes && titles ? titles.filter(item=>routes.includes(item.id)) : await loadLessonSections(chapter);
   if (generation !== continueGeneration) return;
   const section=sections.find(function(entry){return entry.id===visit.sectionId;});
   if(!section){card.hidden=true;return;}
@@ -143,6 +146,7 @@ if(lessonCatalog){
 }
 
 /* ── SEARCH IN PUBLISHED LESSONS ── */
+const catalogSearchPath = document.currentScript?.dataset.searchIndex;
 const SEARCHABLE_CHAPTERS = CHAPTERS.filter(c => c.done && c.url);
 const SEARCH_INDEX = { ready: false, loading: null, entries: [], chapters: new Map(), failed: [] };
 let paletteRenderId = 0;
@@ -163,10 +167,34 @@ function buildChapterSearchEntries(chapter, html){
     return Object.assign(run, { chapter, sectionTitle: normalizeText(title ? title.textContent : chapter.name) });
   });
 }
+async function loadCatalogSearch(){
+  if(!catalogSearchPath) return;
+  const url = (document.body.dataset.assetBase || '') + catalogSearchPath;
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if(!response.ok) return;
+  const data = await response.json();
+  if(data?.version !== 1 || !Array.isArray(data.chapters)) return;
+  for(const chapter of SEARCHABLE_CHAPTERS){
+    const sections = data.chapters.find(item => item?.url === chapter.url)?.sections;
+    if(!Array.isArray(sections) || !sections.length || !sections.every(section =>
+      typeof section?.id === 'string' && section.id && typeof section.title === 'string' &&
+      Array.isArray(section.passages) && section.passages.length &&
+      section.passages.every(text => typeof text === 'string' && text.trim()))) continue;
+    const entries = sections.flatMap(section => section.passages.map(text => ({
+      chapter, sectionId:section.id, sectionTitle:section.title, text,
+      pieces:[], indexed:window.BBSearchText.indexText(text)
+    })));
+    SEARCH_INDEX.chapters.set(chapter.url, entries);
+  }
+}
 async function ensureSearchIndex(){
   if(SEARCH_INDEX.ready) return SEARCH_INDEX.entries;
   if(SEARCH_INDEX.loading) return SEARCH_INDEX.loading;
   SEARCH_INDEX.loading = (async () => {
+    // Older installs and partial downloads can still search the lesson HTML.
+    if(!SEARCH_INDEX.chapters.size){
+      try { await loadCatalogSearch(); } catch { /* Fall back to the missing chapters below. */ }
+    }
     const pending = SEARCHABLE_CHAPTERS.filter(chapter => !SEARCH_INDEX.chapters.has(chapter.url));
     const outcomes = await Promise.allSettled(pending.map(async chapter => {
       const response = await fetch(chapter.url, { signal: AbortSignal.timeout(12000) });
@@ -208,7 +236,7 @@ function findTextMatches(query){
     const hit = counters.get(key) || 0;
     counters.set(key, hit + 1);
     return { chapter: entry.chapter, sectionId: entry.sectionId, sectionTitle: entry.sectionTitle,
-      hit, snippet: getMatchSnippet(match) };
+      hit, match };
   });
 }
 function renderChapterItems(url){
@@ -219,7 +247,7 @@ function renderChapterItems(url){
     '<button type="button" class="lab-palette-item" data-url="' + result.chapter.url + '" data-query="' + escapeHtml(query) +
     '" data-section-id="' + escapeHtml(result.sectionId) + '" data-hit="' + result.hit + '" data-done="true"><div>' +
     '<div class="lab-palette-sub">' + escapeHtml(result.sectionTitle) + '</div>' +
-    '<span class="lab-palette-match">' + result.snippet + '</span></div><svg class="lab-palette-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>'
+    '<span class="lab-palette-match">' + getMatchSnippet(result.match) + '</span></div><svg class="lab-palette-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>'
   ).join('');
   if(results.length > limit) html += '<button type="button" class="lab-palette-more" data-more="' + url + '">Arată încă ' + Math.min(5, results.length - limit) + ' rezultate <span>(' + (results.length - limit) + ' rămase)</span></button>';
   return html;
