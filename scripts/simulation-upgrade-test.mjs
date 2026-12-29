@@ -10,6 +10,7 @@ const oldAssets=[...retired,'assets/js/user-storage.js?v=20260930-personal1','as
  'assets/js/simulation-store.js?v=20261229-umf1','assets/js/simulation-ui.js?v=20261229-manual2',
  'assets/js/simulation-builder.js?v=20261229-subiecte1','assets/js/simulation-player.js?v=20261229-manual2',
  'assets/js/simulation-builder.js?v=20261229-coloane1','assets/js/simulation-player.js?v=20261229-recap1',
+ 'assets/js/simulation-player.js?v=20261229-arhiva2','assets/js/simulation-player.js?v=20261229-save1',
  'assets/js/simulation-builder.js?v=20260930-personal1','assets/js/simulation-player.js?v=20260930-personal1','assets/js/simulation-player.js?v=inline-source1'];
 const cacheName='biologie-atlas-simulation-upgrade-old';let released=false;
 const server=http.createServer(async(req,res)=>{try{

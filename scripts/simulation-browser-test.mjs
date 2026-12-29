@@ -62,8 +62,25 @@ try{
  await page.keyboard.press('Escape');assert.equal(await page.locator('#sim-confirm').isVisible(),false);
  await page.locator('#sim-submit').focus();await page.keyboard.press('Enter');
  await page.keyboard.press('Tab');assert.equal(await page.locator('#sim-confirm-submit').evaluate(node=>node===document.activeElement),true);
+ // A background refresh can arrive after this tab wrote the submission but
+ // before the editor released its lock. It must not impersonate a second tab.
+ await page.evaluate(()=>{
+   document.addEventListener('bb:simulation-change',()=>{
+     document.dispatchEvent(new CustomEvent('bb:cache-change',{detail:{reason:'cloud'}}));
+   },{once:true});
+ });
  await page.keyboard.press('Enter');await page.waitForSelector('#sim-result:not([hidden])');
+ assert.equal(await page.locator('#sim-error').isVisible(),false,'Submitting locally during sync produces no external-change alert');
  assert.equal(await page.locator('#sim-result').evaluate(node=>node===document.activeElement),true,'Submission moves focus to the result');
+ await page.evaluate(async id=>{
+   const run=BBSimulationStore.get(id),key='bb.simulation.v1:'+id;
+   const reordered=Object.fromEntries(Object.entries(run).reverse());
+   BBUserStorage.set(key,{...reordered,syncConflicts:[]});
+   document.dispatchEvent(new CustomEvent('bb:cache-change',{detail:{reason:'personal-cloud',key}}));
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+ },originalId);
+ assert.equal(await page.locator('#sim-error').isVisible(),false,'Metadata and property order are not answer changes');
+ assert.equal(await page.locator('#sim-result').evaluate(node=>node===document.activeElement),true);
  assert.equal(await page.locator('.sim-question input:enabled').count(),0);
  assert.ok(await page.locator('.sim-explanation').count()>0);
  await layouts('result');
@@ -159,7 +176,11 @@ try{
  await writer.locator('.sim-question input').first().check();
  await writer.waitForSelector('.sim-map a.is-answered');
  await reader.waitForSelector('.sim-map a.is-answered',{timeout:5000});
+ assert.equal(await reader.locator('#sim-error').isVisible(),true,'Genuine external edits still notify the reader');
  assert.equal(await reader.evaluate(()=>BBSimulationStore.locationOf(BBSimulationStore.list()[0].id)),'indexeddb');
+ await reader.locator('#sim-submit').click();await reader.locator('#sim-confirm-submit').click();
+ await reader.waitForSelector('#sim-result:not([hidden])');
+ assert.equal(await reader.locator('#sim-error').isVisible(),false,'A previous draft notice is cleared on local submission');
  await reader.reload();await reader.waitForSelector('.sim-map a.is-answered');
  assert.equal(await reader.evaluate(()=>Object.keys(localStorage).some(key=>key.includes('bb.simulation.v1'))),false);
  await moving.close();

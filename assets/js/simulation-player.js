@@ -140,6 +140,7 @@
         const updated=await store.update(id,expected,expectedOwner,operation);
         if(ticket!==epoch)return;
         run=updated;
+        if(!run.syncConflicts?.length)message('');
         if(run.status==='completed'){
           finishing=false;$('sim-confirm').close();renderResult();renderQuestions();$('sim-result').focus();
         } else controls();
@@ -188,11 +189,36 @@
   document.addEventListener('bb:cache-owner-change',refresh);
   document.addEventListener('bb:sync-change',persistence);
   document.addEventListener('bb:simulation-change',persistence);
-  document.addEventListener('bb:cache-change',()=>{
+  // The cache already contains our own edit while its Web Lock is still held.
+  // Compare only after the editor has applied that revision to the page.
+  function answerState(value) {
+    return window.BBPersonalRecords.stable([
+      value.status,value.answers,value.deadline,value.completedAt,value.submissionId,
+      value.result,value.syncConflicts || []
+    ]);
+  }
+  document.addEventListener('bb:cache-change',async event=>{
+    if(storage.owner()!==owner){refresh();return;}
+    if(event.detail?.key && event.detail.key!=='bb.simulation.v1:'+id)return;
+    const ticket=epoch;
+    await queue;
+    if(ticket!==epoch || storage.owner()!==owner)return;
     const latest=id?store.get(id):null;
-    if(!run || !latest || storage.owner()!==owner){refresh();return;}
+    if(!run || !latest){if(latest!==run)refresh();return;}
     persistence();
-    if(JSON.stringify(latest)!==JSON.stringify(run)){refresh();if(run)message(run.syncConflicts?.length ? 'Modificări concurente: verifică răspunsurile afișate. Variantele sunt păstrate în exportul testului.' : 'Testul a fost actualizat pe alt dispozitiv sau în altă filă. Sunt afișate răspunsurile salvate.');}
+    if(answerState(latest)===answerState(run)){
+      // Sync metadata and JSON property order can change without altering
+      // answers. Keep focus, the confirmation dialog and queued edits intact.
+      if(nextRevision===run.revision)nextRevision=latest.revision;
+      run.revision=latest.revision;
+      run.answerEdits=latest.answerEdits;
+      run.syncConflicts=latest.syncConflicts;
+      return;
+    }
+    refresh();
+    if(run && !run.syncConflicts?.length)message(run.status==='completed'
+      ? 'Testul a fost predat. Vezi rezultatul salvat.'
+      : 'Răspunsurile salvate s-au schimbat. Verifică variantele afișate înainte de predare.');
   });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   window.addEventListener('pageshow',()=>{if(run)refresh();});
