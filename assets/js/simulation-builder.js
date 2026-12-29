@@ -14,6 +14,7 @@
       <b class="sim-allocation" id="share-${c.id}" data-allocation="${c.id}"></b>
     </label>`).join('');
   const inputs=[...inputsRoot.querySelectorAll('input')];
+  inputsRoot.style.setProperty('--rows-per-column',Math.ceil(inputs.length/2));
   const chosen=()=>inputs.filter(i=>i.checked).map(i=>Number(i.value));
   function configure() {
     const ids=chosen(), chapters=entries.filter(entry=>ids.includes(entry.chapterNum));

@@ -98,9 +98,19 @@ try {
       return false;
     }),true,'Daily data remains available to assistive technology only');
     assert.equal(await table.locator('a,button,[tabindex]').count(),0,'Hidden data has no focusable controls');
-    for(const width of [1440,390,320]) {
+    const expectedChapters = await page.evaluate(() => BB_QUIZ_INDEX.filter(q=>q.bankUrl).map(q=>q.chapterNum));
+    for(const width of [1440,761,760,390,320]) {
       await page.setViewportSize({width,height:1000});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name} overflow at ${width}`);
+      const choices = await page.locator('#sim-chapter-list .choice').evaluateAll(nodes => nodes.map(node => {
+        const {left,top} = node.getBoundingClientRect();
+        return {id:Number(node.querySelector('input').value),left,top};
+      }));
+      const columns = width > 760 ? 2 : 1;
+      assert.equal(new Set(choices.map(c=>c.left)).size, columns, `Builder column count at ${width}`);
+      assert.deepEqual(choices.map(c=>c.id), expectedChapters, 'Tab order matches the chapter registry');
+      choices.sort((a,b)=>a.left-b.left || a.top-b.top);
+      assert.deepEqual(choices.map(c=>c.id), expectedChapters, `Read down each column before moving right at ${width}`);
       await capture(page, `after-${name}-test-fixture-${width}`);
     }
     assert.deepEqual(errors,[]);

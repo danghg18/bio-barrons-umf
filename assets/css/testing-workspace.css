@@ -67,7 +67,15 @@ body.testing-workspace:not(.softly-study):after{content:"";position:fixed;inset:
   font-size:14px;font-weight:500;min-height:44px;
 }
 #sim-select-all:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
-.check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(12px,2vw,28px);row-gap:2px}
+.check-list{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px}
+@media(min-width:761px){
+  .check-list{
+    grid-auto-flow:column;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(var(--rows-per-column),auto);
+    column-gap:clamp(12px,2vw,28px);
+  }
+}
 .choice{
   display:grid;grid-template-columns:20px 24px minmax(0,1fr) 24px;align-items:center;
   gap:8px;padding:8px 10px;min-height:52px;line-height:1.25;
@@ -175,7 +183,7 @@ body.testing-workspace:not(.softly-study):after{content:"";position:fixed;inset:
   #simulation-title{font-size:26px}
   .section-top{padding:0 5px;margin:12px 0 0}
   #sim-allocation-summary{font-size:14px}
-  .check-list{grid-template-columns:1fr;margin-top:0}
+  .check-list{margin-top:0}
   .choice{padding:8px 6px;grid-template-columns:20px 22px 1fr 22px}
   .test-controls{display:grid;grid-template-columns:1fr 1.2fr;gap:6px 10px;margin-top:18px}
   .duration{grid-column:1}
